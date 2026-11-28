@@ -22,6 +22,7 @@ import {
   TEXT_SBALENY_CEKA,
   TEXT_SCHVALENI,
   TEXT_VYJIMKA,
+  TEXT_VYJIMKA_ODPUSTENO,
 } from './zadost-pozni-prijezd';
 import { PODPIS_ZAVADY } from './zavady-predani';
 
@@ -73,6 +74,7 @@ describe('fi kompletní (dávka 2)', () => {
     assertFi(TEXT_CEKA_VETA, 'TEXT_CEKA_VETA');
     assertFi(TEXT_SCHVALENI, 'TEXT_SCHVALENI');
     assertFi(TEXT_VYJIMKA, 'TEXT_VYJIMKA');
+    assertFi(TEXT_VYJIMKA_ODPUSTENO, 'TEXT_VYJIMKA_ODPUSTENO');
   });
 
   it('plocha + upomínka + podpis', () => {

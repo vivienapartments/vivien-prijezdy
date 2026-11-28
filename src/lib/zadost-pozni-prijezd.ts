@@ -87,6 +87,24 @@ export const TEXT_VYJIMKA: LText = {
   pt: 'A chegada individual às {cas} está confirmada. O suplemento de {kc} Kč acertamos no local.',
 };
 
+/** Výjimka s 0 Kč: host se nemá bát příplatku. */
+export const TEXT_VYJIMKA_ODPUSTENO: LText = {
+  cs: 'Příjezd ve {cas} platí. Příplatek za pozdní příjezd jsme vám odpustili. Nic za něj neplatíte.',
+  en: 'Arrival at {cas} is confirmed. We have waived the late arrival surcharge. You pay nothing for it.',
+  de: 'Die Ankunft um {cas} gilt. Den Zuschlag für die späte Ankunft haben wir Ihnen erlassen. Dafür zahlen Sie nichts.',
+  pl: 'Przyjazd o {cas} obowiązuje. Dopłatę za spóźniony przyjazd wam darowaliśmy. Nic za nią nie płacicie.',
+  uk: 'Приїзд о {cas} діє. Доплату за пізній приїзд ми вам пробачили. Нічого за неї не платите.',
+  'zh-Hant': '抵達時間 {cas} 已確認。晚到附加費我們已為您免除。您不必支付這筆費用。',
+  sv: 'Ankomst kl. {cas} gäller. Tillägget för sen ankomst har vi efterskänkt. Ni betalar inget för det.',
+  es: 'La llegada a las {cas} queda confirmada. Os hemos condonado el suplemento por llegada tarde. No pagáis nada por él.',
+  hu: 'A {cas} érkezés érvényes. A késői érkezés felárát elengedjük. Ezért nem fizettek semmit.',
+  da: 'Ankomst kl. {cas} gælder. Tillægget for sen ankomst har vi eftergivet. I betaler intet for det.',
+  fi: 'Saapuminen klo {cas} on vahvistettu. Myöhäisen saapumisen lisämaksun jätimme perimättä. Ette maksa siitä mitään.',
+  fr: 'L’arrivée à {cas} est confirmée. Nous vous avons remis le supplément pour arrivée tardive. Vous ne payez rien pour cela.',
+  it: 'L’arrivo alle {cas} è confermato. Vi abbiamo condonato il supplemento per l’arrivo in ritardo. Non pagate nulla per questo.',
+  pt: 'A chegada às {cas} está confirmada. Dispensámos o suplemento por chegada tardia. Não pagam nada por isso.',
+};
+
 /** @deprecated Použij TEXT_SCHVALENI / textSchvaleniPozdni. */
 export const TEXT_SCHVALENI_CS = TEXT_SCHVALENI.cs;
 /** @deprecated */
@@ -105,10 +123,12 @@ export function textCekaPozdni(cas: string, kc: number, lang?: GuideLang | null)
 }
 
 export function textSchvaleniPozdni(cas: string, kc: number, lang?: GuideLang | null): string {
+  if (kc <= 0) return doplnSablonu(t(TEXT_VYJIMKA_ODPUSTENO, lang || 'en'), cas, kc);
   return doplnSablonu(t(TEXT_SCHVALENI, lang || 'en'), cas, kc);
 }
 
 export function textVyjimkaPozdni(cas: string, kc: number, lang?: GuideLang | null): string {
+  if (kc <= 0) return doplnSablonu(t(TEXT_VYJIMKA_ODPUSTENO, lang || 'en'), cas, kc);
   return doplnSablonu(t(TEXT_VYJIMKA, lang || 'en'), cas, kc);
 }
 

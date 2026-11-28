@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { prazdnaRezervace } from './store';
 import {
+  nastavIndividualniPozdni,
   odmitniZadostPozdni,
   podaniZadostiPozdni,
   potvrdZadostPozdni,
   textSbalenehoRadkuPozdni,
+  textVyjimkaPozdni,
   vyzadujeZadostPozdni,
 } from './zadost-pozni-prijezd';
 
@@ -73,5 +75,19 @@ describe('žádost o pozdní příjezd', () => {
     expect(ne?.patch.zadostPozdniPrijezd?.stav).toBe('nelze');
     expect(ne?.textHostovi).toContain('Zvolte prosím 20:00');
     expect(odmitniZadostPozdni(ceka, '   ', now)).toBeNull();
+  });
+
+  it('výjimka s 0 Kč: zpráva o odpuštění příplatku', () => {
+    const rec = {
+      ...prazdnaRezervace('1', '2026-11-01T00:00:00.000Z'),
+      jazyk: 'cs' as const,
+    };
+    const v = nastavIndividualniPozdni(rec, '21:30', 0, now);
+    expect(v?.patch.priplatekRucni).toBe(0);
+    expect(v?.textHostovi).toBe(
+      'Příjezd ve 21:30 platí. Příplatek za pozdní příjezd jsme vám odpustili. Nic za něj neplatíte.',
+    );
+    expect(textVyjimkaPozdni('21:30', 0, 'cs')).toContain('odpustili');
+    expect(textVyjimkaPozdni('21:30', 100, 'cs')).toContain('100 Kč');
   });
 });
