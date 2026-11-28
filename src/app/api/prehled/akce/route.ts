@@ -1038,7 +1038,17 @@ export async function POST(request: Request): Promise<NextResponse> {
       ...vysledek.patch,
       historie: [...rec.historie, { cas, co: vysledek.historie }].slice(-40),
     });
-    return NextResponse.json({ ok: true }, { headers: noStore });
+    return NextResponse.json(
+      {
+        ok: true,
+        pozniHostovi: {
+          text: vysledek.textHostovi,
+          telefonWa: rec.telefonWa,
+          telefon: rec.telefon || rec.telefonBrana,
+        },
+      },
+      { headers: noStore },
+    );
   }
 
   if (akce === 'nelze-pozni-prijezd') {
@@ -1052,7 +1062,17 @@ export async function POST(request: Request): Promise<NextResponse> {
       ...vysledek.patch,
       historie: [...rec.historie, { cas, co: vysledek.historie }].slice(-40),
     });
-    return NextResponse.json({ ok: true }, { headers: noStore });
+    return NextResponse.json(
+      {
+        ok: true,
+        pozniHostovi: {
+          text: vysledek.textHostovi,
+          telefonWa: rec.telefonWa,
+          telefon: rec.telefon || rec.telefonBrana,
+        },
+      },
+      { headers: noStore },
+    );
   }
 
   if (akce === 'individualni-pozni-prijezd') {
@@ -1066,7 +1086,19 @@ export async function POST(request: Request): Promise<NextResponse> {
       ...vysledek.patch,
       historie: [...rec.historie, { cas: ted, co: vysledek.historie }].slice(-40),
     });
-    return NextResponse.json({ ok: true, cas: casHosta, kc }, { headers: noStore });
+    return NextResponse.json(
+      {
+        ok: true,
+        cas: casHosta,
+        kc,
+        pozniHostovi: {
+          text: vysledek.textHostovi,
+          telefonWa: rec.telefonWa,
+          telefon: rec.telefon || rec.telefonBrana,
+        },
+      },
+      { headers: noStore },
+    );
   }
 
   if (akce === 'pripraveno-whatsapp') {

@@ -2783,6 +2783,22 @@ export function PrehledClient({
     await ulozPotvrzeniOdjezdu(row, volba);
   }
 
+  function otevriPozniZpravuHostovi(payload: {
+    text?: string | null;
+    telefonWa?: string | null;
+    telefon?: string | null;
+  } | null | undefined) {
+    const text = (payload?.text || '').trim();
+    if (!text) return;
+    if (payload?.telefonWa) {
+      window.open(odkazWhatsAppPrehled(payload.telefonWa, text, navigator.userAgent), '_blank');
+      return;
+    }
+    if (payload?.telefon) {
+      window.location.href = smsOdkaz(payload.telefon, text, jeIos(navigator.userAgent));
+    }
+  }
+
   async function potvrdPozniPrijezd(row: PrehledRadek) {
     const klic = `${row.rezervace}:potvrdit-pozni-prijezd`;
     if (ukazka) {
@@ -2796,11 +2812,15 @@ export function PrehledClient({
       body: JSON.stringify({ rezervace: row.rezervace, akce: 'potvrdit-pozni-prijezd' }),
     });
     setCekam(null);
+    const json = (await res.json().catch(() => null)) as {
+      error?: string;
+      pozniHostovi?: { text?: string | null; telefonWa?: string | null; telefon?: string | null } | null;
+    } | null;
     if (!res.ok) {
-      const json = (await res.json().catch(() => null)) as { error?: string } | null;
       setHlaska(json?.error || 'Potvrzení se nepovedlo.');
       return;
     }
+    otevriPozniZpravuHostovi(json?.pozniHostovi);
     window.location.reload();
   }
 
@@ -2823,11 +2843,15 @@ export function PrehledClient({
       body: JSON.stringify({ rezervace: row.rezervace, akce: 'nelze-pozni-prijezd', zprava }),
     });
     setCekam(null);
+    const json = (await res.json().catch(() => null)) as {
+      error?: string;
+      pozniHostovi?: { text?: string | null; telefonWa?: string | null; telefon?: string | null } | null;
+    } | null;
     if (!res.ok) {
-      const json = (await res.json().catch(() => null)) as { error?: string } | null;
       setHlaska(json?.error || 'Odmítnutí se nepovedlo.');
       return;
     }
+    otevriPozniZpravuHostovi(json?.pozniHostovi);
     setPozniOdmitnoutOtevreno(null);
     window.location.reload();
   }
@@ -2852,11 +2876,15 @@ export function PrehledClient({
       body: JSON.stringify({ rezervace: row.rezervace, akce: 'individualni-pozni-prijezd', cas, kc }),
     });
     setCekam(null);
+    const json = (await res.json().catch(() => null)) as {
+      error?: string;
+      pozniHostovi?: { text?: string | null; telefonWa?: string | null; telefon?: string | null } | null;
+    } | null;
     if (!res.ok) {
-      const json = (await res.json().catch(() => null)) as { error?: string } | null;
       setHlaska(json?.error || 'Individuální příjezd se neuložil.');
       return;
     }
+    otevriPozniZpravuHostovi(json?.pozniHostovi);
     window.location.reload();
   }
 
