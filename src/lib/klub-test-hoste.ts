@@ -111,7 +111,7 @@ const SPECS: Spec[] = [
     situac: 'Host · po odjezdu (3+ pobyty)',
     utrataKc: 14500,
     utrataCekaKc: 0,
-    kreditKc: 200,
+    kreditKc: 350,
     praveBydli: false,
     nadchazejici: [],
     pobyty: [
@@ -120,8 +120,8 @@ const SPECS: Spec[] = [
       radek('2026-09-01', '2026-09-03', 'V2', { kc: 5000 }),
     ],
     pratele: [
-      { jmeno: 'Lucie · listopad 2026', stav: 'přijela ✓' },
-      { jmeno: 'Tomáš · prosinec 2026', stav: 'čeká na pobyt' },
+      { jmeno: 'Lucie · listopad 2026', stav: 'přijela ✓', odmenaKc: 200 },
+      { jmeno: 'Tomáš · prosinec 2026', stav: 'čeká na pobyt', odmenaKc: 150 },
     ],
     rezervaceId: 'TESTMARIE',
     zdroj: 'přímá',

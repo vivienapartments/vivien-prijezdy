@@ -493,19 +493,19 @@ const FAKT_POZN = L(
   },
 );
 
-const DOPORUCENI = L('Doporučení', 'Referrals', {
-  de: 'Empfehlungen',
-  pl: 'Polecenia',
-  uk: 'Рекомендації',
-  'zh-Hant': '推薦',
-  es: 'Recomendaciones',
-  fr: 'Parrainages',
-  it: 'Segnalazioni',
-  pt: 'Recomendações',
-  sv: 'Rekommendationer',
-  hu: 'Ajánlások',
-  da: 'Anbefalinger',
-  fi: 'Suosittelut',
+const DOPORUCENI = L('Doporučení · detaily', 'Referrals · details', {
+  de: 'Empfehlungen · Details',
+  pl: 'Polecenia · szczegóły',
+  uk: 'Рекомендації · деталі',
+  'zh-Hant': '推薦 · 詳情',
+  es: 'Recomendaciones · detalles',
+  fr: 'Parrainages · détails',
+  it: 'Segnalazioni · dettagli',
+  pt: 'Recomendações · detalhes',
+  sv: 'Rekommendationer · detaljer',
+  hu: 'Ajánlások · részletek',
+  da: 'Anbefalinger · detaljer',
+  fi: 'Suosittelut · tiedot',
 });
 
 const MOJE_DOP = L('Moje doporučení', 'My referrals', {

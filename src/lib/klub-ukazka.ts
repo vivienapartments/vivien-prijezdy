@@ -49,6 +49,8 @@ export type KlubPobytRadek = {
 export type KlubPratelRadek = {
   jmeno: string;
   stav: string;
+  /** Odměna doporučitele za tohoto přítele (Kč), když už známe. */
+  odmenaKc?: number;
 };
 
 export type KlubKartaPohled = {
@@ -970,8 +972,16 @@ export function pohledZPreviewDetailu(
     utrataCekaKc: d.utrataCekaKc,
     praveBydli: d.praveBydli,
     kreditKc: bookingRezim ? 0 : kreditKc,
-    kreditCeka: 0,
-    kreditKVyplate: bookingRezim ? 0 : kreditKc,
+    kreditCeka: bookingRezim
+      ? 0
+      : (d.pratele || [])
+          .filter((p) => /čeká/i.test(p.stav))
+          .reduce((s, p) => s + (p.odmenaKc || 0), 0),
+    kreditKVyplate: bookingRezim
+      ? 0
+      : (d.pratele || [])
+          .filter((p) => /přijel|přijela|přijeli|připraven|✓/i.test(p.stav))
+          .reduce((s, p) => s + (p.odmenaKc || 0), 0),
     kreditVyplaceno: 0,
     skrytDoporuceni: false,
     podekovaniVidel: d.karta.podekovaniVidel,

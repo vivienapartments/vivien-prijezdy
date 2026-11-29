@@ -685,6 +685,38 @@
   margin-bottom: 0;
 }
 
+.klub-sec--dop-shrnuti-btn {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  padding: 9px 11px;
+}
+
+.klub-sec--dop-shrnuti__hint {
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--acc);
+}
+
+.klub-radek__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.klub-radek__kc {
+  flex: none;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--acc);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
 .klub-sub {
   font-size: 0.75rem;
   text-transform: uppercase;
@@ -761,7 +793,9 @@
   transition: transform 0.2s ease;
 }
 
-.klub-sec.is-open .klub-sip {
+/* Jen šipka této sekce, ne potomků (Další detaily by jinak otočila Doporučení). */
+.klub-sec.is-open > .klub-sn > button > .klub-sip,
+.klub-sec.is-open > .klub-sn > .klub-sip {
   transform: rotate(180deg);
 }
 

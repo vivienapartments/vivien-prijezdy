@@ -208,6 +208,7 @@ export async function GET(req: Request) {
                 : d.stav === 'pobyt-probehl' || d.stav === 'pripsano' || d.stav === 'vyplaceno'
                   ? 'přijel a kredit je připraven'
                   : 'čeká',
+          odmenaKc: typeof d.odmena === 'number' && d.odmena > 0 ? d.odmena : undefined,
         }));
     }
   }

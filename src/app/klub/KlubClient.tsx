@@ -74,9 +74,6 @@ function Sipka() {
   );
 }
 
-function pocetPrijeli(pratele: { stav: string }[]): number {
-  return pratele.filter((p) => /přijel|přijela|přijeli|✓/i.test(p.stav)).length;
-}
 
 function barvaPobytu(barva: string | null | undefined): string {
   if (barva === 'ceka' || barva === 'probiha' || barva === 'storno') return barva;
@@ -434,7 +431,6 @@ export default function KlubClient() {
     );
   }
 
-  const prijeli = pocetPrijeli(karta.pratele);
   const maDoporuceniNahore =
     !jeDop && (karta.pratele.length > 0 || karta.kreditCeka > 0 || karta.kreditKVyplate > 0);
   const maNadchazejici = karta.nadchazejici.length > 0;
@@ -666,18 +662,6 @@ export default function KlubClient() {
             </button>
           </div>
         )}
-        {!jeDop ? (
-          <div className="klub-kr">
-            <div>
-              <b>{karta.pratele.length > 0 ? karta.pratele.length : prijeli}</b>
-              <span>{karta.pratele.length > 0 ? 'doporučení přátelé' : tx.pratelePrijeli}</span>
-            </div>
-            <div>
-              <b>{formatKc(Math.max(karta.kreditKc, karta.kreditKVyplate))}</b>
-              <span>{karta.kreditCeka > 0 ? 'kredit připraven / čeká' : tx.vasKredit}</span>
-            </div>
-          </div>
-        ) : null}
         {dopOpen || jeDop ? (
           <div className="klub-roz">
             <div className="klub-sub">{tx.mujOdkaz}</div>
@@ -702,45 +686,48 @@ export default function KlubClient() {
                   <div className="klub-ik">
                     <IkUser />
                   </div>
-                  <div>
+                  <div className="klub-radek__text">
                     <div className="klub-t">{p.jmeno}</div>
                     <div className="klub-s">{p.stav}</div>
                   </div>
+                  {typeof p.odmenaKc === 'number' && p.odmenaKc > 0 ? (
+                    <div className="klub-radek__kc">{formatKc(p.odmenaKc)}</div>
+                  ) : null}
                 </div>
               ))
             )}
             <div className="klub-sub">{tx.kredit}</div>
-            {karta.kreditKc <= 0 && karta.kreditCeka <= 0 ? (
+            {karta.kreditCeka <= 0 &&
+            karta.kreditKVyplate <= 0 &&
+            karta.kreditVyplaceno <= 0 &&
+            karta.kreditKc <= 0 ? (
               <p className="klub-prazdne">{tx.prazdneKredit}</p>
-            ) : ukazVyplatu ? (
+            ) : (
               <>
                 <div className="klub-kr">
                   <div>
                     <b>{formatKc(karta.kreditCeka)}</b>
-                    <span>{tx.ceka}</span>
+                    <span>čeká na pobyt</span>
                   </div>
                   <div>
                     <b>{formatKc(karta.kreditKVyplate)}</b>
-                    <span>{tx.kVyplate}</span>
+                    <span>k útratě</span>
                   </div>
-                  <div>
-                    <b>{formatKc(karta.kreditVyplaceno)}</b>
-                    <span>{tx.vyplaceno}</span>
+                  {karta.kreditVyplaceno > 0 ? (
+                    <div>
+                      <b>{formatKc(karta.kreditVyplaceno)}</b>
+                      <span>{tx.vyplaceno}</span>
+                    </div>
+                  ) : null}
+                </div>
+                {ukazVyplatu ? (
+                  <div className="klub-btns">
+                    <button type="button" className="klub-btn" onClick={() => ukazToast(tx.vyplataOk)}>
+                      {tx.pozadat}
+                    </button>
                   </div>
-                </div>
-                <div className="klub-btns">
-                  <button type="button" className="klub-btn" onClick={() => ukazToast(tx.vyplataOk)}>
-                    {tx.pozadat}
-                  </button>
-                </div>
+                ) : null}
               </>
-            ) : (
-              <div className="klub-kr">
-                <div>
-                  <b>{formatKc(karta.kreditKc)}</b>
-                  <span>{tx.vasKredit}</span>
-                </div>
-              </div>
             )}
           </div>
         ) : null}
@@ -1030,8 +1017,23 @@ export default function KlubClient() {
         ) : null}
 
         {maDoporuceniNahore ? (
-          <section className="klub-sec klub-sec--dop-shrnuti">
-            <div className="klub-sn">Doporučení a kredit</div>
+          <button
+            type="button"
+            className="klub-sec klub-sec--dop-shrnuti klub-sec--dop-shrnuti-btn"
+            onClick={() => {
+              setDopOpen(true);
+              setDetailyOpen(true);
+              window.setTimeout(() => {
+                document
+                  .getElementById('klub-dop')
+                  ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }, 40);
+            }}
+          >
+            <div className="klub-sn">
+              <span>Doporučení a kredit</span>
+              <span className="klub-sec--dop-shrnuti__hint">kdo a kolik</span>
+            </div>
             <div className="klub-kr">
               <div>
                 <b>{karta.pratele.length}</b>
@@ -1041,14 +1043,12 @@ export default function KlubClient() {
                 <b>{formatKc(karta.kreditCeka)}</b>
                 <span>čeká na pobyt</span>
               </div>
-              {karta.kreditKVyplate > 0 ? (
-                <div>
-                  <b>{formatKc(karta.kreditKVyplate)}</b>
-                  <span>můžete utratit</span>
-                </div>
-              ) : null}
+              <div>
+                <b>{formatKc(karta.kreditKVyplate)}</b>
+                <span>k útratě</span>
+              </div>
             </div>
-          </section>
+          </button>
         ) : null}
 
         {/* 4. Tlačítka C hned pod pruhem */}
