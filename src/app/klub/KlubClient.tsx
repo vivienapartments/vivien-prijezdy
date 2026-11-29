@@ -357,8 +357,11 @@ export default function KlubClient() {
   const tx = useMemo(() => klubTexty(lang), [lang]);
   const jeDop = karta?.pohled === 'doporucitel';
   const jeFirma = karta?.pohled === 'firma';
-  const bookingBez = karta?.bookingRezim === 'bez-klubu';
-  const bookingKlub = karta?.bookingRezim === 'po-ubytovani';
+  /** Dopis poděkování má přednost před „Booking bez klubu“ (jinak jen WhatsApp + plocha). */
+  const bookingBez = karta?.bookingRezim === 'bez-klubu' && !ukazPodekovani;
+  const bookingKlub =
+    karta?.bookingRezim === 'po-ubytovani' ||
+    (Boolean(ukazPodekovani) && karta?.bookingRezim === 'bez-klubu');
   /** Pruh úrovně i u Bookingu po ubytování (Náš host → Věrný). Bez klubu (ještě bydlí přes Booking) pruh ne. */
   const maUroven = !jeDop && !bookingBez;
 
@@ -915,16 +918,18 @@ export default function KlubClient() {
       {adminPruh}
       <div className="klub-shell">
         {ukazPodekovani ? (
-          <div className="klub-podekovani-prvni">
+          <div className="klub-podekovani-prvni" lang={lang}>
             <img
               className="klub-podekovani-prvni__foto"
               src="/email/hlavicka-po-odjezdu.jpg"
               alt=""
               width={600}
-              height={280}
+              height={132}
             />
             <h2>{textyPodekovaniVarianty(podekovaniId, lang).nadpis}</h2>
-            <p>{textyPodekovaniVarianty(podekovaniId, lang).dopis}</p>
+            <p className="klub-podekovani-prvni__dopis">
+              {textyPodekovaniVarianty(podekovaniId, lang).dopis}
+            </p>
             <p className="klub-podekovani-prvni__podpis">{tLang(expiredPodpis, lang)}</p>
             <button
               type="button"

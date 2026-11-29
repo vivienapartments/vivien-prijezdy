@@ -130,7 +130,9 @@ export async function GET(req: Request) {
       bookingRezim == null &&
       jeBookingZdroj(rec.zdroj, rec.emailHosta)
     ) {
-      bookingRezim = rec.kartaPredana?.kdy ? 'po-ubytovani' : 'bez-klubu';
+      // Po poděkování / poslání karty = Club 5 %. Bez toho jen průvodce z Bookingu.
+      bookingRezim =
+        rec.kartaPredana?.kdy || rec.podekovaniKdy ? 'po-ubytovani' : 'bez-klubu';
     }
     const apt = rec.apartman || 'Apartmán';
     const castka =

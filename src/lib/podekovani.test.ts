@@ -5,6 +5,7 @@ import {
   hosteProPodekovani,
   jeProPodekovani,
   muzePodekovatKdykoliv,
+  odkazPodekovaniKlub,
   odkazSmsPodekovani,
   skutecnyEmailProPodekovani,
   textPushPodekovani,
@@ -87,6 +88,13 @@ describe('podekovani', () => {
     expect(t).toContain('\n\nhttps://priklad.cz/abc');
     expect(t).not.toContain('Co píší hosté, kteří u nás bydleli');
     expect(t).not.toContain('https://www.vivienapartments.cz/cs/recenze');
+  });
+
+  it('odkazPodekovaniKlub přidá prvni=1', () => {
+    expect(odkazPodekovaniKlub('https://x.cz/klub?k=abc')).toBe('https://x.cz/klub?k=abc&prvni=1');
+    expect(odkazPodekovaniKlub('https://x.cz/klub?k=abc&prvni=1')).toBe(
+      'https://x.cz/klub?k=abc&prvni=1',
+    );
   });
 
   it('den odjezdu vs další dny', () => {

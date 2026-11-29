@@ -923,10 +923,12 @@
 .klub-podekovani-prvni__foto {
   display: block;
   width: 100%;
-  height: auto;
+  height: 132px;
   border-radius: 12px;
-  margin: 0 0 14px;
+  margin: 0 0 12px;
   object-fit: cover;
+  /* Rodina ve středu, bez černého pruhu a VA loga z JPG. */
+  object-position: center 32%;
 }
 
 .klub-podekovani-prvni h2 {
@@ -937,13 +939,22 @@
   color: #c9a84c;
 }
 
+.klub-podekovani-prvni__dopis {
+  margin: 0 0 8px;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: var(--tx);
+  text-align: justify;
+  text-justify: inter-word;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+}
+
 .klub-podekovani-prvni p {
   margin: 0 0 8px;
   font-size: 0.95rem;
   line-height: 1.5;
   color: var(--tx);
-  text-align: justify;
-  hyphens: auto;
 }
 
 .klub-podekovani-prvni__podpis {

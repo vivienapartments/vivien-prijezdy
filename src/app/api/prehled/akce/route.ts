@@ -1878,7 +1878,6 @@ export async function POST(request: Request): Promise<NextResponse> {
         let urlDop = `${url}${url.includes('?') ? '&' : '?'}doporucit=1`;
         let urlPlo = `${url}${url.includes('?') ? '&' : '?'}plocha=1`;
         let klubEmail: import('@/lib/podekovani-email').PodekovaniKlubEmail | null = null;
-        let klubKlientPoMailu: import('@/lib/klient-karta').KlientKarta | null = null;
         {
           const { zajistiKartuProPodekovani } = await import('@/lib/klub-utrata');
           const { urovenZUtraty } = await import('@/lib/klub-pravidla');
@@ -1926,7 +1925,6 @@ export async function POST(request: Request): Promise<NextResponse> {
             textPodKartou:
               'Pro hosty máme nový VIVIEN Club. Klepněte na kartu a uvidíte své výhody.',
           };
-          klubKlientPoMailu = k;
         }
         const vysledek = await posliEmailZpravy({
           to: komu,
@@ -1939,16 +1937,7 @@ export async function POST(request: Request): Promise<NextResponse> {
           rezervace: id,
         });
         odeslanoNa = vysledek.to;
-        // Poděkování už šlo e-mailem → na kartě se znovu neukazuje (klik z mailu = rovnou klub).
-        if (klubKlientPoMailu && !klubKlientPoMailu.podekovaniVidel) {
-          try {
-            const { ulozKlientKartu } = await import('@/lib/klient-karta');
-            klubKlientPoMailu.podekovaniVidel = new Date().toISOString();
-            await ulozKlientKartu(store, klubKlientPoMailu);
-          } catch {
-            /* karta klubu není nutná pro úspěch mailu */
-          }
-        }
+        // E-mail neoznačuje „viděl“ — WhatsApp/SMS jde často najednou a odkaz musí ukázat dopis.
       } else {
         const { druhZpravyNaOdchozi } = await import('@/lib/odchozi-host');
         const vysledek = await posliEmailZpravy({

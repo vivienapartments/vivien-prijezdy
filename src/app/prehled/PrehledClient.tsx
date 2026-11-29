@@ -71,6 +71,7 @@ import {
   odkazSmsPodekovani,
   skutecnyEmailProPodekovani,
   stitekPodekovaniKanalu,
+  odkazPodekovaniKlub,
   textPodekovani,
   zapisPodekovaniKanaly,
   type PodekovaniKanal,
@@ -3392,10 +3393,45 @@ export function PrehledClient({
       setHlaska('Chybí telefon pro WhatsApp.');
       return;
     }
-    const text =
-      zpravyRadku(row).find((z) => z.id === 'podekovani')?.text ||
-      textPodekovani(jazykRadku(row), row.odkaz, row.odjezd, dnes);
     const telefonSms = row.telefonText || (row.telefonWa ? `+${row.telefonWa}` : '');
+
+    /** WhatsApp/SMS: odkaz na klub s prvni=1 (dopis i když zároveň šel e-mail). */
+    let odkazProWa = row.odkaz;
+    if (volba.wa || volba.sms) {
+      setCekam(`${row.rezervace}:podekovani-odkaz`);
+      setHlaska('Připravuji odkaz na poděkování…');
+      if (ukazka) {
+        const base =
+          typeof window !== 'undefined' ? window.location.origin : 'http://localhost:3011';
+        odkazProWa = odkazPodekovaniKlub(
+          `${base}/klub?k=ukazka-${encodeURIComponent(row.rezervace)}`,
+        );
+        setCekam(null);
+      } else {
+        const res = await fetch('/api/prehled/akce', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ rezervace: row.rezervace, akce: 'klub-karta-pripravit' }),
+        });
+        const json = (await res.json().catch(() => null)) as {
+          ok?: boolean;
+          odkaz?: string | null;
+          error?: string;
+          chyba?: string;
+        } | null;
+        setCekam(null);
+        if (res.ok && json?.odkaz) {
+          odkazProWa = odkazPodekovaniKlub(json.odkaz);
+        } else if (row.odkaz) {
+          odkazProWa = odkazPodekovaniKlub(row.odkaz);
+        } else {
+          setHlaska(json?.chyba || json?.error || 'Odkaz na poděkování se nepodařilo připravit.');
+          return;
+        }
+      }
+    }
+
+    const text = textPodekovani(jazykRadku(row), odkazProWa, row.odjezd, dnes);
 
     if (volba.email) {
       setCekam(`${row.rezervace}:email`);

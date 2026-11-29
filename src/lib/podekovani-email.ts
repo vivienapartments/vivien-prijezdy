@@ -497,7 +497,7 @@ export function htmlPodekovaniEmail(
             </td>
           </tr>
           <tr>
-            <td style="padding:8px 24px 4px;font-family:${sans};font-size:16px;line-height:1.55;color:#e8dfc8;text-align:center;">
+            <td style="padding:8px 24px 4px;font-family:${sans};font-size:16px;line-height:1.55;color:#e8dfc8;text-align:justify;hyphens:auto;-webkit-hyphens:auto;" lang="${l}">
               ${dopis}
             </td>
           </tr>

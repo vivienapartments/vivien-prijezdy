@@ -120,6 +120,17 @@ export function textPodekovani(
   return `${zaklad}\n\n${url}`;
 }
 
+/**
+ * Odkaz na kartu Klubu z WhatsApp / SMS poděkování.
+ * `prvni=1` vždy ukáže dopis, i když už šel e-mail (e-mail dřív označoval „viděl“).
+ */
+export function odkazPodekovaniKlub(odkazKarty: string): string {
+  const u = (odkazKarty || '').trim();
+  if (!u) return u;
+  if (/[?&]prvni=1(?:&|$)/.test(u)) return u;
+  return u.includes('?') ? `${u}&prvni=1` : `${u}?prvni=1`;
+}
+
 function sklonHostu(n: number): string {
   if (n === 1) return '1 hostu';
   if (n >= 2 && n <= 4) return `${n} hostům`;
