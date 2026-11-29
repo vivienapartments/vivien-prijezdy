@@ -49,7 +49,7 @@ describe('poptavka-vyrizeni', () => {
     expect(jeNocPraha(new Date(lhuta))).toBe(false);
   });
 
-  it('text POTVRDIT potvrzuje pobyt bez druhého ano', () => {
+  it('text POTVRDIT potvrzuje pobyt bez druhého ano a s recenzí', () => {
     const t = textPotvrditHostovi(baza(), {
       cenaKc: 1473,
       cenaPredKc: 1550,
@@ -61,6 +61,8 @@ describe('poptavka-vyrizeni', () => {
     expect(t).toContain('1 473');
     expect(t).toContain('potvrzujeme');
     expect(t).not.toContain('Napište nám');
+    expect(t).toContain('Co píší hosté, kteří u nás bydleli');
+    expect(t).toContain('https://www.vivienapartments.cz/cs/recenze');
   });
 
   it('odkaz e-mailem otevře mailto s textem', () => {

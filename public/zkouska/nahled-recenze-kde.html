@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Recenze · celé náhledy · ano / ne</title>
+  <style>
+    :root {
+      --bg: #0d0b0a;
+      --card: #1c1712;
+      --gold: #c9a84c;
+      --text: #e8dfc8;
+      --mute: #b7aa98;
+      --ok: #7fb07f;
+      --no: #c08070;
+      --hranice: #c9b06a;
+      --line: #3d342a;
+      --btn: #2a231c;
+      --wa: #0b141a;
+      --wa-bubble: #005c4b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 14px 12px 100px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.45;
+      font-size: 15px;
+    }
+    h1 {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 1.25rem;
+      color: var(--gold);
+      font-weight: 400;
+      margin: 0 0 6px;
+    }
+    .uvod { color: var(--mute); margin: 0 0 16px; font-size: 0.9rem; }
+    .uvod a { color: var(--gold); }
+    .sekce {
+      font-family: Georgia, 'Times New Roman', serif;
+      color: var(--gold);
+      font-size: 1.08rem;
+      margin: 1.5rem 0 0.65rem;
+      font-weight: 400;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 6px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px 12px 12px;
+      margin: 0 0 14px;
+    }
+    .card.is-ano { border-color: #3d5a3d; }
+    .card.is-ne { border-color: #5a3d35; }
+    .card.is-hranice { border-color: #5a5030; }
+    .nadpis {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 1.05rem;
+      margin: 0 0 8px;
+      color: var(--text);
+    }
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 0 0 10px;
+    }
+    .meta span {
+      font-size: 0.78rem;
+      border-radius: 999px;
+      padding: 4px 10px;
+      border: 1px solid var(--line);
+      color: var(--mute);
+      background: #15110e;
+    }
+    .meta .komu { color: var(--gold); border-color: #5a4a2a; }
+    .meta .kanal { color: #9ab0c0; border-color: #3a4550; }
+    .proc { color: var(--mute); font-size: 0.88rem; margin: 0 0 10px; }
+    .stit {
+      font-size: 0.75rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--mute);
+      margin: 0 0 6px;
+    }
+    .wa-wrap {
+      background: var(--wa);
+      border-radius: 12px;
+      padding: 12px 10px 14px;
+      margin: 0 0 10px;
+      border: 1px solid #1a2a30;
+    }
+    .wa-od {
+      font-size: 0.75rem;
+      color: #8696a0;
+      margin: 0 0 8px;
+      padding: 0 4px;
+    }
+    .wa-bubble {
+      background: var(--wa-bubble);
+      color: #e9edef;
+      border-radius: 8px 8px 2px 8px;
+      padding: 10px 12px;
+      white-space: pre-wrap;
+      font-size: 0.9rem;
+      line-height: 1.45;
+      max-width: 100%;
+    }
+    .wa-bubble a { color: #53bdeb; }
+    .email-box, .stranka-box {
+      background: #15110e;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px;
+      margin: 0 0 10px;
+      white-space: pre-wrap;
+      font-size: 0.88rem;
+      line-height: 1.5;
+      color: var(--text);
+    }
+    .email-box .predmet {
+      color: var(--gold);
+      font-size: 0.82rem;
+      margin-bottom: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--line);
+      white-space: normal;
+    }
+    .ramecek {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden;
+      margin: 0 0 10px;
+      background: #000;
+    }
+    .ramecek iframe {
+      display: block;
+      width: 100%;
+      height: 520px;
+      border: 0;
+      background: #0d0b0a;
+    }
+    .ramecek.vyssi iframe { height: 640px; }
+    .odkaz-cely {
+      display: block;
+      text-align: center;
+      margin: 0 0 10px;
+      color: var(--gold);
+      font-size: 0.88rem;
+    }
+    .volby { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 8px; }
+    .volby button {
+      border: 1px solid var(--line);
+      background: var(--btn);
+      color: var(--mute);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .volby button.is-on.ano { background: #243024; color: var(--ok); border-color: #3d5a3d; }
+    .volby button.is-on.ne { background: #302420; color: var(--no); border-color: #5a3d35; }
+    .volby button.is-on.hranice { background: #302c20; color: var(--hranice); border-color: #5a5030; }
+    textarea {
+      width: 100%;
+      min-height: 56px;
+      resize: vertical;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #15110e;
+      color: var(--text);
+      padding: 8px 10px;
+      font: inherit;
+      font-size: 0.88rem;
+    }
+    textarea::placeholder { color: #6a5e52; }
+    .pata {
+      position: sticky;
+      bottom: 0;
+      margin: 16px -12px -14px;
+      padding: 10px 12px 14px;
+      background: linear-gradient(transparent, var(--bg) 28%);
+    }
+    .pata-vnitr {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px;
+    }
+    .pata button {
+      width: 100%;
+      border: 0;
+      border-radius: 999px;
+      padding: 12px 14px;
+      background: var(--gold);
+      color: #1a1510;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    .stav { color: var(--mute); font-size: 0.8rem; margin: 6px 0 0; text-align: center; }
+    #vystup {
+      display: none;
+      margin-top: 10px;
+      white-space: pre-wrap;
+      background: #15110e;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 0.8rem;
+      color: var(--text);
+      max-height: 240px;
+      overflow: auto;
+    }
+    .recenze-radek { color: var(--gold); }
+  </style>
+</head>
+<body>
+  <h1>Recenze: celé náhledy</h1>
+  <p class="uvod">
+    Text: „Co píší hosté, kteří u nás bydleli“ ·
+    <a href="https://www.vivienapartments.cz/cs/recenze" target="_blank" rel="noreferrer">odkaz</a>.
+    U každého místa je <b style="color:#e8dfc8;font-weight:normal">komu</b> to jde a celá zpráva nebo živý náhled.
+    Dole Ano / Ne / Hranice a Zapsat odpovědi.
+  </p>
+
+  <div class="sekce">1. Doporučení a tip (kamarád ještě u vás nebydlel)</div>
+
+  <div class="card" data-id="tip-wa" data-nazev="Tip kamarádovi WhatsApp / kopírování">
+    <p class="nadpis">Tip kamarádovi WhatsApp / kopírování</p>
+    <div class="meta">
+      <span class="komu">Komu: kamarád hosta (nezná vás)</span>
+      <span class="kanal">WhatsApp / vložit</span>
+      <span>Z: karta Klubu · Doporučit</span>
+    </div>
+    <p class="proc">Host Jana pošle tip. Recenze je na konci, za odkazem na poptávku se slevou.</p>
+    <p class="stit">Celá zpráva, jak ji kamarád uvidí</p>
+    <div class="wa-wrap">
+      <p class="wa-od">WhatsApp · od Jany</p>
+      <div class="wa-bubble">Ahoj, posílám tip na ubytování v centru Českých Budějovic: apartmány VIVIEN, každý s vlastní atmosférou a krásnou zahradou. Přes tenhle odkaz máš na první pobyt slevu 5 %: https://vivien-prijezdy-six.vercel.app/poptavka?od=JANA123&amp;k=w
+
+<span class="recenze-radek">Co píší hosté, kteří u nás bydleli
+https://www.vivienapartments.cz/cs/recenze</span></div>
+    </div>
+    <div class="volby">
+      <button type="button" class="ano" data-v="ano">Ano</button>
+      <button type="button" class="ne" data-v="ne">Ne</button>
+      <button type="button" class="hranice" data-v="hranice">Hranice</button>
+    </div>
+    <textarea placeholder="Tvoje poznámka (volitelné)"></textarea>
+  </div>
+
+  <div class="card" data-id="tip-email" data-nazev="Tip kamarádovi e-mail">
+    <p class="nadpis">Tip kamarádovi e-mail</p>
+    <div class="meta">
+      <span class="komu">Komu: kamarád hosta</span>
+      <span class="kanal">E-mail</span>
+      <span>Od: Jana přes VIVIEN Apartments</span>
+    </div>
+    <p class="proc">Stejný tip, jen jako mail. Zlaté tlačítko Prohlédnout. Recenze zlatě pod ním.</p>
+    <p class="stit">Celý text mailu</p>
+    <div class="email-box"><div class="predmet">Předmět: Tip na ubytování v Českých Budějovicích</div>Jana vám posílá tip
+
+Ahoj, posílám tip na ubytování v centru Českých Budějovic: apartmány VIVIEN, každý s vlastní atmosférou a krásnou zahradou.
+
+Přes tenhle odkaz máš na první pobyt slevu 5 %.
+
+Prohlédnout: https://…/poptavka?od=JANA123&amp;k=e
+
+<span class="recenze-radek">Co píší hosté, kteří u nás bydleli
+https://www.vivienapartments.cz/cs/recenze</span>
+
+Tento tip vám přes VIVIEN Apartments posílá Jana. Vaši adresu jsme použili jen pro tuto zprávu a dál ji neukládáme.</div>
+    <a class="odkaz-cely" href="/zkouska/nahled-email-tip-kamaradovi.html" target="_blank">Otevři vizuální náhled tipu (HTML)</a>
+    <div class="volby">
+      <button type="button" class="ano" data-v="ano">Ano</button>
+      <button type="button" class="ne" data-v="ne">Ne</button>
+      <button type="button" class="hranice" data-v="hranice">Hranice</button>
+    </div>
+    <textarea placeholder="Tvoje poznámka (volitelné)"></textarea>
+  </div>
+
+  <div class="sekce">2. Poptávka (zájemce ještě není hostem)</div>
+
+  <div class="card" data-id="pozvanka" data-nazev="Pozvánka k poptávce WhatsApp / e-mail">
+    <p class="nadpis">Pozvánka k poptávce</p>
+    <div class="meta">
+      <span class="komu">Komu: člověk, co se ptá na ubytování</span>
+      <span class="kanal">WhatsApp a e-mail</span>
+      <span>Z: Přehled · Nová poptávka</span>
+    </div>
+    <p class="proc">Posíláte vy z přehledu. Recenze na konci WhatsAppu i v mailu.</p>
+    <p class="stit">WhatsApp celý</p>
+    <div class="wa-wrap">
+      <p class="wa-od">WhatsApp · od VIVIEN</p>
+      <div class="wa-bubble">Dobrý den,
+
+děkujeme za Váš zájem o ubytování ve VIVIEN Apartments.
+
+Zasíláme Vám odkaz na náš poptávkový formulář, ve kterém si můžete jednoduše vybrat požadovaný termín pobytu a zjistit jeho cenu.
+
+Na svůj první přímý pobyt u nás získáte 5 % slevu.
+
+Stačí vybrat termín a odeslat poptávku. My ji prověříme a následně se Vám ozveme s dalším postupem k dokončení rezervace.
+
+https://vivien-prijezdy-six.vercel.app/poptavka
+
+Budeme se těšit na Vaši návštěvu.
+
+Nikol a rodina VIVIEN
+
+<span class="recenze-radek">Co píší hosté, kteří u nás bydleli
+https://www.vivienapartments.cz/cs/recenze</span></div>
+    </div>
+    <p class="stit">Živý e-mail (jak vypadá ve schránce)</p>
+    <a class="odkaz-cely" href="/zkouska/email-poptavka-pozvanka" target="_blank">Otevři e-mail pozvánky v novém okně</a>
+    <div class="ramecek vyssi">
+      <iframe title="E-mail pozvánka" src="/zkouska/email-poptavka-pozvanka" loading="lazy"></iframe>
+    </div>
+    <div class="volby">
+      <button type="button" class="ano" data-v="ano">Ano</button>
+      <button type="button" class="ne" data-v="ne">Ne</button>
+      <button type="button" class="hranice" data-v="hranice">Hranice</button>
+    </div>
+    <textarea placeholder="Tvoje poznámka (volitelné)"></textarea>
+  </div>
+
+  <div class="card" data-id="formular" data-nazev="Formulář poptávky">
+    <p class="nadpis">Formulář poptávky</p>
+    <div class="meta">
+      <span class="komu">Komu: zájemce, co vyplňuje termín</span>
+      <span class="kanal">Webová stránka</span>
+      <span>Obecná i z doporučení (?od=)</span>
+    </div>
+    <p class="proc">Odkaz na recenze je na stránce během vyplňování a i po odeslání. Níže živý náhled.</p>
+    <a class="odkaz-cely" href="/poptavka?od=zkouska&amp;lang=cs" target="_blank">Otevři celý formulář</a>
+    <div class="ramecek vyssi">
+      <iframe title="Poptávka" src="/poptavka?od=zkouska&amp;lang=cs" loading="lazy"></iframe>
+    </div>
+    <div class="volby">
+      <button type="button" class="ano" data-v="ano">Ano</button>
+      <button type="button" class="ne" data-v="ne">Ne</button>
+      <button type="button" class="hranice" data-v="hranice">Hranice</button>
+    </div>
+    <textarea placeholder="Tvoje poznámka (volitelné)"></textarea>
+  </div>
+
+  <div class="card" data-id="potvrzeni-email" data-nazev="Potvrzení poptávky e-mail">
+    <p class="nadpis">Potvrzení poptávky e-mail</p>
+    <div class="meta">
+      <span class="komu">Komu: zájemce po vašem POTVRDIT</span>
+      <span class="kanal">E-mail</span>
+      <span>Ještě nepřijel</span>
+    </div>
+    <p class="proc">Hezký mail s termínem a cenou. Recenze je v patičce jako zlatý odkaz.</p>
+    <a class="odkaz-cely" href="/zkouska/email-poptavka-potvrzeni" target="_blank">Otevři e-mail potvrzení</a>
+    <div class="ramecek vyssi">
+      <iframe title="E-mail potvrzení" src="/zkouska/email-poptavka-potvrzeni" loading="lazy"></iframe>
+    </div>
+    <div class="volby">
+      <button type="button" class="ano" data-v="ano">Ano</button>
+      <button type="button" class="ne" data-v="ne">Ne</button>
+      <button type="button" class="hranice" data-v="hranice">Hranice</button>
+    </div>
+    <textarea placeholder="Tvoje poznámka (volitelné)"></textarea>
+  </div>
+
+  <div class="card" data-id="potvrzeni-wa" data-nazev="WhatsApp POTVRDIT u poptávky">
+    <p class="nadpis">WhatsApp POTVRDIT</p>
+    <div class="meta">
+      <span class="komu">Komu: zájemce, kterému držíte termín</span>
+      <span class="kanal">WhatsApp z přehledu</span>
+      <span>Teď recenze není v šabloně (návrh)</span>
+    </div>
+    <p class="proc">Takhle vypadá potvrzení dnes. Níže návrh, kdyby recenze byla na konci.</p>
+    <p class="stit">Dnes (bez recenze)</p>
+    <div class="wa-wrap">
+      <p class="wa-od">WhatsApp · od VIVIEN</p>
+      <div class="wa-bubble">Dobrý den Petře, potvrzujeme váš pobyt 12. 12. – 14. 12. 2026 v apartmánu V1. Cena 3 800 Kč. Před příjezdem vám pošleme příjezdového průvodce. Těšíme se na vás. Nikol, VIVIEN Apartments</div>
+    </div>
+    <p class="stit">Návrh s recenzí na konci</p>
+    <div class="wa-wrap">
+      <p class="wa-od">WhatsApp · návrh</p>
+      <div class="wa-bubble">Dobrý den Petře, potvrzujeme váš pobyt 12. 12. – 14. 12. 2026 v apartmánu V1. Cena 3 800 Kč. Před příjezdem vám pošleme příjezdového průvodce. Těšíme se na vás. Nikol, VIVIEN Apartments
+
+<span class="recenze-radek">Co píší hosté, kteří u nás bydleli
+https://www.vivienapartments.cz/cs/recenze</span></div>
+    </div>
+    <div class="volby">
+      <button type="button" class="ano" data-v="ano">Ano</button>
+      <button type="button" class="ne" data-v="ne">Ne</button>
+      <button type="button" class="hranice" data-v="hranice">Hranice</button>
+    </div>
+    <textarea placeholder="Tvoje poznámka (volitelné)"></textarea>
+  </div>
+
+  <div class="sekce">3. Po pobytu (už u vás bydlel)</div>
+
+  <div class="card" data-id="podekovani" data-nazev="Poděkování WhatsApp / SMS / e-mail">
+    <p class="nadpis">Poděkování</p>
+    <div class="meta">
+      <span class="komu">Komu: host den odjezdu (nebo později)</span>
+      <span class="kanal">WhatsApp / SMS / e-mail</span>
+      <span>Už bydlel</span>
+    </div>
+    <p class="proc">Teď tam recenze je. Navrhuju Ne. Níže celá zpráva a živý e-mail.</p>
+    <p class="stit">WhatsApp / SMS celý</p>
+    <div class="wa-wrap">
+      <p class="wa-od">WhatsApp · od VIVIEN</p>
+      <div class="wa-bubble">Dobrý den, doufáme, že cesta domů proběhla v pořádku. Moc děkujeme za vaši návštěvu. V průvodci na vás čeká krátký vzkaz od nás, malý dárek na příští pobyt a také dárek pro vaše blízké.
+
+https://vivien-prijezdy-six.vercel.app/t/ukazka
+
+<span class="recenze-radek">Co píší hosté, kteří u nás bydleli
+https://www.vivienapartments.cz/cs/recenze</span></div>
+    </div>
+    <p class="stit">Živý e-mail poděkování</p>
+    <a class="odkaz-cely" href="/zkouska/email-podekovani?barva=stribrna" target="_blank">Otevři e-mail poděkování</a>
+    <div class="ramecek vyssi">
+      <iframe title="E-mail poděkování" src="/zkouska/email-podekovani?barva=stribrna" loading="lazy"></iframe>
+    </div>
+    <div class="volby">
+      <button type="button" class="ano" data-v="ano">Ano</button>
+      <button type="button" class="ne" data-v="ne">Ne</button>
+      <button type="button" class="hranice" data-v="hranice">Hranice</button>
+    </div>
+    <textarea placeholder="Tvoje poznámka (volitelné)"></textarea>
+  </div>
+
+  <div class="card" data-id="po-odjezdu" data-nazev="Stránka po odjezdu">
+    <p class="nadpis">Stránka po odjezdu</p>
+    <div class="meta">
+      <span class="komu">Komu: host, co už odjel (otevře průvodce)</span>
+      <span class="kanal">Web v průvodci</span>
+      <span>Už bydlel</span>
+    </div>
+    <p class="proc">Celá stránka s kartou a dárkem. Recenze je dole. Navrhuju Ne.</p>
+    <a class="odkaz-cely" href="/zkouska/po-odjezdu" target="_blank">Otevři stránku po odjezdu</a>
+    <div class="ramecek vyssi">
+      <iframe title="Po odjezdu" src="/zkouska/po-odjezdu" loading="lazy"></iframe>
+    </div>
+    <div class="volby">
+      <button type="button" class="ano" data-v="ano">Ano</button>
+      <button type="button" class="ne" data-v="ne">Ne</button>
+      <button type="button" class="hranice" data-v="hranice">Hranice</button>
+    </div>
+    <textarea placeholder="Tvoje poznámka (volitelné)"></textarea>
+  </div>
+
+  <div class="sekce">4. Host s rezervací / před příjezdem</div>
+
+  <div class="card" data-id="wa-checkin" data-nazev="Check-in / průvodce / brána / pohoda">
+    <p class="nadpis">Check-in, průvodce, brána, čas, pohoda</p>
+    <div class="meta">
+      <span class="komu">Komu: host s potvrzenou rezervací</span>
+      <span class="kanal">WhatsApp z přehledu</span>
+      <span>Už má termín</span>
+    </div>
+    <p class="proc">Ukázka jedné typické zprávy (check-in 1). Recenze by byla na konci. Navrhuju Ne u všech těchto provozních zpráv.</p>
+    <p class="stit">Celá zpráva check-in (začátek) + návrh recenze</p>
+    <div class="wa-wrap">
+      <p class="wa-od">WhatsApp · od VIVIEN</p>
+      <div class="wa-bubble">Dobrý den,
+
+děkujeme, že jste si pro svůj pobyt vybrali VIVIEN Apartments.
+
+Před příjezdem vás prosíme o dokončení dvou krátkých kroků.
+
+1. Online check-in
+Nejprve vyplňte údaje všech ubytovaných osob:
+
+https://…/check-in
+
+2. Příjezdový průvodce
+Po dokončení check-inu vám automaticky přijde osobní průvodce…
+
+Těšíme se na vaši návštěvu.
+
+<span class="recenze-radek">Co píší hosté, kteří u nás bydleli
+https://www.vivienapartments.cz/cs/recenze</span></div>
+    </div>
+    <div class="volby">
+      <button type="button" class="ano" data-v="ano">Ano</button>
+      <button type="button" class="ne" data-v="ne">Ne</button>
+      <button type="button" class="hranice" data-v="hranice">Hranice</button>
+    </div>
+    <textarea placeholder="Tvoje poznámka (volitelné)"></textarea>
+  </div>
+
+  <div class="card" data-id="pruvodce-email" data-nazev="První e-mail s průvodcem před příjezdem">
+    <p class="nadpis">První e-mail s průvodcem</p>
+    <div class="meta">
+      <span class="komu">Komu: host před příjezdem</span>
+      <span class="kanal">E-mail</span>
+      <span>Ještě nepřijel · na hraně</span>
+    </div>
+    <p class="proc">Krátký mail: souhrn pobytu + zlaté tlačítko na průvodce. Kódy v něm nejsou. Recenze teď v šabloně není.</p>
+    <p class="stit">Jak mail zní (text)</p>
+    <div class="email-box"><div class="predmet">Předmět: DŮLEŽITÉ · Váš průvodce příjezdem, bez něj nezaparkujete ani nevejdete</div>Martine,
+
+váš průvodce k příjezdu je připravený. Cesta, parkování a další kroky jsou uvnitř.
+
+[Zlaté tlačítko: Otevřít průvodce]
+
+<span class="recenze-radek">(návrh) Co píší hosté, kteří u nás bydleli
+https://www.vivienapartments.cz/cs/recenze</span></div>
+    <div class="volby">
+      <button type="button" class="ano" data-v="ano">Ano</button>
+      <button type="button" class="ne" data-v="ne">Ne</button>
+      <button type="button" class="hranice" data-v="hranice">Hranice</button>
+    </div>
+    <textarea placeholder="Tvoje poznámka (volitelné)"></textarea>
+  </div>
+
+  <div class="pata">
+    <div class="pata-vnitr">
+      <button type="button" id="ulozit">Zapsat odpovědi</button>
+      <p class="stav" id="stav">Projdi místa, klepni Ano / Ne / Hranice. Uloženo se drží v tomto telefonu.</p>
+      <pre id="vystup"></pre>
+    </div>
+  </div>
+
+  <script>
+    const KLIC = 'vivien-recenze-volby-v1';
+
+    function nacti() {
+      try {
+        return JSON.parse(localStorage.getItem(KLIC) || '{}') || {};
+      } catch {
+        return {};
+      }
+    }
+
+    function uloz(data) {
+      localStorage.setItem(KLIC, JSON.stringify(data));
+    }
+
+    function nastavKartu(card, volba) {
+      card.classList.remove('is-ano', 'is-ne', 'is-hranice');
+      if (volba) card.classList.add('is-' + volba);
+      card.querySelectorAll('.volby button').forEach((b) => {
+        b.classList.toggle('is-on', b.dataset.v === volba);
+      });
+    }
+
+    function seber() {
+      const data = {};
+      document.querySelectorAll('.card[data-id]').forEach((card) => {
+        const id = card.dataset.id;
+        const on = card.querySelector('.volby button.is-on');
+        data[id] = {
+          nazev: card.dataset.nazev,
+          volba: on ? on.dataset.v : '',
+          poznamka: (card.querySelector('textarea')?.value || '').trim(),
+        };
+      });
+      return data;
+    }
+
+    function textProClaude(data) {
+      const radky = ['## Recenze · rozhodnutí majitele', ''];
+      for (const id of Object.keys(data)) {
+        const x = data[id];
+        const v = x.volba || '—';
+        radky.push('- **' + x.nazev + ':** ' + v + (x.poznamka ? ' · ' + x.poznamka : ''));
+      }
+      return radky.join('\n');
+    }
+
+    const ulozene = nacti();
+    document.querySelectorAll('.card[data-id]').forEach((card) => {
+      const id = card.dataset.id;
+      const stav = ulozene[id] || {};
+      if (stav.volba) nastavKartu(card, stav.volba);
+      if (stav.poznamka) card.querySelector('textarea').value = stav.poznamka;
+
+      card.querySelectorAll('.volby button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          nastavKartu(card, btn.dataset.v);
+          uloz(seber());
+          document.getElementById('stav').textContent =
+            'Uloženo. Až budeš hotový, klepni Zapsat odpovědi.';
+        });
+      });
+      const ta = card.querySelector('textarea');
+      ta.addEventListener('change', () => uloz(seber()));
+      ta.addEventListener('blur', () => uloz(seber()));
+    });
+
+    document.getElementById('ulozit').addEventListener('click', async () => {
+      const data = seber();
+      uloz(data);
+      const text = textProClaude(data);
+      const out = document.getElementById('vystup');
+      out.style.display = 'block';
+      out.textContent = text;
+      try {
+        await navigator.clipboard.writeText(text);
+        document.getElementById('stav').textContent =
+          'Hotovo. Text je ve schránce. Pošli ho do chatu, nebo napiš „seber odpovědi“.';
+      } catch {
+        document.getElementById('stav').textContent =
+          'Hotovo. Zkopíruj text níže do chatu, nebo napiš „seber odpovědi“.';
+      }
+    });
+  </script>
+</body>
+</html>

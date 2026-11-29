@@ -1,3 +1,4 @@
+import { htmlTlacitkoRecenze, sRecenziNaKonci } from './recenze-odkaz';
 import { adresaKlub, OSTRA_ADRESA_ZALOHA } from './verejna-adresa';
 import {
   htmlZpravaPoptavkyHostovi,
@@ -14,23 +15,26 @@ export function odkazObecnePoptavky(base?: string): string {
 
 /** Schválený text pozvánky k poptávce (28. 11. 2026). Odkaz se doplní při odeslání. */
 export function textPozvankyPoptavky(odkaz: string): string {
-  return [
-    'Dobrý den,',
-    '',
-    'děkujeme za Váš zájem o ubytování ve VIVIEN Apartments.',
-    '',
-    'Zasíláme Vám odkaz na náš poptávkový formulář, ve kterém si můžete jednoduše vybrat požadovaný termín pobytu a zjistit jeho cenu.',
-    '',
-    'Na svůj první přímý pobyt u nás získáte 5 % slevu.',
-    '',
-    'Stačí vybrat termín a odeslat poptávku. My ji prověříme a následně se Vám ozveme s dalším postupem k dokončení rezervace.',
-    '',
-    odkaz,
-    '',
-    'Budeme se těšit na Vaši návštěvu.',
-    '',
-    'Nikol a rodina VIVIEN',
-  ].join('\n');
+  return sRecenziNaKonci(
+    [
+      'Dobrý den,',
+      '',
+      'děkujeme za Váš zájem o ubytování ve VIVIEN Apartments.',
+      '',
+      'Zasíláme Vám odkaz na náš poptávkový formulář, ve kterém si můžete jednoduše vybrat požadovaný termín pobytu a zjistit jeho cenu.',
+      '',
+      'Na svůj první přímý pobyt u nás získáte 5 % slevu.',
+      '',
+      'Stačí vybrat termín a odeslat poptávku. My ji prověříme a následně se Vám ozveme s dalším postupem k dokončení rezervace.',
+      '',
+      odkaz,
+      '',
+      'Budeme se těšit na Vaši návštěvu.',
+      '',
+      'Nikol a rodina VIVIEN',
+    ].join('\n'),
+    'cs',
+  );
 }
 
 /** Nadpis v mailu. Navazuje na pozdější „Potvrzení termínu“. */
@@ -215,40 +219,31 @@ function infoHtmlSlevaStribrna(final: PozvankaFinalVerze): string {
   </td></tr>`;
 }
 
+/**
+ * Patička pozvánky (2A, 29. 11. 2026): zlaté tlačítko recenze, číslo pod ním, podpis.
+ */
 function patickaPozvanky(final: PozvankaFinalVerze, telefon = '+420 604 692 573'): string {
   const sans = 'Arial,Helvetica,sans-serif';
   const serif = "Georgia,'Times New Roman',serif";
   const tel = telefon.trim();
   const telHref = `tel:${tel.replace(/[^\d+]/g, '')}`;
   const telNbsp = tel.replaceAll(' ', '&nbsp;');
+  const telBarva = final === 1 ? '#c9ced4' : final === 2 ? '#c9ced4' : '#c9ced4';
+  const podpisBarva = final === 1 ? '#8a7f72' : final === 2 ? '#b7aa98' : '#c9ced4';
+  const telLab =
+    final === 1
+      ? `<tr><td style="padding:10px 24px 2px;font-family:${sans};font-size:14px;line-height:1.45;color:#b7aa98;text-align:center;">Zavolejte</td></tr>`
+      : final === 2
+        ? ''
+        : `<tr><td style="padding:10px 24px 2px;font-family:${sans};font-size:13px;line-height:1.4;color:#8a7f72;text-align:center;">Napište nebo zavolejte</td></tr>`;
+  const telVelikost = final === 2 ? '18px' : '16px';
 
-  if (final === 1) {
-    /* Jedna řádka: Zavolejte · číslo, podpis tiše. */
-    return `<tr><td style="padding:18px 24px 6px;font-family:${sans};font-size:14px;line-height:1.45;color:#b7aa98;text-align:center;">
-      Zavolejte
-      <a href="${telHref}" style="color:#c9ced4;text-decoration:none;white-space:nowrap;font-weight:700;margin-left:6px;">${telNbsp}</a>
-    </td></tr>
-    <tr><td style="padding:6px 24px 24px;font-family:${serif};font-size:15px;font-style:italic;color:#8a7f72;text-align:center;">
-      Nikol a rodina VIVIEN
-    </td></tr>`;
-  }
-  if (final === 2) {
-    /* Číslo velké stříbrné, podpis pod ním. */
-    return `<tr><td style="padding:18px 24px 4px;font-family:${sans};text-align:center;">
-      <a href="${telHref}" style="color:#c9ced4;text-decoration:none;white-space:nowrap;font-size:18px;font-weight:700;">${telNbsp}</a>
-    </td></tr>
-    <tr><td style="padding:8px 24px 24px;font-family:${serif};font-size:15px;font-style:italic;color:#b7aa98;text-align:center;">
-      Nikol a rodina VIVIEN
-    </td></tr>`;
-  }
-  /* final 3: Napište nebo zavolejte, číslo, podpis stříbrný. */
-  return `<tr><td style="padding:16px 24px 2px;font-family:${sans};font-size:13px;line-height:1.4;color:#8a7f72;text-align:center;">
-    Napište nebo zavolejte
-  </td></tr>
+  return `${htmlTlacitkoRecenze('cs', { sans, padding: '14px 24px 6px' })}
+  ${telLab}
   <tr><td style="padding:2px 24px 6px;font-family:${sans};text-align:center;">
-    <a href="${telHref}" style="color:#c9ced4;text-decoration:none;white-space:nowrap;font-size:16px;font-weight:700;">${telNbsp}</a>
+    <a href="${telHref}" style="color:${telBarva};text-decoration:none;white-space:nowrap;font-size:${telVelikost};font-weight:700;">${telNbsp}</a>
   </td></tr>
-  <tr><td style="padding:8px 24px 24px;font-family:${serif};font-size:15px;font-style:italic;color:#c9ced4;text-align:center;">
+  <tr><td style="padding:8px 24px 24px;font-family:${serif};font-size:15px;font-style:italic;color:${podpisBarva};text-align:center;">
     Nikol a rodina VIVIEN
   </td></tr>`;
 }

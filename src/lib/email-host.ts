@@ -5,6 +5,7 @@ import type { GuideSecrets } from './secrets';
 import { GUIDE_LANGS, type AptId, type GuideLang, type LText } from './types';
 import type { ChybejiciKrok } from './vstup-pruvodce';
 import { odkazSekce, tlacitkoEmailu, vetaEmailu } from './okno-pobytu';
+import { htmlTlacitkoRecenze, radekRecenzePlain } from './recenze-odkaz';
 import { textUpominky } from './whatsapp-zprava';
 
 export type GuestEmailInput = {
@@ -787,6 +788,7 @@ export function buildGuestEmail(input: GuestEmailInput): { subject: string; html
                     ${psApartmanyHtml(lang)}
                   </td>
                 </tr>
+                ${htmlTlacitkoRecenze(lang, { sans: 'Arial,Helvetica,sans-serif', padding: '16px 0 0' })}
               </table>
             </td>
           </tr>
@@ -829,6 +831,8 @@ export function buildGuestEmail(input: GuestEmailInput): { subject: string; html
           webTipPlain(lang),
           '',
           psApartmanyPlain(lang),
+          '',
+          radekRecenzePlain(lang),
         ].join('\n')
       : [
           greeting,
@@ -862,6 +866,8 @@ export function buildGuestEmail(input: GuestEmailInput): { subject: string; html
           webTipPlain(lang),
           '',
           psApartmanyPlain(lang),
+          '',
+          radekRecenzePlain(lang),
         ].join('\n');
 
   return { subject, html, text };

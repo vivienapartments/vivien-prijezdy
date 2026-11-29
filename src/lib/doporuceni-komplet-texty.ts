@@ -1,3 +1,4 @@
+import { sRecenziNaKonci } from './recenze-odkaz';
 import type { GuideLang, LText } from './types';
 
 /** Přechodová věta před výhodami (e-mail i stránka, režim první). */
@@ -589,6 +590,11 @@ export function tipZpravaWhatsapp(lang: GuideLang): string {
     fi: 'Hei, lähetän vinkin majoituksesta České Budějovicen keskustassa: VIVIEN-asunnot, joissa jokaisessa on oma tunnelmansa, ja kaunis puutarha. Tämän linkin kautta saat ensimmäisestä majoituksesta 5 % alennuksen:',
   };
   return m[lang] || m.en;
+}
+
+/** Tip + odkaz + recenze (hlas tipu „u nich“, 29. 11. 2026). */
+export function tipZpravaSOdkazem(lang: GuideLang, odkaz: string): string {
+  return sRecenziNaKonci(`${tipZpravaWhatsapp(lang)} ${odkaz}`, lang, 'tip');
 }
 
 export const tipEmailPredmet: LText = {

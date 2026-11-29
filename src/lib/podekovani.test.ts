@@ -81,10 +81,12 @@ describe('podekovani', () => {
     expect(ios.startsWith('sms:+420604692573&body=')).toBe(true);
   });
 
-  it('připojí odkaz pod text', () => {
+  it('připojí odkaz pod text, bez recenze (WA/SMS)', () => {
     const t = textPodekovani('cs', 'https://priklad.cz/abc', '2026-11-19', '2026-11-19');
     expect(t).toContain('Dobrý den');
     expect(t).toContain('\n\nhttps://priklad.cz/abc');
+    expect(t).not.toContain('Co píší hosté, kteří u nás bydleli');
+    expect(t).not.toContain('https://www.vivienapartments.cz/cs/recenze');
   });
 
   it('den odjezdu vs další dny', () => {

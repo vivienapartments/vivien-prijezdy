@@ -7,6 +7,7 @@ import {
   tipEmailTlacitko,
 } from './doporuceni-komplet-texty';
 import { t } from './i18n';
+import { htmlRadekRecenze, sRecenziNaKonci } from './recenze-odkaz';
 import type { GuideLang } from './types';
 
 import { OSTRA_ADRESA_ZALOHA } from './verejna-adresa';
@@ -58,17 +59,21 @@ export function fromTipKamaradovi(
 }
 
 export function textTipKamaradovi(lang: GuideLang, jmeno: string, odkaz: string): string {
-  return [
-    tipEmailNadpis(jmeno, lang),
-    '',
-    tipEmailTelo(lang),
-    '',
-    t(tipEmailSleva, lang),
-    '',
-    `${t(tipEmailTlacitko, lang)}: ${odkaz}`,
-    '',
-    tipEmailPaticka(jmeno, lang),
-  ].join('\n');
+  return sRecenziNaKonci(
+    [
+      tipEmailNadpis(jmeno, lang),
+      '',
+      tipEmailTelo(lang),
+      '',
+      t(tipEmailSleva, lang),
+      '',
+      `${t(tipEmailTlacitko, lang)}: ${odkaz}`,
+      '',
+      tipEmailPaticka(jmeno, lang),
+    ].join('\n'),
+    lang,
+    'tip',
+  );
 }
 
 export function htmlTipKamaradovi(
@@ -126,6 +131,7 @@ export function htmlTipKamaradovi(
               </table>
             </td>
           </tr>
+          ${htmlRadekRecenze(lang, { sans, padding: '4px 24px 8px', hlas: 'tip' })}
           <tr>
             <td style="padding:12px 24px 28px;font-family:${sans};font-size:13px;line-height:1.45;color:#b7aa98;text-align:center;">
               ${paticka}

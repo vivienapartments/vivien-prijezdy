@@ -14,12 +14,14 @@ describe('poptavka-pozvanka', () => {
     expect(odkazObecnePoptavky('https://priklad.cz/')).toBe('https://priklad.cz/poptavka');
   });
 
-  it('text obsahuje slevu 5 % a odkaz', () => {
+  it('text obsahuje slevu 5 %, odkaz a recenze', () => {
     const odkaz = 'https://priklad.cz/poptavka';
     const t = textPozvankyPoptavky(odkaz);
     expect(t).toContain('5 % slevu');
     expect(t).toContain(odkaz);
     expect(t).toContain('Nikol a rodina VIVIEN');
+    expect(t).toContain('Co píší hosté, kteří u nás bydleli');
+    expect(t).toContain('https://www.vivienapartments.cz/cs/recenze');
   });
 
   it('finále 3: velké 5 %, karta bez druhého Klub, Napište nebo zavolejte', () => {
@@ -37,6 +39,11 @@ describe('poptavka-pozvanka', () => {
     expect(html).not.toMatch(/Společná cesta teprve začíná[\s\S]*VIVIEN Klub/);
     expect(html).toContain('Napište nebo zavolejte');
     expect(html).toContain('Nikol a rodina VIVIEN');
+    expect(html).toContain('Co píší hosté, kteří u nás bydleli');
+    expect(html).toContain('https://www.vivienapartments.cz/cs/recenze');
+    /* 2A: zlaté tlačítko recenze před telefonem. */
+    expect(html.indexOf('Co píší hosté')).toBeLessThan(html.indexOf('Napište nebo zavolejte'));
+    expect(html).toContain('border-radius:28px');
   });
 
   it('tři finální verze mají stříbrný tón', () => {

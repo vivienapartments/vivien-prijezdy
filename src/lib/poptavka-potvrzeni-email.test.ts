@@ -41,6 +41,23 @@ describe('poptavka-potvrzeni-email', () => {
     expect(html).toContain('tel:+420604692573');
   });
 
+  it('3A: zlaté tlačítko recenze na konci po podpisu', () => {
+    const html = htmlZpravaPoptavkyHostovi({
+      predmet: 'x',
+      nadpis: 'Potvrzení termínu',
+      text: 'Ahoj',
+      termin: '1.–2. 1. 2027',
+      apartman: 'Jemná harmonie',
+      cena: '1 000 Kč',
+      verze: 4,
+    });
+    expect(html).toContain('Co píší hosté, kteří u nás bydleli');
+    expect(html.indexOf('Nikol a rodina VIVIEN')).toBeLessThan(
+      html.indexOf('Co píší hosté, kteří u nás bydleli'),
+    );
+    expect(html).toContain('border-radius:28px');
+  });
+
   it('předmět v testu má [TEST]', () => {
     expect(predmetPotvrzeniPoptavky(true).startsWith('[TEST]')).toBe(true);
     expect(predmetPotvrzeniPoptavky(false).startsWith('[TEST]')).toBe(false);
@@ -50,5 +67,13 @@ describe('poptavka-potvrzeni-email', () => {
     const url = odkazPotvrzeniPoptavky('abcToken12', 'https://example.test');
     expect(url).toBe('https://example.test/poptavka/potvrzeni/abcToken12');
     expect(textPotvrditSOdkazemNaStranku('Ahoj.', url)).toContain(url);
+  });
+
+  it('stránka potvrzení je před odkazem na recenze', () => {
+    const url = 'https://example.test/poptavka/potvrzeni/tok';
+    const z =
+      'Dobrý den Petře, potvrzujeme pobyt.\n\nCo píší hosté, kteří u nás bydleli\nhttps://www.vivienapartments.cz/cs/recenze';
+    const t = textPotvrditSOdkazemNaStranku(z, url);
+    expect(t.indexOf(url)).toBeLessThan(t.indexOf('https://www.vivienapartments.cz/cs/recenze'));
   });
 });
