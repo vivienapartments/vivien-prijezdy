@@ -194,9 +194,9 @@ export default function KlubClient() {
       setUkazPodekovani(false);
       setDetailyOpen(true);
     } else {
-      const prvni = Boolean(poOdjezdu && !karta.podekovaniVidel && !karta.ukazka);
-      setUkazPodekovani(prvni);
-      setDetailyOpen(Boolean(poOdjezdu && !prvni));
+      // Po odjezdu vždy dopis (29. 11. 2026).
+      setUkazPodekovani(Boolean(poOdjezdu && !karta.ukazka));
+      setDetailyOpen(false);
     }
   }
 
@@ -209,9 +209,9 @@ export default function KlubClient() {
           value={adminJak}
           onChange={(e) => nastavAdminJak((e.target.value as AdminJak) || 'ted')}
         >
-          <option value="ted">teď</option>
-          <option value="prvni">první otevření po odjezdu</option>
-          <option value="dalsi">další otevření</option>
+          <option value="ted">teď (s dopisem)</option>
+          <option value="prvni">s dopisem</option>
+          <option value="dalsi">bez dopisu</option>
         </select>
       </label>
     </div>
@@ -253,26 +253,21 @@ export default function KlubClient() {
             !json.karta.praveBydli &&
             (json.karta.pobyty?.length || 0) > 0 &&
             !(json.karta.nadchazejici?.length > 0);
-          let prvni =
-            demoPrvni ||
-            (poOdjezdu && !json.karta.podekovaniVidel && !json.karta.ukazka) ||
-            (json.karta.ukazka && demoPrvni);
+          // Po odjezdu vždy dopis (29. 11. 2026). Žádné „už viděl“.
+          let ukazDopis = Boolean(poOdjezdu && !json.karta.ukazka) || (json.karta.ukazka && demoPrvni);
           if (admin.admin) {
-            if (admin.jak === 'prvni') prvni = true;
-            else if (admin.jak === 'dalsi') prvni = false;
-            // jak=ted: skutečný stav karty
+            if (admin.jak === 'prvni') ukazDopis = true;
+            else if (admin.jak === 'dalsi') ukazDopis = false;
           }
-          setUkazPodekovani(Boolean(prvni));
-          // Bez poděkování (např. z mailu): detaily rovnou otevřené, jde zase sbalit.
-          // ?plocha=1 / ?doporucit=1 z e-mailu: detaily hned.
-          setDetailyOpen(Boolean((poOdjezdu && !prvni) || chcePlochu || chceDoporucit || (admin.admin && !prvni)));
+          setUkazPodekovani(Boolean(ukazDopis));
+          setDetailyOpen(Boolean(chcePlochu || chceDoporucit || (admin.admin && admin.jak === 'dalsi')));
           if (chceDoporucit) {
             setDopOpen(true);
             window.setTimeout(() => {
               document.getElementById('klub-dop')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
             }, 120);
           }
-          if (prvni) {
+          if (ukazDopis) {
             const qPodek = parsePodekovaniQuery(q.get('podekovani'));
             const pobytKlic = klicPoslednihoDokonceneho(json.karta.pobyty);
             const pocet = pocetDokoncenePobyty(json.karta.pobyty);
@@ -312,17 +307,6 @@ export default function KlubClient() {
                 );
               } catch {
                 /* paměť */
-              }
-              if (!json.karta.ukazka) {
-                void fetch('/api/klub/podekovani-videl', {
-                  method: 'POST',
-                  headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify({
-                    k: json.karta.tajnyKlic,
-                    varianta: id,
-                    pobytKlic,
-                  }),
-                }).catch(() => undefined);
               }
             }
           }
@@ -922,13 +906,23 @@ export default function KlubClient() {
       <div className="klub-shell">
         {ukazPodekovani ? (
           <div className="klub-podekovani-prvni" lang={lang}>
-            <img
-              className="klub-podekovani-prvni__foto"
-              src="/email/hlavicka-po-odjezdu.jpg"
-              alt=""
-              width={600}
-              height={132}
-            />
+            <div className="klub-podekovani-prvni__hlava">
+              <img
+                className="klub-podekovani-prvni__foto"
+                src="/email/hlavicka-po-odjezdu.jpg"
+                alt=""
+                width={600}
+                height={132}
+              />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                className="klub-podekovani-prvni__logo"
+                src="/pruvodce/va-logo-192.png"
+                width={66}
+                height={66}
+                alt="VIVIEN Apartments"
+              />
+            </div>
             <h2>{textyPodekovaniVarianty(podekovaniId, lang).nadpis}</h2>
             <p className="klub-podekovani-prvni__dopis">
               {textyPodekovaniVarianty(podekovaniId, lang).dopis}

@@ -920,15 +920,35 @@
   text-align: center;
 }
 
+.klub-podekovani-prvni__hlava {
+  position: relative;
+  margin: 0 0 4px;
+}
+
 .klub-podekovani-prvni__foto {
   display: block;
   width: 100%;
   height: 132px;
   border-radius: 12px;
-  margin: 0 0 12px;
+  margin: 0;
   object-fit: cover;
-  /* Rodina ve středu, bez černého pruhu a VA loga z JPG. */
-  object-position: center 32%;
+  /* Rodina výš, bez pečeného VA z JPG (logo je zvlášť na zlomu). */
+  object-position: center 50%;
+}
+
+.klub-podekovani-prvni__logo {
+  display: block;
+  width: 66px;
+  height: 66px;
+  /* Půlka na fotce, půlka nad textem. Nad textem (z-index). */
+  margin: -33px auto 10px;
+  border: 2px solid #c9a84c;
+  border-radius: 50%;
+  background: #1c1712;
+  object-fit: cover;
+  box-sizing: border-box;
+  position: relative;
+  z-index: 2;
 }
 
 .klub-podekovani-prvni h2 {
@@ -937,6 +957,8 @@
   font-size: 1.45rem;
   font-weight: 400;
   color: #c9a84c;
+  position: relative;
+  z-index: 1;
 }
 
 .klub-podekovani-prvni__dopis {

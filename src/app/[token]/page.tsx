@@ -83,8 +83,7 @@ export default async function TokenPage({ params }: Props) {
             const { nactiKlientPodleId } = await import('@/lib/klient-karta');
             const k = await nactiKlientPodleId(store, o.id);
             if (k?.tajnyKlic && k.stav === 'aktivni') {
-              const prvni = k.podekovaniVidel ? '' : '&prvni=1';
-              redirect(`/klub?k=${encodeURIComponent(k.tajnyKlic)}${prvni}`);
+              redirect(`/klub?k=${encodeURIComponent(k.tajnyKlic)}`);
             }
           }
         }
