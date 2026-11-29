@@ -189,6 +189,28 @@ export async function GET(req: Request) {
     kartaPohled.pobyty = pobyty;
     kartaPohled.praveBydli = nadchazejici.some((r) => r.barva === 'probiha');
   }
+  if (karta.kod) {
+    const { nactiKartuPodleKodu } = await import('@/lib/doporucitel-karta');
+    const dopKarta = await nactiKartuPodleKodu(store, karta.kod);
+    if (dopKarta) {
+      kartaPohled.kreditCeka = dopKarta.penize.ceka || 0;
+      kartaPohled.kreditKVyplate = dopKarta.penize.kVyplate || 0;
+      kartaPohled.kreditVyplaceno = dopKarta.penize.vyplaceno || 0;
+      kartaPohled.pratele = dopKarta.doporuceni
+        .filter((d) => d.stav !== 'storno' && d.stav !== 'nesplnuje')
+        .map((d) => ({
+          jmeno: d.jmeno || 'Host',
+          stav:
+            d.stav === 'poptavka'
+              ? 'čeká na potvrzení'
+              : d.stav === 'potvrzeno'
+                ? 'čeká na pobyt'
+                : d.stav === 'pobyt-probehl' || d.stav === 'pripsano' || d.stav === 'vyplaceno'
+                  ? 'přijel a kredit je připraven'
+                  : 'čeká',
+        }));
+    }
+  }
 
   return NextResponse.json(
     {

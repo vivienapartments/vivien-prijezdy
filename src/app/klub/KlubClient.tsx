@@ -435,6 +435,8 @@ export default function KlubClient() {
   }
 
   const prijeli = pocetPrijeli(karta.pratele);
+  const maDoporuceniNahore =
+    !jeDop && (karta.pratele.length > 0 || karta.kreditCeka > 0 || karta.kreditKVyplate > 0);
   const maNadchazejici = karta.nadchazejici.length > 0;
   const skromnyZbytek = maNadchazejici && karta.pobyty.length === 0 && !jeDop;
   const maDokoncenePobyty =
@@ -667,12 +669,12 @@ export default function KlubClient() {
         {!jeDop ? (
           <div className="klub-kr">
             <div>
-              <b>{prijeli}</b>
-              <span>{tx.pratelePrijeli}</span>
+              <b>{karta.pratele.length > 0 ? karta.pratele.length : prijeli}</b>
+              <span>{karta.pratele.length > 0 ? 'doporučení přátelé' : tx.pratelePrijeli}</span>
             </div>
             <div>
-              <b>{formatKc(karta.kreditKc)}</b>
-              <span>{tx.vasKredit}</span>
+              <b>{formatKc(Math.max(karta.kreditKc, karta.kreditKVyplate))}</b>
+              <span>{karta.kreditCeka > 0 ? 'kredit připraven / čeká' : tx.vasKredit}</span>
             </div>
           </div>
         ) : null}
@@ -1025,6 +1027,28 @@ export default function KlubClient() {
             </div>
             {ladder ? <div className="klub-ladder">{ladderRows}</div> : null}
           </div>
+        ) : null}
+
+        {maDoporuceniNahore ? (
+          <section className="klub-sec klub-sec--dop-shrnuti">
+            <div className="klub-sn">Doporučení a kredit</div>
+            <div className="klub-kr">
+              <div>
+                <b>{karta.pratele.length}</b>
+                <span>{karta.pratele.length === 1 ? 'doporučený přítel' : 'doporučení přátelé'}</span>
+              </div>
+              <div>
+                <b>{formatKc(karta.kreditCeka)}</b>
+                <span>čeká na pobyt</span>
+              </div>
+              {karta.kreditKVyplate > 0 ? (
+                <div>
+                  <b>{formatKc(karta.kreditKVyplate)}</b>
+                  <span>můžete utratit</span>
+                </div>
+              ) : null}
+            </div>
+          </section>
         ) : null}
 
         {/* 4. Tlačítka C hned pod pruhem */}

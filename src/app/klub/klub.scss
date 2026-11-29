@@ -676,6 +676,15 @@
   color: var(--sec);
 }
 
+.klub-sec--dop-shrnuti {
+  margin-top: 10px;
+  border-color: color-mix(in srgb, var(--pruvodce, #c9a84c) 45%, var(--mid));
+}
+
+.klub-sec--dop-shrnuti .klub-kr {
+  margin-bottom: 0;
+}
+
 .klub-sub {
   font-size: 0.75rem;
   text-transform: uppercase;
