@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Recenze · 2A a 3A celé</title>
+  <style>
+    :root {
+      --bg: #0d0b0a;
+      --gold: #c9a84c;
+      --text: #e8dfc8;
+      --mute: #b7aa98;
+      --line: #3d342a;
+      --card: #1c1712;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 14px 12px 40px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.45;
+    }
+    h1 {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 1.25rem;
+      color: var(--gold);
+      font-weight: 400;
+      margin: 0 0 6px;
+    }
+    .uvod { color: var(--mute); font-size: 0.9rem; margin: 0 0 16px; }
+    .uvod a { color: var(--gold); }
+    .sekce {
+      font-family: Georgia, 'Times New Roman', serif;
+      color: var(--gold);
+      font-size: 1.05rem;
+      margin: 1.4rem 0 0.5rem;
+      font-weight: 400;
+    }
+    .popis { color: var(--mute); font-size: 0.85rem; margin: 0 0 8px; }
+    .ramecek {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden;
+      background: #000;
+      margin: 0 0 8px;
+    }
+    .ramecek iframe {
+      display: block;
+      width: 100%;
+      height: 720px;
+      border: 0;
+      background: #0d0b0a;
+    }
+    .odkaz {
+      display: block;
+      text-align: center;
+      color: var(--gold);
+      font-size: 0.88rem;
+      margin: 0 0 18px;
+    }
+  </style>
+</head>
+<body>
+  <h1>2A a 3A · celé e-maily</h1>
+  <p class="uvod">
+    Dole jsou živé celé maily. Když sedí, napiš OK.
+  </p>
+
+  <div class="sekce">2A · Pozvánka k poptávce (celý mail)</div>
+  <p class="popis">Zlaté tlačítko recenze, číslo pod ním, pak podpis.</p>
+  <div class="ramecek">
+    <iframe title="Pozvánka 2A" src="/zkouska/email-poptavka-pozvanka?final=3"></iframe>
+  </div>
+  <a class="odkaz" href="/zkouska/email-poptavka-pozvanka?final=3" target="_blank">Otevři pozvánku v novém okně</a>
+
+  <div class="sekce">3A · Potvrzení poptávky (celý mail)</div>
+  <p class="popis">Po podpisu zlaté kulaté tlačítko recenze.</p>
+  <div class="ramecek">
+    <iframe title="Potvrzení 3A" src="/zkouska/email-poptavka-potvrzeni?v=4"></iframe>
+  </div>
+  <a class="odkaz" href="/zkouska/email-poptavka-potvrzeni?v=4" target="_blank">Otevři potvrzení v novém okně</a>
+</body>
+</html>

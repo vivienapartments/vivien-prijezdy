@@ -31,6 +31,7 @@ import {
   expiredZavolat,
 } from '@/lib/texts';
 import { textBuildVerze } from '@/lib/build-verze';
+import { odkazRecenze, textRecenze } from '@/lib/recenze-odkaz';
 import type { GuideLang } from '@/lib/types';
 import { ExpiredDoporuceni } from './ExpiredDoporuceni';
 import { KontaktTelefony } from './KontaktTelefony';
@@ -427,6 +428,12 @@ export function Expired({
             />
           ) : null}
         </div>
+
+        <p className="pv-exp__recenze">
+          <a href={odkazRecenze(lang)} target="_blank" rel="noreferrer">
+            {textRecenze(lang)}
+          </a>
+        </p>
 
         <div className="pv-exp__pomoc">
           <p className="pv-exp__pomoc-otazka">{t(expiredHelp, lang)}</p>

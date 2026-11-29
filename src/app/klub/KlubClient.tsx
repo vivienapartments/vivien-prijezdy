@@ -7,7 +7,7 @@ import {
   blizciPrikladRadek3,
   blizciPrikladRadek4,
   blizciPrikladUvod,
-  tipZpravaWhatsapp,
+  tipZpravaSOdkazem,
 } from '@/lib/doporuceni-komplet-texty';
 import { formatKc } from '@/lib/kalendar-texty';
 import { klubTexty } from '@/lib/klub-texty';
@@ -393,7 +393,7 @@ export default function KlubClient() {
 
   const kopie = useCallback(async () => {
     if (!odkaz) return;
-    const text = `${tipZpravaWhatsapp(lang)} ${odkaz}&k=c`;
+    const text = tipZpravaSOdkazem(lang, `${odkaz}&k=c`);
     try {
       await navigator.clipboard.writeText(text);
       ukazToast(tx.kopieOk);
@@ -404,14 +404,14 @@ export default function KlubClient() {
 
   const whatsapp = useCallback(() => {
     if (!odkaz) return;
-    const text = `${tipZpravaWhatsapp(lang)} ${odkaz}&k=w`;
+    const text = tipZpravaSOdkazem(lang, `${odkaz}&k=w`);
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
   }, [odkaz, lang]);
 
   const emailTip = useCallback(() => {
     if (!odkaz) return;
     const subject = encodeURIComponent('VIVIEN Apartments');
-    const body = encodeURIComponent(`${tipZpravaWhatsapp(lang)}\n\n${odkaz}&k=e`);
+    const body = encodeURIComponent(tipZpravaSOdkazem(lang, `${odkaz}&k=e`));
     window.location.href = `mailto:?subject=${subject}&body=${body}`;
   }, [odkaz, lang]);
 

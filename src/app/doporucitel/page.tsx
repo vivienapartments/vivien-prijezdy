@@ -16,7 +16,7 @@ import {
   tipOdeslat,
   tipOdeslano,
   tipSoukromi,
-  tipZpravaWhatsapp,
+  tipZpravaSOdkazem,
 } from '@/lib/doporuceni-komplet-texty';
 import { t } from '@/lib/i18n';
 import type { GuideLang } from '@/lib/types';
@@ -122,13 +122,13 @@ export default function DoporucitelKartaPage() {
 
   const whatsapp = useCallback(() => {
     if (!odkaz) return;
-    const text = `${tipZpravaWhatsapp(lang)} ${odkaz}&k=w`;
+    const text = tipZpravaSOdkazem(lang, `${odkaz}&k=w`);
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
   }, [odkaz, lang]);
 
   const kopie = useCallback(async () => {
     if (!odkaz) return;
-    await navigator.clipboard.writeText(`${tipZpravaWhatsapp(lang)} ${odkaz}&k=c`);
+    await navigator.clipboard.writeText(tipZpravaSOdkazem(lang, `${odkaz}&k=c`));
     setHlaska(t(blizciZkopirovano, lang));
   }, [odkaz, lang]);
 

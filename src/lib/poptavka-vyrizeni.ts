@@ -8,6 +8,7 @@ import { formatRozsahPoptavky } from './poptavka-texty';
 import type { PoptavkaKanal, PoptavkaZaznam } from './poptavka';
 import type { AptId, GuideLang } from './types';
 import { odkazSmsPodekovani } from './podekovani';
+import { sRecenziNaKonci } from './recenze-odkaz';
 import { odkazWhatsApp } from './whatsapp-zprava';
 
 export type PoptavkaStav =
@@ -406,7 +407,8 @@ export function textPotvrditHostovi(
     lhuta: '',
   };
   // Bez druhého „ano“. Rozsekne se u platby nebo u check-inu.
-  return dopln(s.potvrzeni, mapa);
+  // Recenze na konci (29. 11. 2026).
+  return sRecenziNaKonci(dopln(s.potvrzeni, mapa), lang);
 }
 
 export function textNejdeHostovi(z: PoptavkaZaznam, navrh: string): string {

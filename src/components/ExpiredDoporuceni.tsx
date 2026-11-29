@@ -21,7 +21,7 @@ import {
   tipOdeslat,
   tipOdeslano,
   tipSoukromi,
-  tipZpravaWhatsapp,
+  tipZpravaSOdkazem,
 } from '@/lib/doporuceni-komplet-texty';
 import { t } from '@/lib/i18n';
 import type { GuideLang } from '@/lib/types';
@@ -95,7 +95,7 @@ export function ExpiredDoporuceni({
   const poslatWhatsapp = useCallback(() => {
     if (!kod) return;
     const url = odkazTip(kod, lang);
-    const text = `${tipZpravaWhatsapp(lang)} ${url}`;
+    const text = tipZpravaSOdkazem(lang, url);
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
   }, [kod, lang]);
 
@@ -103,7 +103,7 @@ export function ExpiredDoporuceni({
     if (!kod) return;
     setChyba(null);
     const url = odkazTip(kod, lang);
-    const text = `${tipZpravaWhatsapp(lang)} ${url}`;
+    const text = tipZpravaSOdkazem(lang, url);
     try {
       await navigator.clipboard.writeText(text);
       setHlaska(t(blizciZkopirovano, lang));

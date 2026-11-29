@@ -1,4 +1,5 @@
 import { randomBytes } from 'crypto';
+import { htmlTlacitkoRecenze } from './recenze-odkaz';
 import { adresaKlub, OSTRA_ADRESA_ZALOHA } from './verejna-adresa';
 
 const OSTRA_ASSET = OSTRA_ADRESA_ZALOHA;
@@ -164,15 +165,17 @@ export function htmlZpravaPoptavkyHostovi(opts: {
           <a href="${telHref}" style="color:#c9a84c;text-decoration:none;white-space:nowrap;font-weight:700;">${telNbsp}</a>
         </td></tr>
         <tr>
-          <td style="padding:8px 24px 26px;font-family:${serif};font-size:16px;font-style:italic;color:#c9a84c;text-align:center;">
+          <td style="padding:8px 24px 4px;font-family:${serif};font-size:16px;font-style:italic;color:#c9a84c;text-align:center;">
             Nikol a rodina VIVIEN
           </td>
-        </tr>`
+        </tr>
+        ${htmlTlacitkoRecenze('cs', { sans, padding: '12px 24px 26px' })}`
         : `<tr>
-          <td style="padding:8px 24px 26px;font-family:${serif};font-size:16px;font-style:italic;color:#c9a84c;text-align:center;">
+          <td style="padding:8px 24px 4px;font-family:${serif};font-size:16px;font-style:italic;color:#c9a84c;text-align:center;">
             Nikol a rodina VIVIEN
           </td>
-        </tr>`;
+        </tr>
+        ${htmlTlacitkoRecenze('cs', { sans, padding: '12px 24px 26px' })}`;
 
   return `<!DOCTYPE html>
 <html lang="cs">
@@ -257,10 +260,22 @@ export function odkazPotvrzeniPoptavky(token: string, base?: string): string {
   return `${root}/poptavka/potvrzeni/${encodeURIComponent(token)}`;
 }
 
-/** Starý WhatsApp text + odkaz na hezkou stránku. */
+/**
+ * WhatsApp / SMS: odkaz na hezkou stránku potvrzení.
+ * Když už je na konci odkaz na recenze, stránka přijde před ním.
+ */
 export function textPotvrditSOdkazemNaStranku(zprava: string, url: string): string {
   const t = zprava.trim();
   const u = url.trim();
   if (!u) return t;
+  const znacka = 'https://www.vivienapartments.cz/';
+  const i = t.lastIndexOf(znacka);
+  if (i > 0) {
+    const pred = t.slice(0, i);
+    const oddel = pred.lastIndexOf('\n\n');
+    if (oddel >= 0) {
+      return `${t.slice(0, oddel)}\n\n${u}${t.slice(oddel)}`;
+    }
+  }
   return `${t}\n\n${u}`;
 }

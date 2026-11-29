@@ -102,7 +102,10 @@ export const ZPRAVA_PODEKOVANI_POZDEJI: Record<GuideLang, string> = {
 /** Předmět e-mailu. Schváleno 22. 11. 2026: VIVIEN · Děkujeme za návštěvu. */
 export { PREDMET_PODEKOVANI, predmetPodekovani } from './podekovani-email';
 
-/** `odjezd < dnes` → pozdější verze. Chybí-li odjezd nebo dnes → den odjezdu. */
+/**
+ * WhatsApp / SMS poděkování.
+ * Recenze sem nepatří (29. 11. 2026). V e-mailu poděkování zůstává dole bez zvýraznění.
+ */
 export function textPodekovani(
   lang: GuideLang | null,
   odkaz: string | null,

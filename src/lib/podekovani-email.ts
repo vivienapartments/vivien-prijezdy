@@ -12,6 +12,7 @@ import {
   vyhodyUvod,
 } from './doporuceni-komplet-texty';
 import { t, toTelHref } from './i18n';
+import { htmlRadekRecenze } from './recenze-odkaz';
 import {
   expiredDopis,
   expiredNadpis,
@@ -514,6 +515,7 @@ export function htmlPodekovaniEmail(
               </table>
             </td>
           </tr>
+          ${htmlRadekRecenze(l, { sans, padding: '8px 24px 4px' })}
           <tr>
             <td style="padding:8px 24px 22px;font-family:${sans};font-size:12px;line-height:1.45;color:#8a7f72;text-align:center;">
               ${esc(textOdhlaseniEmail(l))}
