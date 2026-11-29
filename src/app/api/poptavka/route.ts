@@ -283,7 +283,23 @@ export async function POST(req: Request) {
     }
     // Karta doporučitele (nový systém) musí dostat poptávku i když starý zápis osoby selže.
     try {
-      const kartaDop = await nactiKartuPodleKodu(store, doporucitelKod);
+      let kartaDop = await nactiKartuPodleKodu(store, doporucitelKod);
+      // Host z Club karty ještě nemusí mít dop:* — založíme ji z klient karty.
+      if (!kartaDop) {
+        const { nactiKlientPodleKodu } = await import('@/lib/klient-karta');
+        const { zajistiKartuHosta } = await import('@/lib/doporucitel-karta');
+        const klient = await nactiKlientPodleKodu(store, doporucitelKod);
+        if (klient) {
+          kartaDop = await zajistiKartuHosta(store, {
+            kod: klient.kod,
+            jmeno: `${klient.jmeno || ''} ${klient.prijmeni || ''}`.trim() || null,
+            email: klient.email || null,
+            telefon: klient.telefon || null,
+            jazyk: klient.jazyk || null,
+            rezervaceId: (klient.rezervace || [])[0] || null,
+          });
+        }
+      }
       if (kartaDop && kartaDop.stav === 'aktivni') {
         const popisek = jmenoDoporucitele(kartaDop);
         if (popisek) doporucitelJmeno = popisek;

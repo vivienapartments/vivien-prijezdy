@@ -195,11 +195,11 @@ export async function GET(req: Request) {
     if (dopKarta) {
       kartaPohled.kreditCeka = dopKarta.penize.ceka || 0;
       kartaPohled.kreditKVyplate = dopKarta.penize.kVyplate || 0;
-      kartaPohled.kreditVyplaceno = dopKarta.penize.vyplaceno || 0;
+      kartaPohled.kreditVyplaceno = dopKarta.penize.vyplacenoCelkem || 0;
       kartaPohled.pratele = dopKarta.doporuceni
         .filter((d) => d.stav !== 'storno' && d.stav !== 'nesplnuje')
         .map((d) => ({
-          jmeno: d.jmeno || 'Host',
+          jmeno: d.krestniJmenoKamarada || 'Host',
           stav:
             d.stav === 'poptavka'
               ? 'čeká na potvrzení'
