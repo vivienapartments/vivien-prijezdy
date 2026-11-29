@@ -357,11 +357,14 @@ export default function KlubClient() {
   const tx = useMemo(() => klubTexty(lang), [lang]);
   const jeDop = karta?.pohled === 'doporucitel';
   const jeFirma = karta?.pohled === 'firma';
-  /** Dopis poděkování má přednost před „Booking bez klubu“ (jinak jen WhatsApp + plocha). */
-  const bookingBez = karta?.bookingRezim === 'bez-klubu' && !ukazPodekovani;
+  /** „Bez klubu“ jen když host ještě bydlí / má příjezd. Po odjezdu vždy Club (Rezervovat, Doporučit). */
+  const jesteUNas =
+    Boolean(karta?.praveBydli) || (karta?.nadchazejici?.length || 0) > 0;
+  const bookingBez =
+    karta?.bookingRezim === 'bez-klubu' && jesteUNas && !ukazPodekovani;
   const bookingKlub =
     karta?.bookingRezim === 'po-ubytovani' ||
-    (Boolean(ukazPodekovani) && karta?.bookingRezim === 'bez-klubu');
+    (karta?.bookingRezim === 'bez-klubu' && (!jesteUNas || ukazPodekovani));
   /** Pruh úrovně i u Bookingu po ubytování (Náš host → Věrný). Bez klubu (ještě bydlí přes Booking) pruh ne. */
   const maUroven = !jeDop && !bookingBez;
 

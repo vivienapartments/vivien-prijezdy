@@ -125,14 +125,13 @@ export async function GET(req: Request) {
   for (const rezId of karta.rezervace || []) {
     const rec = await store.getRezervace(rezId);
     if (!rec || !rec.prijezd || !rec.odjezd) continue;
-    if (
-      !maKlubovouUtratu &&
-      bookingRezim == null &&
-      jeBookingZdroj(rec.zdroj, rec.emailHosta)
-    ) {
-      // Po poděkování / poslání karty = Club 5 %. Bez toho jen průvodce z Bookingu.
-      bookingRezim =
-        rec.kartaPredana?.kdy || rec.podekovaniKdy ? 'po-ubytovani' : 'bez-klubu';
+    if (!maKlubovouUtratu && jeBookingZdroj(rec.zdroj, rec.emailHosta)) {
+      // Po odjezdu / poděkování / poslání karty vždy Club. „Bez klubu“ jen když ještě bydlí nebo čeká.
+      const jesteUNas = rec.odjezd > dnes;
+      const club =
+        !jesteUNas || Boolean(rec.kartaPredana?.kdy) || Boolean(rec.podekovaniKdy);
+      if (club) bookingRezim = 'po-ubytovani';
+      else if (bookingRezim == null) bookingRezim = 'bez-klubu';
     }
     const apt = rec.apartman || 'Apartmán';
     const castka =
