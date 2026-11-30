@@ -551,6 +551,13 @@ export async function POST(req: Request) {
       pripominkaNocniPocet: 0,
     };
   } else if (akce === 'smazat') {
+    /* Stejně jako Nejde: uvolnit kredit doporučiteli, pak vyhodit řádek. */
+    try {
+      const { aktualizujStavDoporuceniPodlePoptavky } = await import('@/lib/doporucitel-karta');
+      await aktualizujStavDoporuceniPodlePoptavky(store, id, 'storno');
+    } catch {
+      /* doporučitel */
+    }
     const bez = seznam.filter((x) => x.id !== id);
     await store.ulozPoptavky(bez);
     return NextResponse.json({ ok: true, smazano: true }, { headers: noStore });

@@ -688,6 +688,39 @@ export async function aktualizujStavDoporuceniPodlePoptavky(
   }
 }
 
+/** Po smazaných poptávkách: storno řádků, jejichž poptávka už v seznamu není. Přepočte ceka. */
+export async function stornujDoporuceniBezPoptavky(
+  store: ProcessStore,
+): Promise<{ kod: string; jmeno: string; stornovano: number; cekaPred: number; cekaPo: number }[]> {
+  const poptavky = await store.listPoptavky();
+  const zive = new Set(poptavky.map((p) => p.id));
+  const vysledek: { kod: string; jmeno: string; stornovano: number; cekaPred: number; cekaPo: number }[] =
+    [];
+  for (const karta of await seznamKaret(store)) {
+    let stornovano = 0;
+    const cekaPred = karta.penize.ceka || 0;
+    for (const d of karta.doporuceni) {
+      if (!d.poptavkaId || zive.has(d.poptavkaId)) continue;
+      if (d.stav !== 'poptavka' && d.stav !== 'potvrzeno') continue;
+      d.stav = 'storno';
+      stornovano += 1;
+    }
+    if (stornovano === 0) continue;
+    karta.penize.ceka = karta.doporuceni
+      .filter((d) => d.stav === 'poptavka' || d.stav === 'potvrzeno')
+      .reduce((s, d) => s + (d.odmena || 0), 0);
+    await ulozKartu(store, karta);
+    vysledek.push({
+      kod: karta.kod,
+      jmeno: `${karta.jmeno} ${karta.prijmeni}`.trim(),
+      stornovano,
+      cekaPred,
+      cekaPo: karta.penize.ceka,
+    });
+  }
+  return vysledek;
+}
+
 export async function pripisOdmenyPoOdjezdu(
   store: ProcessStore,
   dnesYmd: string,
