@@ -31,7 +31,11 @@ type KartaUi = {
 
 type Razeni = 'posledni' | 'utrata' | 'uroven' | 'pristi';
 
-function odkazAdminKarty(tajnyKlic: string) {
+function odkazKartyHosta(tajnyKlic: string) {
+  return `/klub?k=${encodeURIComponent(tajnyKlic)}`;
+}
+
+function odkazNahledMajitele(tajnyKlic: string) {
   return `/klub?k=${encodeURIComponent(tajnyKlic)}&admin=1`;
 }
 
@@ -762,14 +766,30 @@ export function KlientiClient() {
             </p>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
               {detail.tajnyKlic ? (
-                <a
-                  href={odkazAdminKarty(detail.tajnyKlic)}
-                  target="_blank"
-                  rel="noreferrer"
-                  style={{ ...btn, textDecoration: 'none', display: 'inline-block' }}
-                >
-                  Karta hosta
-                </a>
+                <>
+                  <a
+                    href={odkazKartyHosta(detail.tajnyKlic)}
+                    target="_blank"
+                    rel="noreferrer"
+                    style={{ ...btn, textDecoration: 'none', display: 'inline-block' }}
+                  >
+                    Karta hosta
+                  </a>
+                  <a
+                    href={odkazNahledMajitele(detail.tajnyKlic)}
+                    target="_blank"
+                    rel="noreferrer"
+                    style={{
+                      ...btn,
+                      textDecoration: 'none',
+                      display: 'inline-block',
+                      background: '#2a231c',
+                      color: '#cfc5b0',
+                    }}
+                  >
+                    Náhled majitele
+                  </a>
+                </>
               ) : null}
               <button type="button" onClick={() => setDetailId(null)} style={{ ...btn, background: '#2a231c', color: '#cfc5b0' }}>
                 Zavřít detail
@@ -834,7 +854,7 @@ export function KlientiClient() {
                 </button>
                 {k.tajnyKlic ? (
                   <a
-                    href={odkazAdminKarty(k.tajnyKlic)}
+                    href={odkazKartyHosta(k.tajnyKlic)}
                     target="_blank"
                     rel="noreferrer"
                     style={{

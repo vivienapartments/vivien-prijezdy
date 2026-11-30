@@ -246,6 +246,8 @@ export async function sparujNeboVytvorKlienta(
       if (!exist.role.includes('host')) exist.role = [...exist.role, 'host'];
       if (email && !exist.email) exist.email = email;
       if (telefon && !exist.telefon) exist.telefon = telefon;
+      // Jazyk z rezervace / předání (ať Club neukáže My guide u Čechů).
+      if (vstup.jazyk && exist.jazyk !== vstup.jazyk) exist.jazyk = vstup.jazyk;
       /** Vždy uložit: i když rezervace už v poli je, musí vzniknout klient-index:rez. */
       await ulozKlientKartu(store, exist);
       try {

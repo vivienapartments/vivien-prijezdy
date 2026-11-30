@@ -546,14 +546,24 @@ function ClubKartaNahore({
         <b className="is-ne">VIVIEN Klub: nepropojeno</b>
       )}
       {stav === 'ano' && odkaz ? (
-        <a
-          className="ph-club-pravy__btn is-line"
-          href={`${odkaz}${odkaz.includes('?') ? '&' : '?'}admin=1`}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Karta hosta
-        </a>
+        <>
+          <a
+            className="ph-club-pravy__btn is-line"
+            href={odkaz}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Karta hosta
+          </a>
+          <a
+            className="ph-club-pravy__btn is-line"
+            href={`${odkaz}${odkaz.includes('?') ? '&' : '?'}admin=1`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Náhled majitele
+          </a>
+        </>
       ) : stav === 'ne' ? (
         <button type="button" className="ph-club-pravy__btn" disabled={cekam} onClick={() => void propojit()}>
           {cekam ? '…' : 'Propojit s kartou'}
@@ -7163,7 +7173,7 @@ export function PrehledClient({
           </button>
           <h1>Přehled rezervací</h1>
         </div>
-        <nav className="ph-nav2" aria-label="Poptávky a doporučitelé">
+        <nav className="ph-nav2" aria-label="Poptávky, doporučitelé a firmy">
           <Link
             className={poptavkyDotazy > 0 ? 'ph-nav2__odkaz is-dotaz' : 'ph-nav2__odkaz'}
             href="/prehled/poptavky"
@@ -7177,6 +7187,9 @@ export function PrehledClient({
           >
             Doporučitelé
             {doporucitelDotazy > 0 ? <span className="ph-nav2__pocet">{doporucitelDotazy}</span> : null}
+          </Link>
+          <Link className="ph-nav2__odkaz" href="/prehled/firmy">
+            Firmy
           </Link>
         </nav>
         <div className="ph-dny" role="tablist" aria-label="Výběr dne">

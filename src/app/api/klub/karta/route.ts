@@ -121,6 +121,9 @@ export async function GET(req: Request) {
   };
   const nadchazejiciSDatem: RadekSDatem[] = [];
   const pobytySDatem: RadekSDatem[] = [];
+  /** Jazyk z probíhající / nadcházející rezervace má přednost před starým na kartě. */
+  let jazykZRez: import('@/lib/types').GuideLang | null = null;
+  let jazykZRezPrijezd = '';
 
   for (const rezId of karta.rezervace || []) {
     const rec = await store.getRezervace(rezId);
@@ -141,6 +144,16 @@ export async function GET(req: Request) {
     const pruvodceUrl = odkazNaPruvodce(rec);
     const probiha = rec.prijezd <= dnes && rec.odjezd > dnes;
     const ceka = rec.prijezd > dnes;
+    if (rec.jazyk && (probiha || ceka || !jazykZRez)) {
+      const ber =
+        !jazykZRez ||
+        probiha ||
+        (ceka && (!jazykZRezPrijezd || rec.prijezd <= jazykZRezPrijezd));
+      if (ber) {
+        jazykZRez = rec.jazyk;
+        jazykZRezPrijezd = rec.prijezd;
+      }
+    }
     if (probiha || ceka) {
       nadchazejiciSDatem.push({
         prijezd: rec.prijezd,
@@ -184,6 +197,7 @@ export async function GET(req: Request) {
   for (const x of pobytySDatem) pobyty.push(x.radek);
 
   const kartaPohled = pohledZKarty(karta, base, { ukazka: false, pohled, bookingRezim });
+  if (jazykZRez) kartaPohled.jazyk = jazykZRez;
   if (nadchazejici.length || pobyty.length) {
     kartaPohled.nadchazejici = nadchazejici;
     kartaPohled.pobyty = pobyty;

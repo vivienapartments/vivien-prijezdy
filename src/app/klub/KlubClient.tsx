@@ -22,7 +22,7 @@ import {
   KLUB_UROVNE_PRO_LADDER,
   type KlubKartaPohled,
 } from '@/lib/klub-ukazka';
-import type { GuideLang } from '@/lib/types';
+import { GUIDE_LANGS, type GuideLang } from '@/lib/types';
 import { KlubPlochaRadek } from '@/components/KlubPlochaRadek';
 import { klubATadyKarta, klubRamecekPoOdjezdu } from '@/lib/klub-podekovani-texty';
 import { pozdravDalsiOtevreni } from '@/lib/klub-pozdravy';
@@ -334,7 +334,9 @@ export default function KlubClient() {
     return () => window.clearTimeout(t);
   }, [toast]);
 
-  const lang: GuideLang = karta?.jazyk || 'cs';
+  /** Neznámý jazyk → cs (ať nespadne do anglického „My guide“). */
+  const lang: GuideLang =
+    karta?.jazyk && GUIDE_LANGS.includes(karta.jazyk) ? karta.jazyk : 'cs';
   const tx = useMemo(() => klubTexty(lang), [lang]);
   const jeDop = karta?.pohled === 'doporucitel';
   const jeFirma = karta?.pohled === 'firma';
