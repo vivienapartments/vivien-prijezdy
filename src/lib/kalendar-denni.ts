@@ -296,6 +296,25 @@ export function dosahNociApartmanu(mapa: KalendarDenni, prijezd: string, apt: Ap
   return n;
 }
 
+/**
+ * Kolik nocí v kuse není apartmán obsazený (max 60).
+ * Cena nevadí. Pro přehled při telefonátu (volno od–do).
+ */
+export function dosahVolnychNoci(mapa: KalendarDenni, prijezd: string, apt: AptId): number {
+  let n = 0;
+  for (let i = 0; i < 60; i++) {
+    const den = posunYmd(prijezd, i);
+    if (mapa[den]?.[apt]?.obsazeno) break;
+    n += 1;
+  }
+  return n;
+}
+
+/** Posune YYYY-MM-DD o počet dní (kladný i záporný). */
+export function ymdPosun(ymd: string, dnu: number): string {
+  return posunYmd(ymd, dnu);
+}
+
 /** Nejdelší dosah ze všech apartmánů (kolik nocí jde v jednom apt). */
 export function maxDosahNoci(mapa: KalendarDenni, prijezd: string): number {
   let max = 0;

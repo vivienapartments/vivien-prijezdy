@@ -8,6 +8,7 @@ import { upozorniBranu } from '@/lib/brana-upozorneni';
 import { upozorniDnes } from '@/lib/dnesek-upozorneni';
 import { upozorniOdjezdy } from '@/lib/odjezd-upozorneni';
 import { upozorniChybejiciCeny } from '@/lib/kalendar-chybejici-ceny';
+import { obnovIbeCenyKdyzCas } from '@/lib/kalendar-ibe-ceny';
 import { obnovIcalKdyzStary } from '@/lib/kalendar-ical';
 import { zpracujPoptavkyPripominky } from '@/lib/poptavka-pripominky';
 import { upozorniPrijezd } from '@/lib/prijezd-upozorneni';
@@ -49,6 +50,25 @@ export async function POST(request: Request): Promise<NextResponse> {
   }
 
   const store = createProcessStore();
+
+  // 7 / 14 / 21 Praha: jedna minuta cronu jen na ceny z IBE (ať nestihne timeout se schránkou).
+  try {
+    const ibe = await obnovIbeCenyKdyzCas(store);
+    if (ibe.probehlo) {
+      zapisSpotrebu(store);
+      return NextResponse.json({
+        ok: ibe.ok,
+        ibeCenyAuto: ibe,
+        error: ibe.ok ? undefined : ibe.chyba,
+      });
+    }
+  } catch (err) {
+    console.error('IBE auto ceny selhaly');
+    const message = err instanceof Error ? err.message : 'ibe-auto';
+    zapisSpotrebu(store);
+    return NextResponse.json({ ok: false, error: message, ibeCenyAuto: true }, { status: 500 });
+  }
+
   try {
     const prodlouzeno = await prodluzKartyJednou(store);
     if (prodlouzeno != null) console.log(`Uchovani karet prodlouzeno: ${prodlouzeno}`);

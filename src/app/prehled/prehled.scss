@@ -4347,6 +4347,25 @@
   background: #1c1712;
   color: #f5efe3;
   font-size: 0.85rem;
+  border: 1px solid transparent;
+  padding: 0.15rem 0.1rem;
+  cursor: pointer;
+  font: inherit;
+  width: 100%;
+}
+
+.ph-kalendar__den:not(.is-empty):hover {
+  border-color: #c9a84c;
+}
+
+.ph-kalendar__den.is-vybrany {
+  border-color: #c9a84c;
+  box-shadow: inset 0 0 0 1px #c9a84c;
+}
+
+.ph-kalendar__den:disabled {
+  opacity: 0.7;
+  cursor: wait;
 }
 
 .ph-kalendar__den small {
@@ -4356,6 +4375,77 @@
 
 .ph-kalendar__den.is-empty {
   background: transparent;
+  cursor: default;
+  border: 0;
+}
+
+.ph-kalendar__den-okno-nadpis {
+  margin: 0 0 0.35rem;
+  font-size: 1.05rem;
+  color: #f5efe3;
+  text-transform: capitalize;
+}
+
+.ph-kalendar__den-apty {
+  list-style: none;
+  margin: 0.65rem 0 0.85rem;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.ph-kalendar__den-apt {
+  display: grid;
+  grid-template-columns: 2.2rem 1fr auto;
+  grid-template-rows: auto auto;
+  column-gap: 0.45rem;
+  row-gap: 0.1rem;
+  padding: 0.55rem 0.6rem;
+  border-radius: 0.55rem;
+  border: 1px solid #3d342a;
+  background: #15110e;
+}
+
+.ph-kalendar__den-apt.is-volno {
+  border-color: #4a6b45;
+}
+
+.ph-kalendar__den-apt.is-obsazeno {
+  opacity: 0.72;
+}
+
+.ph-kalendar__den-apt-kod {
+  grid-row: 1 / span 2;
+  align-self: center;
+  color: #c9a84c;
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+.ph-kalendar__den-apt-nazev {
+  color: #f5efe3;
+  font-size: 0.92rem;
+}
+
+.ph-kalendar__den-apt-stav {
+  grid-column: 2 / 4;
+  font-size: 0.78rem;
+  color: #a89c86;
+  line-height: 1.25;
+}
+
+.ph-kalendar__den-apt.is-volno .ph-kalendar__den-apt-stav {
+  color: #8fbf7a;
+}
+
+.ph-kalendar__den-apt-cena {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+  align-self: center;
+  color: #c9a84c;
+  font-size: 0.88rem;
+  white-space: nowrap;
 }
 
 .ph-kalendar__den.is-plno {

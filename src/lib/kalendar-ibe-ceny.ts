@@ -1,11 +1,17 @@
 /**
  * Denní ceny z veřejného IBE Better Hotelu (stejné API jako rezervace na webu).
- * Občasné ruční načtení do kalendáře poptávky. Bez placeného Open API.
+ * Ruční načtení v přehledu + automat 3× denně. Bez placeného Open API.
  */
 import {
+  sloucitKalendar,
   zajistiDen,
   type KalendarDenni,
 } from './kalendar-denni';
+import { KLIC_KALENDAR_IBE_AUTO, kalendarKlic } from './kalendar-klic';
+import { nactiUlozenyKalendar, ulozKalendar } from './kalendar-uloziste';
+import { ymdDnesPraha } from './poptavka';
+import { hodinaPraha } from './poptavka-vyrizeni';
+import type { ProcessStore } from './store';
 import { APT_IDS, type AptId } from './types';
 
 const BH_IBE_CLIENT = '0f8ac74aa8e08e7ccb2246428b46acff';
@@ -14,6 +20,12 @@ const BH_PONS = 'https://pons.better-hotel.com/api/public/ibe4';
 
 /** Max. nocí v jednom načtení (5 apartmánů × ~93 ≈ ~465 volání). */
 export const IBE_CENY_MAX_DNU = 93;
+
+/** Automat: kolik nocí dopředu (včetně dneška). */
+export const IBE_AUTO_DNU = 90;
+
+/** Hodiny Europe/Prague, kdy smí proběhnout automatické načtení (jednou za slot). */
+export const IBE_AUTO_HODINY = [7, 14, 21] as const;
 
 /**
  * IBE vrací cenu pro 2 osoby včetně městského poplatku (2 × 50 Kč).
@@ -278,4 +290,133 @@ export async function nactiCenyZIbe(
     bezCeny,
     ...porov,
   };
+}
+
+export type IbeAutoStav = {
+  /** Např. 2026-12-01-7 */
+  posledniSlot: string | null;
+  nacteno: string | null;
+  nactenoCeny: number;
+  zmeneno: number;
+  nove: number;
+  chyba: string | null;
+};
+
+export const PRAZDNY_IBE_AUTO: IbeAutoStav = {
+  posledniSlot: null,
+  nacteno: null,
+  nactenoCeny: 0,
+  zmeneno: 0,
+  nove: 0,
+  chyba: null,
+};
+
+export async function nactiIbeAutoStav(store: ProcessStore): Promise<IbeAutoStav> {
+  const raw = await store.getKv(kalendarKlic(KLIC_KALENDAR_IBE_AUTO));
+  if (!raw) return { ...PRAZDNY_IBE_AUTO };
+  try {
+    const j = JSON.parse(raw) as Partial<IbeAutoStav>;
+    return {
+      posledniSlot: typeof j.posledniSlot === 'string' ? j.posledniSlot : null,
+      nacteno: typeof j.nacteno === 'string' ? j.nacteno : null,
+      nactenoCeny: typeof j.nactenoCeny === 'number' ? j.nactenoCeny : 0,
+      zmeneno: typeof j.zmeneno === 'number' ? j.zmeneno : 0,
+      nove: typeof j.nove === 'number' ? j.nove : 0,
+      chyba: typeof j.chyba === 'string' ? j.chyba : null,
+    };
+  } catch {
+    return { ...PRAZDNY_IBE_AUTO };
+  }
+}
+
+async function ulozIbeAutoStav(store: ProcessStore, stav: IbeAutoStav): Promise<void> {
+  await store.setKv(kalendarKlic(KLIC_KALENDAR_IBE_AUTO), JSON.stringify(stav));
+}
+
+/** Slot dneška pro danou hodinu, nebo null mimo 7 / 14 / 21. */
+export function ibeAutoSlotId(now = new Date()): string | null {
+  const h = hodinaPraha(now);
+  if (!(IBE_AUTO_HODINY as readonly number[]).includes(h)) return null;
+  return `${ymdDnesPraha(now)}-${h}`;
+}
+
+export type IbeAutoVysledek =
+  | { probehlo: false; duvod: 'mimo-cas' | 'uz-probehlo' }
+  | {
+      probehlo: true;
+      ok: boolean;
+      slot: string;
+      nacteno: number;
+      zmeneno: number;
+      nove: number;
+      stejne: number;
+      bezCeny: number;
+      chyba?: string;
+    };
+
+/**
+ * V 7, 14 a 21 (Praha) jednou za slot stáhne ~90 dní cen z IBE a uloží.
+ * Volá se z cronu /api/zpracuj. Při běhu má cron tu minutu jen na ceny.
+ */
+export async function obnovIbeCenyKdyzCas(
+  store: ProcessStore,
+  now = new Date(),
+): Promise<IbeAutoVysledek> {
+  const slot = ibeAutoSlotId(now);
+  if (!slot) return { probehlo: false, duvod: 'mimo-cas' };
+
+  const pred = await nactiIbeAutoStav(store);
+  if (pred.posledniSlot === slot) return { probehlo: false, duvod: 'uz-probehlo' };
+
+  const od = ymdDnesPraha(now);
+  const doYmd = pridejDenYmd(od, IBE_AUTO_DNU - 1);
+
+  try {
+    const { dny: puvodni, meta } = await nactiUlozenyKalendar(store);
+    const vysl = await nactiCenyZIbe(od, doYmd, puvodni);
+    const dny = sloucitKalendar(puvodni, vysl.patch, 'cena');
+    const novaMeta = {
+      ...meta,
+      cenyNahrano: new Date().toISOString(),
+      zdrojCen: 'bh-api' as const,
+    };
+    await ulozKalendar(store, dny, novaMeta);
+    await ulozIbeAutoStav(store, {
+      posledniSlot: slot,
+      nacteno: novaMeta.cenyNahrano,
+      nactenoCeny: vysl.nacteno,
+      zmeneno: vysl.zmeneno,
+      nove: vysl.nove,
+      chyba: null,
+    });
+    return {
+      probehlo: true,
+      ok: true,
+      slot,
+      nacteno: vysl.nacteno,
+      zmeneno: vysl.zmeneno,
+      nove: vysl.nove,
+      stejne: vysl.stejne,
+      bezCeny: vysl.bezCeny,
+    };
+  } catch (err) {
+    const chyba =
+      err instanceof Error ? err.message.replace(/https?:\S+/gi, '[url]') : 'ibe-auto';
+    await ulozIbeAutoStav(store, {
+      ...pred,
+      nacteno: new Date().toISOString(),
+      chyba,
+    });
+    return {
+      probehlo: true,
+      ok: false,
+      slot,
+      nacteno: 0,
+      zmeneno: 0,
+      nove: 0,
+      stejne: 0,
+      bezCeny: 0,
+      chyba,
+    };
+  }
 }

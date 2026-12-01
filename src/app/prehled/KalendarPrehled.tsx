@@ -15,6 +15,35 @@ type IcalInfo = {
   noci90: number;
 };
 
+type IbeAutoInfo = {
+  nacteno: string | null;
+  nactenoCeny: number;
+  zmeneno: number;
+  nove: number;
+  chyba: string | null;
+};
+
+type DenApt = {
+  id: string;
+  nazev: string;
+  obsazeno: boolean;
+  bezPrijezdu: boolean;
+  cena: number | null;
+  volno: boolean;
+  noci: number;
+  volnoOd: string | null;
+  volnoDo: string | null;
+  volnoAspon: boolean;
+};
+
+type DenDetail = {
+  ymd: string;
+  plno: boolean;
+  bezApt: number;
+  volnych: number;
+  apty: DenApt[];
+};
+
 type Mesic = {
   mesic: string;
   od: number | null;
@@ -88,12 +117,49 @@ function zdrojCenPopis(zdroj: string | undefined): string {
   return zdroj || '';
 }
 
+function formatDenCs(ymd: string): string {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(ymd)) return ymd;
+  try {
+    return new Intl.DateTimeFormat('cs-CZ', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+      timeZone: 'Europe/Prague',
+    }).format(new Date(`${ymd}T12:00:00`));
+  } catch {
+    return ymd;
+  }
+}
+
+/** Krátké datum 5. 12. (bez roku, když je stejný rok jako od). */
+function formatDenKratce(ymd: string, rokStejne?: string): string {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(ymd)) return ymd;
+  const d = Number(ymd.slice(8, 10));
+  const m = Number(ymd.slice(5, 7));
+  const y = Number(ymd.slice(0, 4));
+  const stejne =
+    rokStejne && /^\d{4}-\d{2}-\d{2}$/.test(rokStejne) && rokStejne.slice(0, 4) === ymd.slice(0, 4);
+  return stejne ? `${d}. ${m}.` : `${d}. ${m}. ${y}`;
+}
+
+function textVolnoOdDo(a: DenApt): string {
+  if (a.obsazeno || !a.volnoOd || !a.volnoDo || a.noci <= 0) return 'Obsazeno';
+  const od = formatDenKratce(a.volnoOd, a.volnoDo);
+  const doText = formatDenKratce(a.volnoDo, a.volnoOd);
+  const noci =
+    a.noci === 1 ? '1 noc' : a.noci >= 2 && a.noci <= 4 ? `${a.noci} noci` : `${a.noci} nocí`;
+  if (a.volnoAspon) return `Volno aspoň ${od} – ${doText} (${noci}+)`;
+  return `Volno ${od} – ${doText} (${noci})`;
+}
+
 const DNY_HLAV = ['Po', 'Út', 'St', 'Čt', 'Pá', 'So', 'Ne'];
 
 export function KalendarPrehled() {
   const [otevreno, setOtevreno] = useState(false);
   const [meta, setMeta] = useState<Meta | null>(null);
   const [ical, setIcal] = useState<IcalInfo | null>(null);
+  const [ibeAuto, setIbeAuto] = useState<IbeAutoInfo | null>(null);
   const [mesice, setMesice] = useState<Mesic[]>([]);
   const [stari, setStari] = useState(false);
   const [hlaska, setHlaska] = useState<string | null>(null);
@@ -106,6 +172,8 @@ export function KalendarPrehled() {
   const [ibeDo, setIbeDo] = useState(() => ymdPlusDnu(ymdDnesLocal(), 31));
   const [ibeNahled, setIbeNahled] = useState<IbeNahled | null>(null);
   const [cekamIbe, setCekamIbe] = useState(false);
+  const [denDetail, setDenDetail] = useState<DenDetail | null>(null);
+  const [cekamDen, setCekamDen] = useState(false);
 
   const nacti = useCallback(async () => {
     const res = await fetch('/api/prehled/kalendar', { cache: 'no-store' });
@@ -115,6 +183,7 @@ export function KalendarPrehled() {
       mesice?: Mesic[];
       stariObsazenost?: boolean;
       ical?: IcalInfo;
+      ibeAuto?: IbeAutoInfo;
       error?: string;
     };
     if (!json.ok) {
@@ -123,6 +192,7 @@ export function KalendarPrehled() {
     }
     setMeta(json.meta || null);
     setIcal(json.ical || null);
+    setIbeAuto(json.ibeAuto || null);
     setMesice(json.mesice || []);
     setStari(Boolean(json.stariObsazenost));
     setNactenoKdy(new Date().toISOString());
@@ -330,6 +400,30 @@ export function KalendarPrehled() {
     await nactiDny(mesic);
   }
 
+  async function otevriDen(ymd: string) {
+    setCekamDen(true);
+    setHlaska(null);
+    try {
+      const res = await fetch(`/api/prehled/kalendar?den=${encodeURIComponent(ymd)}`, {
+        cache: 'no-store',
+      });
+      const json = (await res.json()) as {
+        ok?: boolean;
+        den?: DenDetail;
+        error?: string;
+      };
+      if (!json.ok || !json.den) {
+        setHlaska(json.error || 'Den se nenačetl.');
+        return;
+      }
+      setDenDetail(json.den);
+    } catch {
+      setHlaska('Den se nenačetl (síť).');
+    } finally {
+      setCekamDen(false);
+    }
+  }
+
   const bunky = useMemo(() => {
     if (!vybranyMesic) {
       return [] as ({ ymd: string; day: number; plno: boolean; cenaOd: number | null } | null)[];
@@ -367,14 +461,25 @@ export function KalendarPrehled() {
         ))}
         {bunky.map((c, i) =>
           c ? (
-            <div
+            <button
               key={c.ymd}
-              className={`ph-kalendar__den${c.plno ? ' is-plno' : ''}`}
-              title={c.plno ? 'Plno' : c.cenaOd != null ? `Od ${c.cenaOd} Kč` : undefined}
+              type="button"
+              className={`ph-kalendar__den${c.plno ? ' is-plno' : ''}${
+                denDetail?.ymd === c.ymd ? ' is-vybrany' : ''
+              }`}
+              title={
+                c.plno
+                  ? 'Plno · klikněte pro detail'
+                  : c.cenaOd != null
+                    ? `Od ${c.cenaOd} Kč · klikněte pro volné apartmány`
+                    : 'Klikněte pro volné apartmány'
+              }
+              disabled={cekamDen}
+              onClick={() => void otevriDen(c.ymd)}
             >
               <span className={c.plno ? 'is-skrt' : undefined}>{c.day}</span>
               {!c.plno && c.cenaOd != null ? <small>{c.cenaOd}</small> : null}
-            </div>
+            </button>
           ) : (
             <span key={`e-${i}`} className="ph-kalendar__den is-empty" />
           ),
@@ -430,8 +535,8 @@ export function KalendarPrehled() {
             </div>
           ) : (
             <p className="ph-kalendar__prazdno">
-              Zatím žádná nahraná data cen. Obsazenost z rezervací běží i bez xlsx. Ceny načtěte z
-              IBE nebo nahrajte xlsx.
+              Zatím žádná data. Obsazenost z iCal a rezervací běží i bez cen. Ceny načtěte z IBE
+              nebo nahrajte xlsx. Kliknutím na den uvidíte volné apartmány.
             </p>
           )}
 
@@ -466,7 +571,18 @@ export function KalendarPrehled() {
             <div className="ph-kalendar__ibe">
               <p className="ph-kalendar__meta">
                 Ceny z veřejné rezervace (IBE). Odečteme městský poplatek 100 Kč (2 osoby).
-                Nejdřív náhled, pak uložení do poptávky.
+                Automat je stahuje 3× denně (7:00, 14:00 a 21:00) na 90 dní dopředu. Ručně nejdřív
+                náhled, pak uložení.
+              </p>
+              <p className="ph-kalendar__meta">
+                Poslední automat:{' '}
+                {ibeAuto?.nacteno
+                  ? `${formatCas(ibeAuto.nacteno)} · ${ibeAuto.nactenoCeny} cen` +
+                    (ibeAuto.zmeneno || ibeAuto.nove
+                      ? ` · změna ${ibeAuto.zmeneno}, nových ${ibeAuto.nove}`
+                      : '')
+                  : 'ještě neproběhl'}
+                {ibeAuto?.chyba ? ` · chyba: ${ibeAuto.chyba}` : ''}
               </p>
               <div className="ph-kalendar__ibe-radky">
                 <label className="ph-kalendar__ibe-pole">
@@ -558,6 +674,57 @@ export function KalendarPrehled() {
               />
               Zobrazovat ceny v poptávce
             </label>
+          </div>
+        </div>
+      ) : null}
+
+      {denDetail ? (
+        <div
+          className="ph-karta-overlay"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Volné apartmány ${denDetail.ymd}`}
+          onClick={() => setDenDetail(null)}
+        >
+          <div
+            className="ph-okno ph-okno--karta ph-okno--karta-overlay ph-kalendar__den-okno"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <p className="ph-kalendar__den-okno-nadpis">{formatDenCs(denDetail.ymd)}</p>
+            <p className="ph-okno__stav">
+              {denDetail.plno
+                ? 'Plno (všechny apartmány obsazené).'
+                : `Volných ${denDetail.volnych} z 5`}
+              {denDetail.bezApt > 0
+                ? ` · ještě ${denDetail.bezApt} rezervace bez přiřazeného apartmánu`
+                : ''}
+            </p>
+            <ul className="ph-kalendar__den-apty">
+              {denDetail.apty.map((a) => (
+                <li
+                  key={a.id}
+                  className={`ph-kalendar__den-apt${a.volno ? ' is-volno' : ' is-obsazeno'}`}
+                >
+                  <span className="ph-kalendar__den-apt-kod">{a.id}</span>
+                  <span className="ph-kalendar__den-apt-nazev">{a.nazev}</span>
+                  <span className="ph-kalendar__den-apt-stav">
+                    {a.obsazeno
+                      ? 'Obsazeno'
+                      : a.bezPrijezdu
+                        ? `${textVolnoOdDo(a)} · bez příjezdu`
+                        : textVolnoOdDo(a)}
+                  </span>
+                  <span className="ph-kalendar__den-apt-cena">
+                    {a.cena != null ? `${a.cena} Kč` : '—'}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <div className="ph-okno__akce">
+              <button type="button" className="ph-btn" onClick={() => setDenDetail(null)}>
+                Zavřít
+              </button>
+            </div>
           </div>
         </div>
       ) : null}

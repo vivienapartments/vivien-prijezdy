@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
+  IBE_AUTO_DNU,
+  IBE_AUTO_HODINY,
   IBE_CENY_MAX_DNU,
   IBE_POPLATEK_2_OSOBY_KC,
+  ibeAutoSlotId,
   overRozmeziIbe,
   porovnejCenyIbe,
   seznamNociIbe,
@@ -9,6 +12,20 @@ import {
 import type { KalendarDenni } from './kalendar-denni';
 
 describe('kalendar-ibe-ceny', () => {
+  it('automat má 3 hodiny a 90 dní v limitu', () => {
+    expect(IBE_AUTO_HODINY).toEqual([7, 14, 21]);
+    expect(IBE_AUTO_DNU).toBeLessThanOrEqual(IBE_CENY_MAX_DNU);
+  });
+
+  it('slot jen v 7, 14 nebo 21 Praha', () => {
+    // 1. 12. 2026 7:30 Praha = 6:30 UTC (zimní čas)
+    expect(ibeAutoSlotId(new Date('2026-12-01T06:30:00Z'))).toBe('2026-12-01-7');
+    // 12:00 Praha = 11:00 UTC → mimo slot
+    expect(ibeAutoSlotId(new Date('2026-12-01T11:00:00Z'))).toBeNull();
+    // 14:15 Praha = 13:15 UTC
+    expect(ibeAutoSlotId(new Date('2026-12-01T13:15:00Z'))).toBe('2026-12-01-14');
+  });
+
   it('seznam nocí včetně od i do', () => {
     expect(seznamNociIbe('2026-12-01', '2026-12-03')).toEqual([
       '2026-12-01',

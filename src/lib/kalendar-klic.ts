@@ -15,3 +15,5 @@ export function kalendarKlic(raw: string): string {
 
 export const KLIC_KALENDAR_DENNI = 'kalendar-denni';
 export const KLIC_KALENDAR_META = 'kalendar-meta';
+/** Stav automatického načtení cen z IBE (3× denně). */
+export const KLIC_KALENDAR_IBE_AUTO = 'kalendar-ibe-auto';

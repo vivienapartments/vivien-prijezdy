@@ -1,15 +1,18 @@
 import { NextRequest, NextResponse } from 'next/server';
 import {
   denPlno,
+  dosahVolnychNoci,
   minCenaVolnych,
   parsujCenyXlsx,
   parsujObsazenostXlsx,
   rozpoznajXlsx,
   sloucitKalendar,
+  ymdPosun,
   type KalendarDenni,
 } from '@/lib/kalendar-denni';
 import {
   nactiCenyZIbe,
+  nactiIbeAutoStav,
   overRozmeziIbe,
 } from '@/lib/kalendar-ibe-ceny';
 import {
@@ -19,6 +22,7 @@ import {
 } from '@/lib/kalendar-ical';
 import { nactiUlozenyKalendar, sestavKalendarProHosta, ulozKalendar } from '@/lib/kalendar-uloziste';
 import { nactiKalendarUvolneni, pridejUvolneni } from '@/lib/kalendar-uvolneni';
+import { nazevApartmanuCs } from '@/lib/klub-termin-format';
 import { prehledPrihlasen } from '@/lib/prehled-session';
 import { createProcessStore } from '@/lib/store';
 import { APT_IDS, type AptId } from '@/lib/types';
@@ -40,7 +44,7 @@ async function smiKalendar(): Promise<boolean> {
 }
 
 /** Náhled po měsících + rozdíly (tabulka vs průvodce jen z uloženého + rezervace). */
-function nahledMesice(dny: KalendarDenni, bezApt: Record<string, number>) {
+function nahledMesice(dny: KalendarDenni, bezApt: Record<string, number>, odYmd: string) {
   const poMesicich: Record<
     string,
     { od: number | null; do: number | null; plnych: number; dni: number }
@@ -58,6 +62,16 @@ function nahledMesice(dny: KalendarDenni, bezApt: Record<string, number>) {
       if (m.do == null || c > m.do) m.do = c;
     }
   }
+  // Bez uložených cen pořád ukaž 4 měsíce dopředu (telefonát: klik na den).
+  const [yy, mm] = odYmd.split('-').map(Number);
+  for (let i = 0; i < 4; i++) {
+    const d = new Date(Date.UTC(yy, mm - 1 + i, 1));
+    const mes = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
+    if (!poMesicich[mes]) {
+      const daysInMonth = new Date(d.getUTCFullYear(), d.getUTCMonth() + 1, 0).getDate();
+      poMesicich[mes] = { od: null, do: null, plnych: 0, dni: daysInMonth };
+    }
+  }
   return Object.entries(poMesicich)
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([mesic, v]) => ({ mesic, ...v }));
@@ -65,18 +79,56 @@ function nahledMesice(dny: KalendarDenni, bezApt: Record<string, number>) {
 
 /** Jednotlivé dny jednoho měsíce (cena od / plno) pro rozbalení v přehledu. */
 function dnyMesice(dny: KalendarDenni, bezApt: Record<string, number>, mesic: string) {
-  return Object.keys(dny)
-    .filter((ymd) => ymd.startsWith(mesic))
-    .sort()
-    .map((ymd) => {
-      const den = dny[ymd];
-      const ba = bezApt[ymd] || 0;
-      return {
-        ymd,
-        plno: denPlno(den, ba),
-        cenaOd: minCenaVolnych(den),
-      };
+  const [y, m] = mesic.split('-').map(Number);
+  if (!y || !m) return [];
+  const daysInMonth = new Date(y, m, 0).getDate();
+  const out: { ymd: string; plno: boolean; cenaOd: number | null }[] = [];
+  for (let day = 1; day <= daysInMonth; day++) {
+    const ymd = `${y}-${String(m).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    const den = dny[ymd];
+    const ba = bezApt[ymd] || 0;
+    out.push({
+      ymd,
+      plno: denPlno(den, ba),
+      cenaOd: minCenaVolnych(den),
     });
+  }
+  return out;
+}
+
+/** Detail jedné noci: který apartmán je volný (pro telefonát v přehledu). */
+function detailDne(dny: KalendarDenni, bezApt: Record<string, number>, ymd: string) {
+  const den = dny[ymd];
+  const ba = bezApt[ymd] || 0;
+  const apty = APT_IDS.map((id) => {
+    const bunka = den?.[id];
+    const obsazeno = Boolean(bunka?.obsazeno);
+    const cena = typeof bunka?.cena === 'number' && bunka.cena > 0 ? bunka.cena : null;
+    const noci = obsazeno ? 0 : dosahVolnychNoci(dny, ymd, id);
+    /** Den odjezdu = první den po poslední volné noci. */
+    const volnoDo = noci > 0 ? ymdPosun(ymd, noci) : null;
+    return {
+      id,
+      nazev: nazevApartmanuCs(id),
+      obsazeno,
+      bezPrijezdu: Boolean(bunka?.bezPrijezdu),
+      cena,
+      volno: !obsazeno,
+      noci,
+      volnoOd: obsazeno ? null : ymd,
+      volnoDo,
+      /** true = dorazili jsme na strop 60 nocí, může být volno i dál */
+      volnoAspon: !obsazeno && noci >= 60,
+    };
+  });
+  const volnych = apty.filter((a) => a.volno).length;
+  return {
+    ymd,
+    plno: denPlno(den, ba),
+    bezApt: ba,
+    volnych,
+    apty,
+  };
 }
 
 export async function GET(req: NextRequest) {
@@ -87,6 +139,16 @@ export async function GET(req: NextRequest) {
     const stariObs =
       meta.obsazenostNahrano &&
       Date.now() - Date.parse(meta.obsazenostNahrano) > 3 * 24 * 60 * 60 * 1000;
+    const denYmd = req.nextUrl.searchParams.get('den');
+    if (denYmd && /^\d{4}-\d{2}-\d{2}$/.test(denYmd)) {
+      return NextResponse.json(
+        {
+          ok: true,
+          den: detailDne(dny, bezAptPoDnech, denYmd),
+        },
+        { headers: noStore },
+      );
+    }
     const mesic = req.nextUrl.searchParams.get('mesic');
     if (mesic && /^\d{4}-\d{2}$/.test(mesic)) {
       return NextResponse.json(
@@ -99,17 +161,25 @@ export async function GET(req: NextRequest) {
       );
     }
     const ical = await nactiIcalUloziste(store);
+    const ibeAuto = await nactiIbeAutoStav(store);
     const dnes = ymdDnesPraha();
     return NextResponse.json(
       {
         ok: true,
         meta,
         stariObsazenost: Boolean(stariObs),
-        mesice: nahledMesice(dny, bezAptPoDnech),
+        mesice: nahledMesice(dny, bezAptPoDnech, dnes),
         pocetDni: Object.keys(dny).length,
         ical: {
           nacteno: ical.nacteno,
           noci90: pocetIcalNoci90(ical, dnes),
+        },
+        ibeAuto: {
+          nacteno: ibeAuto.nacteno,
+          nactenoCeny: ibeAuto.nactenoCeny,
+          zmeneno: ibeAuto.zmeneno,
+          nove: ibeAuto.nove,
+          chyba: ibeAuto.chyba,
         },
       },
       { headers: noStore },
