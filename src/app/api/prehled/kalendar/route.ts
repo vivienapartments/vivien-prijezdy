@@ -9,6 +9,10 @@ import {
   type KalendarDenni,
 } from '@/lib/kalendar-denni';
 import {
+  nactiCenyZIbe,
+  overRozmeziIbe,
+} from '@/lib/kalendar-ibe-ceny';
+import {
   nactiIcalUloziste,
   obnovIcalObsazenost,
   pocetIcalNoci90,
@@ -21,11 +25,18 @@ import { APT_IDS, type AptId } from '@/lib/types';
 import { ymdDnesPraha } from '@/lib/poptavka';
 
 export const dynamic = 'force-dynamic';
+export const maxDuration = 60;
 
 const noStore = { 'Cache-Control': 'no-store' };
 
 function chyba(status: number, error: string) {
   return NextResponse.json({ ok: false, error }, { status, headers: noStore });
+}
+
+/** Ostrá jen po přihlášení. Lokálně (dev) stejně jako firmy, ať jde vyzkoušet bez cookie. */
+async function smiKalendar(): Promise<boolean> {
+  if (await prehledPrihlasen()) return true;
+  return process.env.NODE_ENV !== 'production';
 }
 
 /** Náhled po měsících + rozdíly (tabulka vs průvodce jen z uloženého + rezervace). */
@@ -69,7 +80,7 @@ function dnyMesice(dny: KalendarDenni, bezApt: Record<string, number>, mesic: st
 }
 
 export async function GET(req: NextRequest) {
-  if (!(await prehledPrihlasen())) return chyba(401, 'Nepřihlášen.');
+  if (!(await smiKalendar())) return chyba(401, 'Nepřihlášen.');
   try {
     const store = createProcessStore();
     const { dny, meta, bezAptPoDnech } = await sestavKalendarProHosta(store);
@@ -109,7 +120,7 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  if (!(await prehledPrihlasen())) return chyba(401, 'Nepřihlášen.');
+  if (!(await smiKalendar())) return chyba(401, 'Nepřihlášen.');
   const store = createProcessStore();
   const ct = req.headers.get('content-type') || '';
 
@@ -117,9 +128,60 @@ export async function POST(req: NextRequest) {
     const telo = (await req.json()) as {
       cenyZapnuto?: boolean;
       icalNacist?: boolean;
+      /** Načtení denních cen z veřejného IBE (náhled nebo uložení). */
+      ibeCeny?: { od?: string; do?: string; ulozit?: boolean };
       /** Ruční uvolnění pro poptávku (BH může zůstat zablokovaný). */
       uvolnit?: { apt?: string; den?: string }[];
     };
+    if (telo.ibeCeny) {
+      const od = (telo.ibeCeny.od || '').trim();
+      const doYmd = (telo.ibeCeny.do || '').trim();
+      const chybaRozmezi = overRozmeziIbe(od, doYmd);
+      if (chybaRozmezi) return chyba(400, chybaRozmezi);
+      try {
+        const { dny: puvodni, meta } = await nactiUlozenyKalendar(store);
+        const vysl = await nactiCenyZIbe(od, doYmd, puvodni);
+        if (!telo.ibeCeny.ulozit) {
+          return NextResponse.json(
+            {
+              ok: true,
+              nahled: true,
+              nacteno: vysl.nacteno,
+              dnu: vysl.dnu,
+              bezCeny: vysl.bezCeny,
+              zmeneno: vysl.zmeneno,
+              nove: vysl.nove,
+              stejne: vysl.stejne,
+              ukazy: vysl.ukazy,
+            },
+            { headers: noStore },
+          );
+        }
+        const dny = sloucitKalendar(puvodni, vysl.patch, 'cena');
+        const novaMeta = {
+          ...meta,
+          cenyNahrano: new Date().toISOString(),
+          zdrojCen: 'bh-api' as const,
+        };
+        await ulozKalendar(store, dny, novaMeta);
+        return NextResponse.json(
+          {
+            ok: true,
+            ulozeno: true,
+            meta: novaMeta,
+            nacteno: vysl.nacteno,
+            dnu: vysl.dnu,
+            bezCeny: vysl.bezCeny,
+            zmeneno: vysl.zmeneno,
+            nove: vysl.nove,
+            stejne: vysl.stejne,
+          },
+          { headers: noStore },
+        );
+      } catch (e) {
+        return chyba(502, e instanceof Error ? e.message : 'IBE se nepovedlo načíst.');
+      }
+    }
     if (telo.icalNacist) {
       const vysl = await obnovIcalObsazenost(store);
       const ical = await nactiIcalUloziste(store);

@@ -4386,3 +4386,54 @@
   padding-top: 0.75rem;
   border-top: 1px solid #3d342a;
 }
+
+.ph-kalendar__ibe {
+  margin: 0.85rem 0;
+  padding: 0.7rem 0.75rem;
+  border: 1px solid rgba(201, 168, 76, 0.35);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.ph-kalendar__ibe-radky {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem 1rem;
+  margin: 0.45rem 0 0.55rem;
+}
+
+.ph-kalendar__ibe-pole {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.85rem;
+  color: #cfc6b4;
+}
+
+.ph-kalendar__ibe-pole input[type='date'] {
+  min-height: 2.1rem;
+  padding: 0.25rem 0.4rem;
+  border: 1px solid #5a4f42;
+  border-radius: 8px;
+  background: #1a1713;
+  color: #f2ebe0;
+  font: inherit;
+}
+
+.ph-kalendar__ibe-akce {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.ph-kalendar__ibe-nahled {
+  margin-top: 0.55rem;
+}
+
+.ph-kalendar__ibe-ukazy {
+  margin: 0.35rem 0 0;
+  padding-left: 1.1rem;
+  color: #d8cfbd;
+  font-size: 0.82rem;
+  line-height: 1.45;
+}

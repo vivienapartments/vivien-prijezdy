@@ -29,6 +29,16 @@ type DenRadku = {
   cenaOd: number | null;
 };
 
+type IbeNahled = {
+  nacteno: number;
+  dnu: number;
+  bezCeny: number;
+  zmeneno: number;
+  nove: number;
+  stejne: number;
+  ukazy: { ymd: string; apt: string; pred: number | null; po: number }[];
+};
+
 function formatCas(iso: string | null): string {
   if (!iso) return '—';
   try {
@@ -54,6 +64,30 @@ function weekdayMon0(d: Date): number {
   return (d.getDay() + 6) % 7;
 }
 
+function ymdDnesLocal(): string {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function ymdPlusDnu(ymd: string, dnu: number): string {
+  const [y, m, d] = ymd.split('-').map(Number);
+  const dt = new Date(y, m - 1, d);
+  dt.setDate(dt.getDate() + dnu);
+  const yy = dt.getFullYear();
+  const mm = String(dt.getMonth() + 1).padStart(2, '0');
+  const dd = String(dt.getDate()).padStart(2, '0');
+  return `${yy}-${mm}-${dd}`;
+}
+
+function zdrojCenPopis(zdroj: string | undefined): string {
+  if (zdroj === 'bh-api') return 'IBE';
+  if (zdroj === 'xlsx') return 'xlsx';
+  return zdroj || '';
+}
+
 const DNY_HLAV = ['Po', 'Út', 'St', 'Čt', 'Pá', 'So', 'Ne'];
 
 export function KalendarPrehled() {
@@ -68,6 +102,10 @@ export function KalendarPrehled() {
   const [dnyMesice, setDnyMesice] = useState<DenRadku[]>([]);
   const [cekamMesic, setCekamMesic] = useState(false);
   const [nactenoKdy, setNactenoKdy] = useState<string | null>(null);
+  const [ibeOd, setIbeOd] = useState(() => ymdDnesLocal());
+  const [ibeDo, setIbeDo] = useState(() => ymdPlusDnu(ymdDnesLocal(), 31));
+  const [ibeNahled, setIbeNahled] = useState<IbeNahled | null>(null);
+  const [cekamIbe, setCekamIbe] = useState(false);
 
   const nacti = useCallback(async () => {
     const res = await fetch('/api/prehled/kalendar', { cache: 'no-store' });
@@ -143,6 +181,7 @@ export function KalendarPrehled() {
   async function nahraj(file: File) {
     setCekam(true);
     setHlaska(null);
+    setIbeNahled(null);
     try {
       const fd = new FormData();
       fd.set('soubor', file);
@@ -156,6 +195,106 @@ export function KalendarPrehled() {
       }
     } finally {
       setCekam(false);
+    }
+  }
+
+  function platneIbeDatumy(): string | null {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(ibeOd) || !/^\d{4}-\d{2}-\d{2}$/.test(ibeDo)) {
+      return 'Zadejte platné datum Od a Do (rrrr-mm-dd).';
+    }
+    if (ibeOd < '2000-01-01' || ibeDo < '2000-01-01') {
+      return 'Datum Od je špatně. Zvolte znovu Od a Do.';
+    }
+    if (ibeDo < ibeOd) return 'Datum Do musí být po datu Od.';
+    return null;
+  }
+
+  async function nactiIbeNahled() {
+    const spatne = platneIbeDatumy();
+    if (spatne) {
+      setHlaska(spatne);
+      return;
+    }
+    setCekamIbe(true);
+    setHlaska('Načítám ceny z IBE. U měsíce to může trvat i půl minuty…');
+    setIbeNahled(null);
+    try {
+      const res = await fetch('/api/prehled/kalendar', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ibeCeny: { od: ibeOd, do: ibeDo, ulozit: false } }),
+      });
+      const json = (await res.json()) as IbeNahled & { ok?: boolean; error?: string };
+      if (!json.ok) {
+        setHlaska(
+          json.error === 'Nepřihlášen.'
+            ? 'Nepřihlášen. Obnovte stránku a zkuste znovu.'
+            : json.error || 'Ceny z IBE se nenačetly.',
+        );
+        return;
+      }
+      setIbeNahled({
+        nacteno: json.nacteno,
+        dnu: json.dnu,
+        bezCeny: json.bezCeny,
+        zmeneno: json.zmeneno,
+        nove: json.nove,
+        stejne: json.stejne,
+        ukazy: json.ukazy || [],
+      });
+      setHlaska(
+        `Hotovo. Náhled: ${json.nacteno} cen za ${json.dnu} dní` +
+          (json.zmeneno || json.nove
+            ? ` · ${json.nove} nových, ${json.zmeneno} změn. Teprve Uložit je zapíše.`
+            : ' · beze změny proti uloženým. Teprve Uložit je zapíše.'),
+      );
+    } catch {
+      setHlaska('Načtení z IBE selhalo (síť nebo timeout). Zkuste kratší rozmezí.');
+    } finally {
+      setCekamIbe(false);
+    }
+  }
+
+  async function ulozIbeCeny() {
+    const spatne = platneIbeDatumy();
+    if (spatne) {
+      setHlaska(spatne);
+      return;
+    }
+    setCekamIbe(true);
+    setHlaska('Ukládám ceny z IBE…');
+    try {
+      const res = await fetch('/api/prehled/kalendar', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ibeCeny: { od: ibeOd, do: ibeDo, ulozit: true } }),
+      });
+      const json = (await res.json()) as {
+        ok?: boolean;
+        meta?: Meta;
+        nacteno?: number;
+        nove?: number;
+        zmeneno?: number;
+        error?: string;
+      };
+      if (!json.ok) {
+        setHlaska(json.error || 'Uložení cen z IBE selhalo.');
+        return;
+      }
+      setMeta(json.meta || null);
+      setIbeNahled(null);
+      setHlaska(
+        `Uloženo. ${json.nacteno ?? 0} cen z IBE je v kalendáři poptávky.` +
+          (json.nove || json.zmeneno
+            ? ` Nové ${json.nove ?? 0}, změny ${json.zmeneno ?? 0}.`
+            : ''),
+      );
+      await nacti();
+      if (vybranyMesic) await nactiDny(vybranyMesic);
+    } catch {
+      setHlaska('Uložení selhalo (síť nebo timeout). Zkuste kratší rozmezí.');
+    } finally {
+      setCekamIbe(false);
     }
   }
 
@@ -291,15 +430,19 @@ export function KalendarPrehled() {
             </div>
           ) : (
             <p className="ph-kalendar__prazdno">
-              Zatím žádná nahraná data cen. Obsazenost z rezervací běží i bez xlsx. Ceny nahrajte
-              xlsx, až je budete mít.
+              Zatím žádná nahraná data cen. Obsazenost z rezervací běží i bez xlsx. Ceny načtěte z
+              IBE nebo nahrajte xlsx.
             </p>
           )}
 
           <div className="ph-kalendar__pata">
             <p className="ph-kalendar__meta">
               Aktuální k {formatCas(nactenoKdy)} · obsazenost z iCal + rezervací živě
-              {meta?.cenyNahrano ? ` · ceny z ${formatCas(meta.cenyNahrano)}` : ''}
+              {meta?.cenyNahrano
+                ? ` · ceny z ${formatCas(meta.cenyNahrano)}${
+                    meta.zdrojCen ? ` (${zdrojCenPopis(meta.zdrojCen)})` : ''
+                  }`
+                : ''}
             </p>
             <p className="ph-kalendar__meta">
               iCal Better Hotel: poslední načtení {formatCas(ical?.nacteno || null)},{' '}
@@ -319,13 +462,86 @@ export function KalendarPrehled() {
               </p>
             ) : null}
             {hlaska ? <p className="ph-kalendar__hlaska">{hlaska}</p> : null}
+
+            <div className="ph-kalendar__ibe">
+              <p className="ph-kalendar__meta">
+                Ceny z veřejné rezervace (IBE). Odečteme městský poplatek 100 Kč (2 osoby).
+                Nejdřív náhled, pak uložení do poptávky.
+              </p>
+              <div className="ph-kalendar__ibe-radky">
+                <label className="ph-kalendar__ibe-pole">
+                  Od
+                  <input
+                    type="date"
+                    value={ibeOd}
+                    disabled={cekamIbe}
+                    onChange={(e) => setIbeOd(e.target.value)}
+                  />
+                </label>
+                <label className="ph-kalendar__ibe-pole">
+                  Do
+                  <input
+                    type="date"
+                    value={ibeDo}
+                    disabled={cekamIbe}
+                    onChange={(e) => setIbeDo(e.target.value)}
+                  />
+                </label>
+              </div>
+              <div className="ph-kalendar__ibe-akce">
+                <button
+                  type="button"
+                  className="ph-btn"
+                  disabled={cekamIbe || cekam}
+                  onClick={() => void nactiIbeNahled()}
+                >
+                  {cekamIbe ? 'Načítám z IBE…' : 'Načíst ceny z IBE'}
+                </button>
+                {ibeNahled ? (
+                  <button
+                    type="button"
+                    className="ph-btn"
+                    disabled={cekamIbe || cekam || ibeNahled.nacteno === 0}
+                    onClick={() => void ulozIbeCeny()}
+                  >
+                    Uložit do kalendáře
+                  </button>
+                ) : null}
+              </div>
+              {ibeNahled ? (
+                <div className="ph-kalendar__ibe-nahled">
+                  <p className="ph-kalendar__meta">
+                    Náhled: {ibeNahled.nacteno} cen · {ibeNahled.nove} nových ·{' '}
+                    {ibeNahled.zmeneno} změn · {ibeNahled.stejne} stejných
+                    {ibeNahled.bezCeny ? ` · ${ibeNahled.bezCeny} bez nabídky IBE` : ''}
+                  </p>
+                  {ibeNahled.ukazy.length ? (
+                    <ul className="ph-kalendar__ibe-ukazy">
+                      {ibeNahled.ukazy.slice(0, 16).map((u) => (
+                        <li key={`${u.ymd}-${u.apt}`}>
+                          {u.ymd} {u.apt}:{' '}
+                          {u.pred == null
+                            ? `nově ${u.po}`
+                            : u.pred === u.po
+                              ? `${u.po} (stejné)`
+                              : `${u.pred} → ${u.po}`}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="ph-kalendar__meta">V rozmezí žádná změna proti uloženým cenám.</p>
+                  )}
+                </div>
+              ) : null}
+            </div>
+
             <label className="ph-btn ph-kalendar__nahrat">
               Nahrát xlsx
               <input
                 type="file"
                 accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
                 hidden
-                disabled={cekam}
+                disabled={cekam || cekamIbe}
                 onChange={(e) => {
                   const f = e.target.files?.[0];
                   if (f) void nahraj(f);
