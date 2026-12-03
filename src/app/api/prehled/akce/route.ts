@@ -1880,8 +1880,9 @@ export async function POST(request: Request): Promise<NextResponse> {
         let klubEmail: import('@/lib/podekovani-email').PodekovaniKlubEmail | null = null;
         {
           const { zajistiKartuProPodekovani } = await import('@/lib/klub-utrata');
-          const { urovenZUtraty } = await import('@/lib/klub-pravidla');
+          const { urovenZUtraty, VYCHOZI_KLUB_PRAVIDLA } = await import('@/lib/klub-pravidla');
           const { pokrokUrovne } = await import('@/lib/klub-ukazka');
+          const { nazevUrovne } = await import('@/lib/klub-uroven-nazvy');
           const { adresaKlub } = await import('@/lib/verejna-adresa');
           const zajisteno = await zajistiKartuProPodekovani(store, {
             jmeno: rec.jmeno,
@@ -1895,9 +1896,12 @@ export async function POST(request: Request): Promise<NextResponse> {
           }
           const k = zajisteno.karta;
           const u = urovenZUtraty(k.utrataKc);
+          const jeFirma = k.typ === 'firma';
           const pokrok = pokrokUrovne(k.utrataKc, {
-            pohled: k.typ === 'firma' ? 'firma' : 'host',
+            pohled: jeFirma ? 'firma' : 'host',
           });
+          const serazene = [...VYCHOZI_KLUB_PRAVIDLA.urovne].sort((a, b) => a.odKc - b.odKc);
+          const dalsiU = serazene[pokrok.index + 1] || null;
           const odkazKarty = `${adresaKlub().replace(/\/$/, '')}/klub?k=${encodeURIComponent(k.tajnyKlic)}`;
           urlDop = `${odkazKarty}&doporucit=1`;
           urlPlo = `${odkazKarty}&plocha=1`;
@@ -1907,23 +1911,21 @@ export async function POST(request: Request): Promise<NextResponse> {
           klubEmail = {
             odkazKarty,
             jmeno:
-              k.typ === 'firma' && k.firma?.nazev
+              jeFirma && k.firma?.nazev
                 ? k.firma.nazev
                 : `${k.jmeno} ${k.prijmeni}`.trim() || k.kod,
             urovenId: u.id,
-            urovenNazev: k.typ === 'firma' ? u.nazevFirma : u.nazevHost,
+            urovenNazev: nazevUrovne(u.id, lang, jeFirma),
             slevaPct: booking ? 5 : u.slevaPct,
-            jeFirma: k.typ === 'firma',
+            jeFirma,
             urovenNova: true,
             booking,
-            dalsiNazev: pokrok.dalsiNazev,
+            dalsiNazev: dalsiU ? nazevUrovne(dalsiU.id, lang, jeFirma) : null,
             dalsiPct: pokrok.dalsiPct,
             chybiKc: pokrok.chybiKc,
             pruhPct: pokrok.pct,
             kartaReprezentacni: true,
             kartaBarva: 'stribrna',
-            textPodKartou:
-              'Pro hosty máme nový VIVIEN Club. Klepněte na kartu a uvidíte své výhody.',
           };
         }
         const vysledek = await posliEmailZpravy({

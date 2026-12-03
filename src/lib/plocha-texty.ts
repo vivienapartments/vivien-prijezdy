@@ -4,7 +4,7 @@ import type { LText } from './types';
 export const plochaDotaz: LText = {
   cs: 'Většina hostů si průvodce dá na plochu telefonu. Chcete to taky, ať příště nemusíte přes mail?',
   en: 'Most guests put the guide on their phone home screen. Would you like that too, so next time you do not need the email?',
-  de: 'Die meisten Gäste legen den Leitfaden auf den Startbildschirm. Möchten Sie das auch, damit Sie das nächste Mal keine E-Mail brauchen?',
+  de: 'Die meisten Gäste legen den Gäste-Guide auf den Startbildschirm. Möchten Sie das auch, damit Sie beim nächsten Mal nicht die E-Mail suchen müssen?',
   pl: 'Większość gości dodaje instrukcję na ekran telefonu. Chcecie tak samo, żeby następnym razem nie szukać maila?',
   uk: 'Більшість гостей додає гід на екран телефону. Хочете так само, щоб наступного разу не шукати лист?',
   'zh-Hant': '多數客人會把指南加到手機主畫面。您也要嗎？下次就不必再找郵件。',
@@ -91,7 +91,7 @@ export const plochaPolozkaNadpis: LText = {
 export const plochaPolozkaVeta: LText = {
   cs: 'Přidejte si průvodce na plochu telefonu. Příště ho otevřete bez mailu.',
   en: 'Add the guide to your phone home screen. Next time you open it without the email.',
-  de: 'Legen Sie den Leitfaden auf den Startbildschirm. Beim nächsten Mal öffnen Sie ihn ohne E-Mail.',
+  de: 'Legen Sie den Gäste-Guide auf den Startbildschirm. Beim nächsten Mal öffnen Sie ihn ohne E-Mail.',
   pl: 'Dodajcie instrukcję na ekran telefonu. Następnym razem otworzycie ją bez maila.',
   uk: 'Додайте гід на екран телефону. Наступного разу відкриєте його без листа.',
   'zh-Hant': '把指南加到手機主畫面。下次不必再靠郵件開啟。',
@@ -161,7 +161,7 @@ export const plochaDokoncitVeta: LText = {
 export const plochaUzMate: LText = {
   cs: 'VIVIEN už máte na ploše. Otevřete ji ikonou.',
   en: 'VIVIEN is already on your home screen. Open it with the icon.',
-  de: 'VIVIEN ist schon auf dem Startbildschirm. Öffnen Sie es über die Ikone.',
+  de: 'VIVIEN ist schon auf dem Startbildschirm. Öffnen Sie es über das Symbol.',
   pl: 'VIVIEN macie już na ekranie. Otwórzcie go ikoną.',
   uk: 'VIVIEN уже на екрані. Відкрийте його значком.',
   'zh-Hant': '主畫面已有 VIVIEN。請用圖示開啟。',

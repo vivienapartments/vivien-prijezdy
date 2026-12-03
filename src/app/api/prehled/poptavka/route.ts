@@ -374,19 +374,21 @@ export async function POST(req: Request) {
     const detail = detailJson(z, cena.text);
     for (const k of kanaly) {
       if (k === 'email') {
-        const emailText = textPotvrzeniProEmail(osloveniEmail(z.jmeno));
+        const langMail = z.jazyk || 'cs';
+        const emailText = textPotvrzeniProEmail(osloveniEmail(z.jmeno), langMail);
         const mail = await odesliHtmlEmailPoptavky({
           na: emailOdeslani,
-          predmet: predmetPotvrzeniPoptavky((process.env.TEST_REZIM ?? '1') !== '0'),
+          predmet: predmetPotvrzeniPoptavky((process.env.TEST_REZIM ?? '1') !== '0', langMail),
           text: emailText,
           html: htmlZpravaPoptavkyHostovi({
-            predmet: predmetPotvrzeniPoptavky(false),
-            nadpis: nadpisPotvrzeniPoptavky(),
+            predmet: predmetPotvrzeniPoptavky(false, langMail),
+            nadpis: nadpisPotvrzeniPoptavky(langMail),
             text: emailText,
             jmeno: osloveniEmail(z.jmeno) || z.jmeno,
             termin: detail.termin,
             apartman: detail.apartman,
             cena: detail.cena || '',
+            lang: langMail,
           }),
         });
         if (!mail.ok) return chyba(500, mail.error);
@@ -461,19 +463,21 @@ export async function POST(req: Request) {
     const detail = detailJson(z, cena.text);
     for (const k of kanaly) {
       if (k === 'email') {
-        const emailText = textNejdeProEmail(osloveniEmail(z.jmeno), navrh);
+        const langMail = z.jazyk || 'cs';
+        const emailText = textNejdeProEmail(osloveniEmail(z.jmeno), navrh, langMail);
         const mail = await odesliHtmlEmailPoptavky({
           na: emailOdeslani,
-          predmet: predmetNejdePoptavky((process.env.TEST_REZIM ?? '1') !== '0'),
+          predmet: predmetNejdePoptavky((process.env.TEST_REZIM ?? '1') !== '0', langMail),
           text: emailText,
           html: htmlZpravaPoptavkyHostovi({
-            predmet: predmetNejdePoptavky(false),
-            nadpis: nadpisNejdePoptavky(),
+            predmet: predmetNejdePoptavky(false, langMail),
+            nadpis: nadpisNejdePoptavky(langMail),
             text: emailText,
             jmeno: osloveniEmail(z.jmeno) || z.jmeno,
             termin: detail.termin,
             apartman: detail.apartman,
             cena: '',
+            lang: langMail,
           }),
         });
         if (!mail.ok) return chyba(500, mail.error);

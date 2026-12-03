@@ -61,7 +61,9 @@ describe('textPosunUrovne', () => {
       odKc: 16000,
       slevaPct: 7,
     };
-    expect(textPosunUrovne(u, false).legendaOk).toBe('Bronzový ✓');
-    expect(textPosunUrovne(u, true).telo).toContain('Bronzový partner');
+    expect(textPosunUrovne(u, false, 'cs').legendaOk).toBe('Bronzový ✓');
+    expect(textPosunUrovne(u, true, 'cs').telo).toContain('Bronzový partner');
+    expect(textPosunUrovne(u, false, 'de').nadpis).toBe('Bronze-Gast');
+    expect(textPosunUrovne(u, false, 'de').telo).toContain('Bronze-Gast');
   });
 });

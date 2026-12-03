@@ -76,6 +76,22 @@ const SLEVA_KARTICKA = L('sleva na další pobyt', 'discount on next stay', {
   fi: 'alennus seuraavasta majoituksesta',
 });
 
+/** Booking po ubytování: sleva jen při přímé rezervaci. */
+const SLEVA_PRIMY = L('sleva na další přímý pobyt', 'discount on next direct stay', {
+  de: 'Rabatt auf den nächsten Direktaufenthalt',
+  pl: 'rabat na kolejny bezpośredni pobyt',
+  uk: 'знижка на наступне пряме перебування',
+  'zh-Hant': '下次直接預訂折扣',
+  es: 'descuento en la próxima estancia directa',
+  fr: 'réduction sur le prochain séjour en direct',
+  it: 'sconto sul prossimo soggiorno diretto',
+  pt: 'desconto na próxima estadia direta',
+  sv: 'rabatt på nästa direktvistelse',
+  hu: 'kedvezmény a következő közvetlen tartózkodásra',
+  da: 'rabat på næste direkte ophold',
+  fi: 'alennus seuraavasta suorasta majoituksesta',
+});
+
 const SLEVA_TENTO = L('sleva na tento pobyt', 'discount on this stay', {
   de: 'Rabatt auf diesen Aufenthalt',
   pl: 'rabat na ten pobyt',
@@ -90,6 +106,146 @@ const SLEVA_TENTO = L('sleva na tento pobyt', 'discount on this stay', {
   da: 'rabat på dette ophold',
   fi: 'alennus tästä majoituksesta',
 });
+
+const TLAC_REZ_NAPRIMO = L('Rezervovat napřímo', 'Book directly', {
+  de: 'Direkt buchen',
+  pl: 'Zarezerwuj bezpośrednio',
+  uk: 'Забронювати напряму',
+  'zh-Hant': '直接預訂',
+  es: 'Reservar directamente',
+  fr: 'Réserver en direct',
+  it: 'Prenota direttamente',
+  pt: 'Reservar diretamente',
+  sv: 'Boka direkt',
+  hu: 'Közvetlen foglalás',
+  da: 'Book direkte',
+  fi: 'Varaa suoraan',
+});
+
+const DALSI_DETAILLY = L('Další detaily', 'More details', {
+  de: 'Weitere Details',
+  pl: 'Więcej szczegółów',
+  uk: 'Більше деталей',
+  'zh-Hant': '更多詳情',
+  es: 'Más detalles',
+  fr: 'Plus de détails',
+  it: 'Altri dettagli',
+  pt: 'Mais detalhes',
+  sv: 'Fler detaljer',
+  hu: 'További részletek',
+  da: 'Flere detaljer',
+  fi: 'Lisätiedot',
+});
+
+const STAV_CEKA = L('čeká', 'pending', {
+  de: 'wartet',
+  pl: 'czeka',
+  uk: 'очікує',
+  'zh-Hant': '待計入',
+  es: 'pendiente',
+  fr: 'en attente',
+  it: 'in attesa',
+  pt: 'a aguardar',
+  sv: 'väntar',
+  hu: 'vár',
+  da: 'venter',
+  fi: 'odottaa',
+});
+
+const STAV_STORNO = L('zrušeno', 'cancelled', {
+  de: 'storniert',
+  pl: 'anulowane',
+  uk: 'скасовано',
+  'zh-Hant': '已取消',
+  es: 'cancelado',
+  fr: 'annulé',
+  it: 'annullato',
+  pt: 'cancelado',
+  sv: 'avbokad',
+  hu: 'törölve',
+  da: 'annulleret',
+  fi: 'peruutettu',
+});
+
+const STAV_ZAPOCITANO = L('započítáno', 'counted', {
+  de: 'angerechnet',
+  pl: 'zaliczone',
+  uk: 'зараховано',
+  'zh-Hant': '已計入',
+  es: 'contado',
+  fr: 'comptabilisé',
+  it: 'conteggiato',
+  pt: 'contado',
+  sv: 'inräknad',
+  hu: 'beszámítva',
+  da: 'medregnet',
+  fi: 'laskettu',
+});
+
+const STAV_NEPOCITA = L('nepočítá se', 'does not count', {
+  de: 'wird nicht angerechnet',
+  pl: 'nie liczy się',
+  uk: 'не зараховується',
+  'zh-Hant': '不計入',
+  es: 'no cuenta',
+  fr: 'ne compte pas',
+  it: 'non conta',
+  pt: 'não conta',
+  sv: 'räknas inte',
+  hu: 'nem számít',
+  da: 'tæller ikke',
+  fi: 'ei lasketa',
+});
+
+const STAV_CEKA_POBYT = L('čeká na pobyt', 'waiting for stay', {
+  de: 'wartet auf den Aufenthalt',
+  pl: 'czeka na pobyt',
+  uk: 'очікує на перебування',
+  'zh-Hant': '等待入住',
+  es: 'espera la estancia',
+  fr: 'en attente du séjour',
+  it: 'in attesa del soggiorno',
+  pt: 'à espera da estadia',
+  sv: 'väntar på vistelsen',
+  hu: 'tartózkodásra vár',
+  da: 'venter på ophold',
+  fi: 'odottaa majoitusta',
+});
+
+const STAV_K_UTRATE = L('k útratě', 'to redeem', {
+  de: 'zum Einlösen',
+  pl: 'do wykorzystania',
+  uk: 'до витрачання',
+  'zh-Hant': '待折抵',
+  es: 'por canjear',
+  fr: 'à utiliser',
+  it: 'da usare',
+  pt: 'a utilizar',
+  sv: 'att använda',
+  hu: 'beváltható',
+  da: 'til indløsning',
+  fi: 'käytettäväksi',
+});
+
+/** „Tímto pobytem jste {nazev}. {pct} % platí už…“ */
+const POSUN_UROVNE = L(
+  'Tímto pobytem jste {nazev}. {pct} % platí už pro rezervaci, kterou uděláte teď.',
+  'With this stay you are {nazev}. {pct} % already applies to the booking you make now.',
+  {
+    de: 'Mit diesem Aufenthalt sind Sie {nazev}. {pct} % gelten schon für die Buchung, die Sie jetzt machen.',
+    pl: 'Tym pobytem jesteście {nazev}. {pct} % obowiązuje już przy rezerwacji, którą zrobicie teraz.',
+    uk: 'Цим перебуванням ви {nazev}. {pct} % уже діє на бронювання, яке зробите зараз.',
+    'zh-Hant': '此次住宿後您為 {nazev}。現在預訂即可享 {pct} %。',
+    es: 'Con esta estancia es {nazev}. El {pct} % ya vale para la reserva que haga ahora.',
+    fr: 'Avec ce séjour, vous êtes {nazev}. {pct} % s’appliquent déjà à la réservation que vous faites maintenant.',
+    it: 'Con questo soggiorno siete {nazev}. Il {pct} % vale già per la prenotazione che fate ora.',
+    pt: 'Com esta estadia são {nazev}. {pct} % já se aplica à reserva que fizerem agora.',
+    sv: 'Med denna vistelse är ni {nazev}. {pct} % gäller redan för bokningen ni gör nu.',
+    hu: 'Ezzel a tartózkodással Önök {nazev}. A {pct} % már a mostani foglalásra is érvényes.',
+    da: 'Med dette ophold er I {nazev}. {pct} % gælder allerede for den booking, I laver nu.',
+    fi: 'Tällä majoituksella olette {nazev}. {pct} % pätee jo varaukseen, jonka teette nyt.',
+  },
+);
 
 const PRUH_NADCHAZEJICI = L('nadcházející pobyt', 'upcoming stay', {
   de: 'nächster Aufenthalt',
@@ -167,7 +323,7 @@ const TLAC_PRITEL = L('přítel má 5 %', 'friend gets 5 %', {
 });
 
 const TLAC_OBJ = L('Objednat pobyt', 'Book a stay', {
-  de: 'Aufenthalt bestellen',
+  de: 'Aufenthalt buchen',
   pl: 'Zamów pobyt',
   uk: 'Замовити проживання',
   'zh-Hant': '預訂住宿',
@@ -242,7 +398,7 @@ const TLAC_PRVNI = L('váš 1. pobyt 5 %', 'your 1st stay 5 %', {
 });
 
 const DOPORUCITEL_UROVEN = L('Doporučitel', 'Referrer', {
-  de: 'Empfehler',
+  de: 'Empfehlungsgeber',
   pl: 'Polecający',
   uk: 'Рекомендатель',
   'zh-Hant': '推薦人',
@@ -305,7 +461,7 @@ const DOP_POPIS = L(
   'Doporučitel · doporučujete VIVIEN přátelům a známým.',
   'Referrer · you recommend VIVIEN to friends and colleagues.',
   {
-    de: 'Empfehler · Sie empfehlen VIVIEN Freunden und Bekannten.',
+    de: 'Empfehlungsgeber · Sie empfehlen VIVIEN Freunden und Bekannten.',
     pl: 'Polecający · polecacie VIVIEN przyjaciołom i znajomym.',
     uk: 'Рекомендатель · рекомендуєте VIVIEN друзям і знайомим.',
     'zh-Hant': '推薦人 · 您向親友推薦 VIVIEN。',
@@ -321,7 +477,7 @@ const DOP_POPIS = L(
 );
 
 const UTRATA = L('Útrata u nás: {kc}', 'Spent with us: {kc}', {
-  de: 'Ausgaben bei uns: {kc}',
+  de: 'Bisher bei uns ausgegeben: {kc}',
   pl: 'Wydatki u nas: {kc}',
   uk: 'Витрати у нас: {kc}',
   'zh-Hant': '您在我們這裡的消費：{kc}',
@@ -415,7 +571,7 @@ const NADCH_F = L('Nadcházející pobyty', 'Upcoming stays', {
 });
 
 const MUJ_PRUVODCE = L('Můj průvodce', 'My guide', {
-  de: 'Mein Führer',
+  de: 'Mein Gäste-Guide',
   pl: 'Mój przewodnik',
   uk: 'Мій путівник',
   'zh-Hant': '我的指南',
@@ -427,6 +583,21 @@ const MUJ_PRUVODCE = L('Můj průvodce', 'My guide', {
   hu: 'Az útmutatóm',
   da: 'Min guide',
   fi: 'Oppaanne',
+});
+
+const PRUVODCE_PODNADPIS = L('Adresa, příjezd, kódy', 'Address, arrival, codes', {
+  de: 'Adresse, Anreise, Codes',
+  pl: 'Adres, przyjazd, kody',
+  uk: 'Адреса, приїзд, коди',
+  'zh-Hant': '地址、抵達、密碼',
+  es: 'Dirección, llegada, códigos',
+  fr: 'Adresse, arrivée, codes',
+  it: 'Indirizzo, arrivo, codici',
+  pt: 'Morada, chegada, códigos',
+  sv: 'Adress, ankomst, koder',
+  hu: 'Cím, érkezés, kódok',
+  da: 'Adresse, ankomst, koder',
+  fi: 'Osoite, saapuminen, koodit',
 });
 
 const MOJE_POBYTY = L('Moje pobyty', 'My stays', {
@@ -884,7 +1055,38 @@ export function klubTexty(lang: GuideLang) {
     klub: t(KLUB, lang),
     sleva: (pct: number) => fill(t(SLEVA, lang), { pct: String(Math.max(5, pct || 0)) }),
     slevaKarticka: t(SLEVA_KARTICKA, lang),
+    slevaPrimy: t(SLEVA_PRIMY, lang),
     slevaTento: t(SLEVA_TENTO, lang),
+    tlacRezervovatNaprimo: t(TLAC_REZ_NAPRIMO, lang),
+    dalsiDetaily: t(DALSI_DETAILLY, lang),
+    stavCeka: t(STAV_CEKA, lang),
+    stavStorno: t(STAV_STORNO, lang),
+    stavZapocitano: t(STAV_ZAPOCITANO, lang),
+    stavNepocita: t(STAV_NEPOCITA, lang),
+    stavCekaPobyt: t(STAV_CEKA_POBYT, lang),
+    stavKUtrate: t(STAV_K_UTRATE, lang),
+    prekladStavPratele: (raw: string) => {
+      const s = (raw || '').trim();
+      if (/čeká na pobyt/i.test(s)) return t(STAV_CEKA_POBYT, lang);
+      if (/k útratě/i.test(s)) return t(STAV_K_UTRATE, lang);
+      if (/přijel/i.test(s)) {
+        if (lang === 'cs') return s;
+        if (lang === 'de') return s.replace(/přijel[ai]?/gi, 'angekommen');
+        return s.replace(/přijel[ai]?/gi, 'arrived');
+      }
+      return s;
+    },
+    prekladPodnadpis: (raw: string) => {
+      const s = (raw || '').trim();
+      if (!s) return s;
+      if (/adresa,\s*příjezd,\s*kódy/i.test(s)) {
+        return s.replace(/adresa,\s*příjezd,\s*kódy/gi, t(PRUVODCE_PODNADPIS, lang));
+      }
+      return s;
+    },
+    pruvodcePodnadpis: t(PRUVODCE_PODNADPIS, lang),
+    posunUrovne: (nazev: string, pct: number) =>
+      fill(t(POSUN_UROVNE, lang), { nazev, pct: String(pct) }),
     dopPopis: t(DOP_POPIS, lang),
     utrata: (kc: string) => fill(t(UTRATA, lang), { kc }),
     doUrovne: (nazev: string, pct: number, kc: string) =>

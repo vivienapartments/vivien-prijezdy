@@ -60,7 +60,7 @@ export const klubVaseUrovenPred: LText = {
 export const klubBookingPodekovani5: LText = {
   cs: 'Jako poděkování máte 5 % na další pobyt, když rezervujete napřímo u nás.',
   en: 'As a thank you, you have 5% off your next stay when you book directly with us.',
-  de: 'Als Dankeschön erhalten Sie 5 % auf den nächsten Aufenthalt bei Direktbuchung bei uns.',
+  de: 'Bei Ihrer nächsten Direktbuchung bei uns erhalten Sie 5 % Rabatt.',
   pl: 'W podziękowaniu macie 5 % na kolejny pobyt przy rezerwacji bezpośrednio u nas.',
   uk: 'Як подяку маєте 5 % на наступне перебування при прямому бронюванні в нас.',
   'zh-Hant': '為感謝您，若直接向我們預訂，下次住宿享 5% 優惠。',
@@ -197,7 +197,7 @@ export const klubRadek2Nadpis: LText = {
 export const klubRadek2Pod: LText = {
   cs: 'přítel má 5 %, vy kredit na pobyt',
   en: 'your friend gets 5 %, you get stay credit',
-  de: 'Freund hat 5 %, Sie erhalten Guthaben',
+  de: 'Ihre Freunde erhalten 5 %, Sie ein Guthaben',
   pl: 'znajomy ma 5 %, Wy kredyt na pobyt',
   uk: 'друг має 5 %, ви кредит на перебування',
   'zh-Hant': '朋友享 5%，您獲得住宿點數',
@@ -260,6 +260,75 @@ export const klubOtevritKartu: LText = {
   hu: 'Kártyám megnyitása',
   da: 'Åbn mit kort',
   fi: 'Avaa korttini',
+};
+
+/** Na stříbrné/zlaté kartě v e-mailu pod jménem. */
+export const klubEmailKartaPodnadpis: LText = {
+  cs: 'Vaše osobní karta VIVIEN Clubu',
+  en: 'Your personal VIVIEN Club card',
+  de: 'Ihre persönliche VIVIEN-Club-Karte',
+  pl: 'Wasza osobista karta VIVIEN Club',
+  uk: 'Ваша особиста картка VIVIEN Club',
+  'zh-Hant': '您的 VIVIEN Club 專屬卡片',
+  es: 'Su tarjeta personal VIVIEN Club',
+  fr: 'Votre carte personnelle VIVIEN Club',
+  it: 'La vostra carta personale VIVIEN Club',
+  pt: 'O vosso cartão pessoal VIVIEN Club',
+  sv: 'Ert personliga VIVIEN Club-kort',
+  hu: 'Személyes VIVIEN Club kártyájuk',
+  da: 'Jeres personlige VIVIEN Club-kort',
+  fi: 'Henkilökohtainen VIVIEN Club -korttinne',
+};
+
+export const klubEmailProhlednoutKartu: LText = {
+  cs: 'Prohlédnout kartu ›',
+  en: 'View card ›',
+  de: 'Karte ansehen ›',
+  pl: 'Zobacz kartę ›',
+  uk: 'Переглянути картку ›',
+  'zh-Hant': '查看卡片 ›',
+  es: 'Ver tarjeta ›',
+  fr: 'Voir la carte ›',
+  it: 'Vedi la carta ›',
+  pt: 'Ver cartão ›',
+  sv: 'Visa kort ›',
+  hu: 'Kártya megtekintése ›',
+  da: 'Se kort ›',
+  fi: 'Katso kortti ›',
+};
+
+export const klubEmailZjistitVice: LText = {
+  cs: 'Zjistit více ›',
+  en: 'Learn more ›',
+  de: 'Mehr erfahren ›',
+  pl: 'Dowiedz się więcej ›',
+  uk: 'Дізнатися більше ›',
+  'zh-Hant': '了解更多 ›',
+  es: 'Saber más ›',
+  fr: 'En savoir plus ›',
+  it: 'Scopri di più ›',
+  pt: 'Saber mais ›',
+  sv: 'Läs mer ›',
+  hu: 'Tudjon meg többet ›',
+  da: 'Læs mere ›',
+  fi: 'Lue lisää ›',
+};
+
+export const klubEmailTextPodKartou: LText = {
+  cs: 'Pro hosty máme nový VIVIEN Club. Klepněte na kartu a uvidíte své výhody.',
+  en: 'For our guests we have the new VIVIEN Club. Tap the card to see your benefits.',
+  de: 'Für unsere Gäste gibt es den neuen VIVIEN Club. Tippen Sie auf die Karte und sehen Sie Ihre Vorteile.',
+  pl: 'Dla gości mamy nowy VIVIEN Club. Kliknijcie kartę i zobaczycie swoje korzyści.',
+  uk: 'Для гостей маємо новий VIVIEN Club. Натисніть картку й побачите свої переваги.',
+  'zh-Hant': '我們為住客準備了新的 VIVIEN Club。點擊卡片即可查看您的優惠。',
+  es: 'Para los huéspedes tenemos el nuevo VIVIEN Club. Pulse la tarjeta y verá sus ventajas.',
+  fr: 'Pour nos hôtes, voici le nouveau VIVIEN Club. Touchez la carte pour voir vos avantages.',
+  it: 'Per gli ospiti c’è il nuovo VIVIEN Club. Tocca la carta e vedi i vostri vantaggi.',
+  pt: 'Para os hóspedes temos o novo VIVIEN Club. Toque no cartão e vejam as vantagens.',
+  sv: 'För våra gäster finns nya VIVIEN Club. Tryck på kortet så ser ni era förmåner.',
+  hu: 'Vendégeinknek van az új VIVIEN Club. Koppintson a kártyára, és látja az előnyöket.',
+  da: 'Til vores gæster har vi den nye VIVIEN Club. Tryk på kortet og se jeres fordele.',
+  fi: 'Vierailemme varten on uusi VIVIEN Club. Napauta korttia ja näet etunne.',
 };
 
 /** Řádek v e-mailu místo velké kartičky. */
@@ -335,7 +404,7 @@ export const klubRamecekPoOdjezdu: LText = {
 export const klubPruvodcePo: LText = {
   cs: 'Průvodce pobytem · adresa, tipy, kontakt',
   en: 'Stay guide · address, tips, contact',
-  de: 'Aufenthaltsguide · Adresse, Tipps, Kontakt',
+  de: 'Gäste-Guide · Adresse, Tipps, Kontakt',
   pl: 'Przewodnik pobytu · adres, wskazówki, kontakt',
   uk: 'Гід перебування · адреса, поради, контакт',
   'zh-Hant': '住宿指南 · 地址、提示、聯絡',
@@ -369,7 +438,7 @@ export const klubPlochaANadpis: LText = {
 export const klubPlochaAPod: LText = {
   cs: 'Příště kartu i průvodce otevřete jedním klepnutím.',
   en: 'Next time open the card and guide with one tap.',
-  de: 'Öffnen Sie Karte und Guide nächstes Mal mit einem Tippen.',
+  de: 'Öffnen Sie Karte und Gäste-Guide beim nächsten Mal mit einem Tippen.',
   pl: 'Następnym razem kartę i przewodnik otworzycie jednym stuknięciem.',
   uk: 'Наступного разу картку й гід відкриєте одним дотиком.',
   'zh-Hant': '下次一鍵開啟卡片與指南。',
@@ -454,7 +523,7 @@ export const klubPlochaBAkce: LText = {
 export const klubPlochaSdileniUpozorneni: LText = {
   cs: 'Pošlete jen svým blízkým',
   en: 'Send only to people close to you',
-  de: 'Nur an Ihre Nahestehenden senden',
+  de: 'Nur an Familie und Freunde senden',
   pl: 'Wyślijcie tylko bliskim',
   uk: 'Надсилайте лише близьким',
   'zh-Hant': '請只傳給您的親友',

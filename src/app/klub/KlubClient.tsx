@@ -7,10 +7,12 @@ import {
   blizciPrikladRadek3,
   blizciPrikladRadek4,
   blizciPrikladUvod,
+  tipEmailPredmet,
   tipZpravaSOdkazem,
 } from '@/lib/doporuceni-komplet-texty';
 import { formatKc } from '@/lib/kalendar-texty';
 import { klubTexty } from '@/lib/klub-texty';
+import { nazevApartmanuProJazyk } from '@/lib/klub-termin-format';
 import { textPosunUrovne, urovenBehemPobytu } from '@/lib/klub-behem-pobytu';
 import {
   kartickaGradient,
@@ -22,6 +24,7 @@ import {
   KLUB_UROVNE_PRO_LADDER,
   type KlubKartaPohled,
 } from '@/lib/klub-ukazka';
+import { nazevUrovne } from '@/lib/klub-uroven-nazvy';
 import { GUIDE_LANGS, type GuideLang } from '@/lib/types';
 import { KlubPlochaRadek } from '@/components/KlubPlochaRadek';
 import { klubATadyKarta, klubRamecekPoOdjezdu } from '@/lib/klub-podekovani-texty';
@@ -334,9 +337,17 @@ export default function KlubClient() {
     return () => window.clearTimeout(t);
   }, [toast]);
 
-  /** Neznámý jazyk → cs (ať nespadne do anglického „My guide“). */
+  /** ?lang=de jen pro náhled. Jinak jazyk karty; neznámý → cs. */
+  const langZUrl = useMemo(() => {
+    if (typeof window === 'undefined') return '';
+    return (new URL(window.location.href).searchParams.get('lang') || '').trim();
+  }, [karta?.tajnyKlic]);
   const lang: GuideLang =
-    karta?.jazyk && GUIDE_LANGS.includes(karta.jazyk) ? karta.jazyk : 'cs';
+    langZUrl && GUIDE_LANGS.includes(langZUrl as GuideLang)
+      ? (langZUrl as GuideLang)
+      : karta?.jazyk && GUIDE_LANGS.includes(karta.jazyk)
+        ? karta.jazyk
+        : 'cs';
   const tx = useMemo(() => klubTexty(lang), [lang]);
   const jeDop = karta?.pohled === 'doporucitel';
   const jeFirma = karta?.pohled === 'firma';
@@ -356,8 +367,8 @@ export default function KlubClient() {
     if (bookingKlub) {
       const hostUroven = {
         id: 'host',
-        nazevHost: 'Náš host',
-        nazevFirma: 'Partner',
+        nazevHost: nazevUrovne('host', lang, false),
+        nazevFirma: nazevUrovne('host', lang, true),
         slevaPct: 5,
         odKc: 0,
       };
@@ -375,7 +386,7 @@ export default function KlubClient() {
       praveBydli: karta.praveBydli,
       jeFirma,
     });
-  }, [karta, jeFirma, bookingKlub]);
+  }, [karta, jeFirma, bookingKlub, lang]);
 
   const odkaz = karta?.odkazDoporuceni || '';
   const ukazToast = useCallback((msg: string) => setToast(msg), []);
@@ -399,7 +410,7 @@ export default function KlubClient() {
 
   const emailTip = useCallback(() => {
     if (!odkaz) return;
-    const subject = encodeURIComponent('VIVIEN Apartments');
+    const subject = encodeURIComponent(tLang(tipEmailPredmet, lang));
     const body = encodeURIComponent(tipZpravaSOdkazem(lang, `${odkaz}&k=e`));
     window.location.href = `mailto:?subject=${subject}&body=${body}`;
   }, [odkaz, lang]);
@@ -449,11 +460,12 @@ export default function KlubClient() {
   const urovenNazevKarticka = jeDop
     ? tx.doporucitelUroven
     : bookingKlub
-      ? 'Náš host'
-      : jeFirma
-        ? behem.zobrazena.nazevFirma
-        : behem.zobrazena.nazevHost;
-  const posun = !bookingKlub && behem.posuneUroven ? textPosunUrovne(behem.zobrazena, jeFirma) : null;
+      ? nazevUrovne('host', lang, false)
+      : nazevUrovne(behem.zobrazena.id, lang, jeFirma);
+  const posun =
+    !bookingKlub && behem.posuneUroven
+      ? textPosunUrovne(behem.zobrazena, jeFirma, lang)
+      : null;
   const [ramecekPred, ramecekZa = ''] = tLang(klubRamecekPoOdjezdu, lang).split('{sleva}');
 
   const serazene = [...KLUB_UROVNE_PRO_LADDER].sort((a, b) => a.odKc - b.odKc);
@@ -463,15 +475,13 @@ export default function KlubClient() {
   const oficUroven = serazene[idxOfic >= 0 ? idxOfic : 0];
   const dalsi = serazene[(idxZobr >= 0 ? idxZobr : 0) + 1] || null;
   /** Při posunu úrovně vlevo odkud jde (oficiální), ne kam míří. */
-  const nazevTed = behem.posuneUroven
-    ? jeFirma
-      ? oficUroven.nazevFirma
-      : oficUroven.nazevHost
-    : jeFirma
-      ? aktualni.nazevFirma
-      : aktualni.nazevHost;
+  const nazevTed = nazevUrovne(
+    behem.posuneUroven ? oficUroven.id : aktualni.id,
+    lang,
+    jeFirma,
+  );
   const pctTed = behem.posuneUroven ? oficUroven.slevaPct : aktualni.slevaPct;
-  const nazevDalsi = dalsi ? (jeFirma ? dalsi.nazevFirma : dalsi.nazevHost) : null;
+  const nazevDalsi = dalsi ? nazevUrovne(dalsi.id, lang, jeFirma) : null;
 
   const ceka = karta.utrataCekaKc || 0;
   const utrataGold = karta.utrataKc;
@@ -516,7 +526,7 @@ export default function KlubClient() {
   } as CSSProperties;
 
   const ladderRows = serazene.map((u, i) => {
-    const nazev = jeFirma ? u.nazevFirma : u.nazevHost;
+    const nazev = nazevUrovne(u.id, lang, jeFirma);
     const jeMe = u.id === behem.zobrazena.id;
     const done = (idxZobr >= 0 ? idxZobr : 0) > i;
     return (
@@ -562,7 +572,11 @@ export default function KlubClient() {
       <div className="klub-duo">
         <a className="klub-vB" href={poptavkaUrl}>
           <IkCal />
-          {bookingKlub ? 'Rezervovat napřímo' : jeFirma ? tx.tlacObjednat : tx.tlacRezervovat}
+          {bookingKlub
+            ? tx.tlacRezervovatNaprimo
+            : jeFirma
+              ? tx.tlacObjednat
+              : tx.tlacRezervovat}
         </a>
         <button type="button" className="klub-vB" onClick={scrollDop}>
           <IkUserPlus />
@@ -610,7 +624,7 @@ export default function KlubClient() {
         <div className="klub-duo">
           <a className="klub-vC" href={poptavkaUrl}>
             <IkCal />
-            <b>{bookingKlub ? 'Rezervovat napřímo' : tx.tlacRezervovat}</b>
+            <b>{bookingKlub ? tx.tlacRezervovatNaprimo : tx.tlacRezervovat}</b>
             <i>{tx.tlacDalsiPobyt(slevaPct)}</i>
           </a>
           <button type="button" className="klub-vC" onClick={scrollDop}>
@@ -690,7 +704,7 @@ export default function KlubClient() {
                   </div>
                   <div className="klub-radek__text">
                     <div className="klub-t">{p.jmeno}</div>
-                    <div className="klub-s">{p.stav}</div>
+                    <div className="klub-s">{tx.prekladStavPratele(p.stav)}</div>
                   </div>
                   {typeof p.odmenaKc === 'number' && p.odmenaKc > 0 ? (
                     <div className="klub-radek__kc">{formatKc(p.odmenaKc)}</div>
@@ -745,12 +759,22 @@ export default function KlubClient() {
         ) : (
           karta.pobyty.map((r, i) => {
             const b = barvaPobytu(r.barva as string);
-            const stav =
-              r.stavText ||
+            const stavRaw =
+              (r.stavText || '').trim() ||
               (b === 'ceka' ? 'čeká' : b === 'storno' ? 'zrušeno' : 'započítáno');
+            const nepocita = /nepočítá/i.test(stavRaw);
+            const stav = nepocita
+              ? tx.stavNepocita
+              : /čeká/i.test(stavRaw)
+                ? tx.stavCeka
+                : /zrušeno|storno/i.test(stavRaw)
+                  ? tx.stavStorno
+                  : /započítáno/i.test(stavRaw)
+                    ? tx.stavZapocitano
+                    : stavRaw;
             const pod = podnadpisPobytu(r);
-            const nepocita = /nepočítá/i.test(stav);
             const dil = rozdelNadpisPobytu(r.nadpis);
+            const apt = nazevApartmanuProJazyk(dil.apt || '', lang) || dil.apt || r.nadpis;
             return (
               <div className={`klub-pobyt klub-pobyt--${b}`} key={`p-${i}`}>
                 <div className="klub-pobyt__horn">
@@ -758,7 +782,7 @@ export default function KlubClient() {
                   {dil.castka ? <div className="klub-pobyt__kc">{dil.castka}</div> : null}
                 </div>
                 <div className="klub-pobyt__dol">
-                  <div className="klub-pobyt__apt">{dil.apt || r.nadpis}</div>
+                  <div className="klub-pobyt__apt">{apt}</div>
                   <div
                     className={`klub-pobyt__stav${
                       nepocita || b === 'ceka'
@@ -945,7 +969,7 @@ export default function KlubClient() {
           <div className="klub-karticka__k3">{karta.jmenoZobrazeni}</div>
           <div className="klub-karticka__k4">
             {bookingKlub
-              ? 'sleva na další přímý pobyt'
+              ? tx.slevaPrimy
               : predPrvnim
                 ? tx.slevaTento
                 : tx.slevaKarticka}{' '}
@@ -956,8 +980,18 @@ export default function KlubClient() {
         {/* 2. Rámeček jen když říká něco nového */}
         {posun ? (
           <div className="klub-ramecek-po">
-            Tímto pobytem jste <b>{posun.nadpis}</b>. {slevaPct}&nbsp;% platí už pro rezervaci,
-            kterou uděláte teď.
+            {(() => {
+              const full = posun.telo;
+              const i = full.indexOf(posun.nadpis);
+              if (i < 0) return full;
+              return (
+                <>
+                  {full.slice(0, i)}
+                  <b>{posun.nadpis}</b>
+                  {full.slice(i + posun.nadpis.length)}
+                </>
+              );
+            })()}
           </div>
         ) : null}
         {ukazPodekovani && verzeC && !posun ? (
@@ -1068,13 +1102,20 @@ export default function KlubClient() {
             </div>
             {karta.nadchazejici.map((r, i) => {
               /** Po předání už „Adresa, příjezd, kódy“ netřeba. Jen před příjezdem. */
-              const pod =
+              const podRaw =
                 karta.praveBydli || !(r.podnadpis || '').trim() ? null : r.podnadpis.trim();
+              const pod = podRaw ? tx.prekladPodnadpis(podRaw) : null;
+              const dilN = rozdelNadpisPobytu(r.nadpis);
+              const aptN = nazevApartmanuProJazyk(dilN.apt || '', lang) || dilN.apt;
+              const nadpisN =
+                dilN.termin && aptN
+                  ? `${dilN.termin} · ${aptN}${dilN.castka ? ` · ${dilN.castka}` : ''}`
+                  : r.nadpis;
               return (
                 <div className="klub-radek" key={`n-${i}`}>
                   <div className="klub-ik">{jeFirma ? <IkUser /> : <IkCal />}</div>
                   <div>
-                    <div className="klub-t">{r.nadpis}</div>
+                    <div className="klub-t">{nadpisN}</div>
                     {pod ? <div className="klub-s">{pod}</div> : null}
                   </div>
                 </div>
@@ -1106,7 +1147,7 @@ export default function KlubClient() {
                 onClick={() => setDetailyOpen((v) => !v)}
                 aria-expanded={detailyOpen}
               >
-                <span>Další detaily</span>
+                <span>{tx.dalsiDetaily}</span>
                 <Sipka />
               </button>
             </div>

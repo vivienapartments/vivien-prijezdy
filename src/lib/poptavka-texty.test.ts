@@ -93,6 +93,8 @@ describe('poptavkaTexty', () => {
     }
     expect(poptavkaTexty('pt', 'vernost').nadpis).toBe('Será um prazer voltar a ver-vos');
     expect(poptavkaTexty('cs', 'vernost').nadpisOdeslano).toBe('Děkujeme, že se k nám vracíte.');
+    expect(poptavkaTexty('de', 'doporucitel').neboOdeslatPres).toBe('oder senden über');
+    expect(poptavkaTexty('de', 'vernost').neboOdeslatPres).not.toBe('or send via');
   });
 
   it('obecná má stejný tvar jako doporučený, firma drží staré CS', () => {

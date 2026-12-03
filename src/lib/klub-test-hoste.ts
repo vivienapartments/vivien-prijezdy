@@ -7,6 +7,7 @@ import type { KlientKarta, KlientRole, KlientTyp } from './klient-karta';
 import { urovenZUtraty } from './klub-pravidla';
 import { nadpisPobytuKlub } from './klub-termin-format';
 import type { KlubPobytRadek, KlubPratelRadek } from './klub-ukazka';
+import type { GuideLang } from './types';
 
 const TED = '2026-11-26T12:00:00.000Z';
 const DNES = '2026-11-26';
@@ -37,6 +38,8 @@ type Spec = {
   kartaPredana?: boolean;
   email?: string;
   telefon?: string;
+  /** Jazyk karty (výchozí cs). */
+  jazyk?: GuideLang;
 };
 
 function radek(
@@ -465,7 +468,7 @@ const SPECS: Spec[] = [
     tajnyKlic: 'test-anna-booking-po',
     jmeno: 'Anna',
     prijmeni: 'Booking',
-    situac: 'Booking · po odjezdu',
+    situac: 'Booking · po odjezdu (DE náhled)',
     utrataKc: 0,
     utrataCekaKc: 0,
     kreditKc: 0,
@@ -478,6 +481,7 @@ const SPECS: Spec[] = [
     zdroj: 'Booking.com',
     predano: true,
     kartaPredana: true,
+    jazyk: 'de',
   },
   {
     tajnyKlic: 'test-tomek-pravoslav',
@@ -524,7 +528,7 @@ function zeSpec(s: Spec) {
     prijmeni: s.prijmeni,
     email: s.email || 'info@vivienapartments.cz',
     telefon: s.telefon || '+420600000000',
-    jazyk: 'cs',
+    jazyk: s.jazyk || 'cs',
     rezervace: [s.rezervaceId],
     firma: s.firmaNazev
       ? { ico: '12345678', dic: '', nazev: s.firmaNazev, sidlo: 'České Budějovice', platceDph: false }

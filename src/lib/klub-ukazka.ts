@@ -920,7 +920,7 @@ export function pohledZKarty(
     kreditCeka: bookingRezim ? 0 : Math.round(kreditKc / 2),
     kreditKVyplate: bookingRezim ? 0 : kreditKc,
     kreditVyplaceno: 0,
-    odkazDoporuceni: `${base}/poptavka?od=${encodeURIComponent(karta.kod)}`,
+    odkazDoporuceni: `${base}/poptavka?od=${encodeURIComponent(karta.kod)}&lang=${encodeURIComponent(karta.jazyk || 'cs')}`,
     utrataCekaKc: bookingRezim === 'po-ubytovani' && praveBydli ? 0 : utrataCekaUkazka,
     praveBydli,
     skrytDoporuceni: false,

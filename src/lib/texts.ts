@@ -1537,7 +1537,7 @@ export const expiredNadpis: LText = {
 export const expiredDopis: LText = {
   cs: 'Byli jsme rádi, že jsme vás mohli poznat a přivítat u nás. Doufáme, že vám pobyt udělal radost a že se někdy znovu uvidíme.',
   en: 'We were glad to meet you and welcome you. We hope you enjoyed your stay and that we will see each other again someday.',
-  de: 'Wir haben uns gefreut, Sie kennenzulernen und willkommen zu heißen. Wir hoffen, Ihr Aufenthalt hat Ihnen Freude gemacht und dass wir uns irgendwann wiedersehen.',
+  de: 'Wir haben uns sehr gefreut, Sie bei uns begrüßen zu dürfen. Wir hoffen, dass Ihnen der Aufenthalt gefallen hat und wir uns bald wiedersehen.',
   pl: 'Cieszyliśmy się, że mogliśmy Was poznać i u nas powitać. Mamy nadzieję, że pobyt sprawił Wam radość i że kiedyś znowu się zobaczymy.',
   uk: 'Ми були раді познайомитися з вами й привітати вас у нас. Сподіваємося, що перебування принесло вам радість і що колись знову побачимося.',
   'zh-Hant': '很高興認識您並歡迎您。希望這次住宿讓您愉快，也希望有機會再見面。',

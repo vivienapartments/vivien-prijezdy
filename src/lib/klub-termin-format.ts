@@ -8,6 +8,19 @@ const APT_CS: Record<string, string> = {
   V5: 'Pohodlí v tlumených tónech',
 };
 
+/** Anglické názvy (pro DE a ostatní jazyky průvodce). */
+const APT_EN: Record<string, string> = {
+  V1: 'Gentle Harmony',
+  V2: 'Golden Balance',
+  V3: 'Evening Elegance',
+  V4: 'Noble Contrast',
+  V5: 'Comfort in Soft Tones',
+};
+
+const APT_CS_NA_EN: Record<string, string> = Object.fromEntries(
+  Object.entries(APT_CS).map(([id, cs]) => [cs, APT_EN[id]]),
+);
+
 function dd(n: number): string {
   return String(n).padStart(2, '0');
 }
@@ -15,6 +28,20 @@ function dd(n: number): string {
 export function nazevApartmanuCs(apt: string | null | undefined): string {
   const id = String(apt || '').trim().toUpperCase();
   return APT_CS[id] || (apt || 'Apartmán');
+}
+
+/** Na kartě klubu: CS jméno, jinak anglický název apartmánu. */
+export function nazevApartmanuProJazyk(
+  aptNeboNazev: string | null | undefined,
+  lang: string,
+): string {
+  const raw = String(aptNeboNazev || '').trim();
+  if (!raw) return '';
+  if (lang === 'cs') return raw;
+  const id = raw.toUpperCase();
+  if (APT_EN[id]) return APT_EN[id];
+  if (APT_CS_NA_EN[raw]) return APT_CS_NA_EN[raw];
+  return raw;
 }
 
 export function formatTerminKlub(prijezd: string, odjezd: string): string {
