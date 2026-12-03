@@ -217,6 +217,7 @@ export async function POST(request: Request): Promise<NextResponse> {
       akce !== 'shrnuti-neposilat' &&
       akce !== 'checkin' &&
       akce !== 'telefon' &&
+      akce !== 'telefon-z-minula-odmitnout' &&
       akce !== 'predano' &&
       akce !== 'zrusit-predani' &&
       akce !== 'na-miste' &&
@@ -1687,6 +1688,19 @@ export async function POST(request: Request): Promise<NextResponse> {
       zapisMajitele(rec, pole, patch, textStary === textNovy ? '' : `Telefon ${textStary} → ${textNovy}`),
     );
     return NextResponse.json({ ok: true, nejisty: tel.nejisty, hodnota: textNovy }, { headers: noStore });
+  }
+
+  if (akce === 'telefon-z-minula-odmitnout') {
+    if (rec.telefonZMinulaOdmitnut) {
+      return NextResponse.json({ ok: true }, { headers: noStore });
+    }
+    await store.setRezervace(
+      id,
+      pridej(rec, 'Telefon z minulého pobytu odmítnut (jiný host)', {
+        telefonZMinulaOdmitnut: true,
+      }),
+    );
+    return NextResponse.json({ ok: true }, { headers: noStore });
   }
 
   if (akce === 'email' || akce === 'whatsapp' || akce === 'sms') {

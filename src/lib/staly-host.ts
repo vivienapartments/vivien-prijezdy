@@ -148,7 +148,8 @@ export function stalyHostPro(radek: PrehledRadek, vsechny: PrehledRadek[]): Stal
     naposledyMesic: naposled ? mesicZ(naposled.prijezd || naposled.odjezd) : null,
     naposledyApartman: naposled?.apartman || null,
     predchozi,
-    telefonZMinula: !radek.telefonText ? telefonZMinula : null,
+    telefonZMinula:
+      !radek.telefonText && !radek.telefonZMinulaOdmitnut ? telefonZMinula : null,
     emailZMinula: !normalizujEmail(radek.email) ? emailZMinula : null,
     kontaktZMinula: !radek.kontaktUlozenKdy ? kontaktZMinula : null,
     fakturaZMinula,

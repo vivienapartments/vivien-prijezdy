@@ -165,6 +165,8 @@ export type PrehledRadek = {
   navrhy: { pole: RucniPole; veta: string; hodnota: string }[];
   /** Kdy majitel uložil kontakt do telefonu. null = ještě ne, tlačítko je nahoře. */
   kontaktUlozenKdy: string | null;
+  /** Odmítnutý telefon z minulého pobytu (jiný člověk se stejným jménem). */
+  telefonZMinulaOdmitnut: boolean;
   /** Poznámka pro Milušku u úklidu příjezdu. */
   poznamkaUklid: string | null;
   /** Online check-in se nečeká. */
@@ -973,6 +975,7 @@ export function radekZRezervace(rec: RezervaceRecord): PrehledRadek {
     fazeTon: faze.ton,
     navrhy: (rec.navrhy || []).map((n) => ({ pole: n.pole, veta: vetaNavrhu(n), hodnota: n.hodnota })),
     kontaktUlozenKdy: rec.kontaktUlozenKdy || null,
+    telefonZMinulaOdmitnut: rec.telefonZMinulaOdmitnut === true,
     poznamkaUklid: rec.poznamkaUklid || null,
     checkinNeniPotreba: rec.checkinNeniPotreba === true,
     bezMarketingu: rec.bezMarketingu === true,

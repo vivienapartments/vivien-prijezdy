@@ -3600,6 +3600,31 @@
   white-space: nowrap;
 }
 
+.ph-nova-kontakt__z-minula-akce {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  flex-shrink: 0;
+}
+
+.ph-nova-kontakt__jiny-host {
+  min-height: 2rem;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid #7a9bb8;
+  border-radius: 6px;
+  background: transparent;
+  color: #d4e6f5;
+  font-size: 0.85rem;
+  font-weight: 650;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.ph-nova-kontakt__jiny-host:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
 .ph button.ph-nova-predani {
   display: block;
   width: 100%;
