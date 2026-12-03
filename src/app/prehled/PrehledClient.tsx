@@ -6118,7 +6118,10 @@ export function PrehledClient({
               nastavSekceKarty(row.rezervace, dalsi);
             };
             const telDrobek = row.telefonText || row.jinyTelefonText || 'bez čísla';
-            const pobytDrobek = staly && staly.poradi > 1 ? `${staly.poradi}. pobyt` : null;
+            const pobytDrobek =
+              staly && staly.shoda === 'pevna' && staly.poradi > 1
+                ? `${staly.poradi}. pobyt`
+                : null;
             const kontaktDrobek = [
               telDrobek,
               pobytDrobek,
@@ -6362,7 +6365,7 @@ export function PrehledClient({
                       {row.bezMarketingu ? 'Nechce e-maily · zapnuto' : 'Nechce e-maily'}
                     </button>
                   </div>
-                  {staly && staly.poradi > 1 ? (
+                  {staly && staly.shoda === 'pevna' && staly.poradi > 1 ? (
                     <p className="ph-staly">
                       U nás {staly.poradi}. pobyt
                       {staly.predchozi.length
