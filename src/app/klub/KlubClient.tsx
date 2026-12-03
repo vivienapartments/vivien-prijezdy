@@ -338,10 +338,10 @@ export default function KlubClient() {
   }, [toast]);
 
   /** ?lang=de jen pro náhled. Jinak jazyk karty; neznámý → cs. */
-  const langZUrl = useMemo(() => {
-    if (typeof window === 'undefined') return '';
-    return (new URL(window.location.href).searchParams.get('lang') || '').trim();
-  }, [karta?.tajnyKlic]);
+  const langZUrl =
+    typeof window === 'undefined'
+      ? ''
+      : (new URL(window.location.href).searchParams.get('lang') || '').trim();
   const lang: GuideLang =
     langZUrl && GUIDE_LANGS.includes(langZUrl as GuideLang)
       ? (langZUrl as GuideLang)
