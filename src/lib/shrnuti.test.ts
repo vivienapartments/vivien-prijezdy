@@ -6,6 +6,7 @@ import {
   jeKomplet,
   otiskShrnuti,
   stitekShrnutiKanalu,
+  textShrnuti,
   textShrnutiZaklad,
   zmenaPoShrnuti,
 } from './shrnuti';
@@ -136,5 +137,33 @@ describe('shrnuti', () => {
     const pesky = textShrnutiZaklad(host({ jazyk: 'cs' }), 'cs');
     expect(pesky).toContain('16:30');
     expect(pesky).not.toContain('brána');
+  });
+
+  it('shrnutí nepřidá odkaz na průvodce', () => {
+    const url = 'https://vivien-prijezdy-six.vercel.app/abc';
+    for (const lang of ['cs', 'en'] as const) {
+      for (const zpusob of ['auto', 'pesky'] as const) {
+        const text = textShrnuti(
+          host({
+            zpusobPrijezdu: zpusob,
+            telefonBrana: '+420604111222',
+            apartman: 'V3',
+            jazyk: lang,
+          }),
+          lang,
+          url,
+        );
+        expect(text).not.toMatch(/http/i);
+        expect(text).not.toContain(url);
+      }
+    }
+  });
+
+  it('shrnutí končí jen Nikol, check-in nechává rodinu', () => {
+    const a = textShrnuti(host({ rezervace: '120260731', jazyk: 'cs' }), 'cs', null);
+    const b = textShrnuti(host({ rezervace: '120260732', jazyk: 'cs' }), 'cs', null);
+    expect(a.endsWith('\nNikol')).toBe(true);
+    expect(b.endsWith('\nNikol')).toBe(true);
+    expect(a).not.toContain('rodina');
   });
 });

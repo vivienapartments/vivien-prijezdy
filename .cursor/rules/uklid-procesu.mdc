@@ -11,4 +11,5 @@ Majitel pracuje na notebooku. Node procesy, které zůstanou běžet, ho vytěž
 - **Dev server** (`ng serve`, `npm start`, `next dev`) spouštěj jen když opravdu potřebuješ náhled v prohlížeči. Po použití ho **vždy ukonči** (Ctrl+C / kill).
 - **Build** (`ng build`, `next build`) spouštěj jednou na konci úkolu, ne opakovaně při každé drobné změně.
 - **Na konci každého úkolu** ukonči všechny procesy, které jsi spustil (dev servery, testy, watchery, náhledy na localhost). Zavři terminály, které nic nedělají. V závěrečné zprávě napiš „Procesy ukončeny.“
+- Na konci úkolu zavři i záložky vestavěného prohlížeče, které jsi otevřel.
 - Nespouštěj dva buildy nebo dva dev servery současně.

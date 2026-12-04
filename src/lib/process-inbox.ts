@@ -30,6 +30,7 @@ import { maRucni, vynechRucni } from './rucni-pole';
 import { poNoveRezervaci } from './doporuceni';
 import { doplnRezervaci, type DoplnekRezervace } from './rezervace-rucne';
 import { doplnUdajeZMinulehoPobytu } from './staly-host';
+import { doplnKontaktZPoptavky } from './kontakt-z-poptavky';
 import {
   createProcessStore,
   prazdnaRezervace,
@@ -1032,7 +1033,18 @@ async function zpracujInterni(mail: InboxMail, store: ProcessStore, now: string)
     }
   }
 
-  const rec = sloucit(id, prev, data, now, historieInterni(u, stav, odeslano));
+  let rec = sloucit(id, prev, data, now, historieInterni(u, stav, odeslano));
+  if (rec.poptavkaId) {
+    let poptavkyKontaktu: Awaited<ReturnType<ProcessStore['listPoptavky']>> = [];
+    try {
+      poptavkyKontaktu = await store.listPoptavky();
+    } catch {
+      poptavkyKontaktu = [];
+    }
+    const popt = poptavkyKontaktu.find((p) => p.id === rec.poptavkaId) || null;
+    const minula = popt?.rezervace ? await store.getRezervace(popt.rezervace) : null;
+    rec = doplnKontaktZPoptavky(rec, popt, minula, now).rec;
+  }
   await store.setRezervace(id, rec);
   await zkusDoporuceniPoNove(store, prev, id);
   await zkusKlientKartuPoRezervaci(store, id);

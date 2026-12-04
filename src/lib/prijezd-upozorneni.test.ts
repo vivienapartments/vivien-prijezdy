@@ -205,7 +205,7 @@ describe('e-mail se zprávou hostovi', () => {
     expect(predmetZpravy('nedojezd', 'cs', '2026-10-15')).toBe('VIVIEN · Váš příjezd 15. 10. 2026');
     expect(predmetZpravy('checkin', 'es', '2026-10-15')).toBe('VIVIEN · Check-in en línea 15. 10. 2026');
     const text = textEmailuHostovi(zpravaNedojezdu('cs'));
-    expect(text).toContain('Nikol a rodina VIVIEN');
+    expect(text.endsWith('\nNikol')).toBe(true);
     expect(text).toContain('604');
     expect(textEmailuHostovi('Dobrý den.\n\nNikol a rodina VIVIEN')).toContain('+420 604 692 573');
   });

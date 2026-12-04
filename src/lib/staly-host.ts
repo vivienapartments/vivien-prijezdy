@@ -1,4 +1,5 @@
-import { maUdajeFirmy, type FakturaUdaje } from './faktura';
+import { fakturaProNovyPobyt, maUdajeFirmy, type FakturaUdaje } from './faktura';
+import { zapisMajitele } from './rucni-pole';
 import { normalizujTelefon } from './telefon';
 import type { PrehledRadek } from './prehled';
 import type { RezervaceRecord } from './store';
@@ -101,7 +102,8 @@ export function stalyHostPro(radek: PrehledRadek, vsechny: PrehledRadek[]): Stal
   const slabi: PrehledRadek[] = [];
   for (const jiny of vsechny) {
     if (jiny.rezervace === radek.rezervace || jiny.nelzeNacist || jiny.stav === 'zruseno') continue;
-    if (shodaPevna(radek, jiny)) pevni.push(jiny);
+    if (radek.pevnaZKarty && jiny.rezervace === radek.pevnaZKarty) pevni.push(jiny);
+    else if (shodaPevna(radek, jiny)) pevni.push(jiny);
     else if (shodaSlaba(radek, jiny)) slabi.push(jiny);
   }
   const shoda: 'pevna' | 'slaba' | null = pevni.length ? 'pevna' : slabi.length ? 'slaba' : null;
@@ -143,10 +145,11 @@ export function stalyHostPro(radek: PrehledRadek, vsechny: PrehledRadek[]): Stal
   if (!predchozi.length && poradi <= 1) return null;
 
   /**
-   * Jen pevná shoda (telefon / e-mail) smí nabízet údaje z minula.
-   * Stejné jméno nestačí: jiný člověk by dostal cizí telefon, e-mail i „kontakt už máte“.
+   * Pevná shoda údaje nabídne a u faktury se smí přilepit sama.
+   * Slabá shoda (jen jméno) údaje jen nabídne. Sama nic nedoplní a neschová pole telefonu.
    */
   const nabizetUdaje = shoda === 'pevna';
+  const smiNabidnout = !radek.telefonZMinulaOdmitnut;
 
   return {
     shoda,
@@ -154,18 +157,66 @@ export function stalyHostPro(radek: PrehledRadek, vsechny: PrehledRadek[]): Stal
     naposledyMesic: naposled ? mesicZ(naposled.prijezd || naposled.odjezd) : null,
     naposledyApartman: naposled?.apartman || null,
     predchozi,
-    telefonZMinula:
-      nabizetUdaje && !radek.telefonText && !radek.telefonZMinulaOdmitnut
-        ? telefonZMinula
-        : null,
-    emailZMinula: nabizetUdaje && !normalizujEmail(radek.email) ? emailZMinula : null,
+    telefonZMinula: smiNabidnout && !radek.telefonText ? telefonZMinula : null,
+    emailZMinula: smiNabidnout && !normalizujEmail(radek.email) ? emailZMinula : null,
     kontaktZMinula: nabizetUdaje && !radek.kontaktUlozenKdy ? kontaktZMinula : null,
-    fakturaZMinula: nabizetUdaje ? fakturaZMinula : null,
+    fakturaZMinula: nabizetUdaje
+      ? fakturaZMinula
+      : smiNabidnout && !radek.faktura && !radek.fakturaNeprebirat
+        ? fakturaZMinula
+        : null,
   };
 }
 
+/** Slabá shoda má tlačítka Akceptovat kontakty / Jiný host. Po Jiný host zmizí. */
+export function nabidkaSlabeShody(info: StalyHostInfo | null | undefined, odmitnuto: boolean): boolean {
+  if (!info || info.shoda !== 'slaba' || odmitnuto) return false;
+  return Boolean(info.telefonZMinula || info.emailZMinula || info.fakturaZMinula);
+}
+
+/**
+ * Majitel klepl Akceptovat kontakty. Doplní jen prázdná pole. Nic neodesílá.
+ */
+export function akceptujKontaktyZMinula(
+  rec: RezervaceRecord,
+  info: Pick<StalyHostInfo, 'telefonZMinula' | 'emailZMinula' | 'fakturaZMinula'>,
+): RezervaceRecord {
+  if (rec.telefonZMinulaOdmitnut) return rec;
+  let out = rec;
+  const cas = new Date().toISOString();
+  if (!out.telefon && !out.telefonRezervace && info.telefonZMinula) {
+    const tel = normalizujTelefon(info.telefonZMinula, out.narodnost);
+    if (tel) {
+      out = zapisMajitele(
+        out,
+        'telefonRezervace',
+        {
+          telefonRezervace: tel.ulozeny,
+          telefonRezervaceWa: tel.wa,
+          telefonRezervacePuvodni: tel.puvodni,
+        },
+        'Kontakty z minulého pobytu',
+      );
+    }
+  }
+  if (!emailKlicRec(out) && info.emailZMinula && !jeRelayEmail(info.emailZMinula)) {
+    out = zapisMajitele(out, 'emailHosta', { emailHosta: info.emailZMinula }, 'E-mail z minulého pobytu');
+  }
+  if (!out.faktura && !out.fakturaNeprebirat && info.fakturaZMinula && maUdajeFirmy(info.fakturaZMinula)) {
+    out = {
+      ...out,
+      faktura: fakturaProNovyPobyt(info.fakturaZMinula, cas),
+      historie: [...out.historie, { cas, co: 'Firma z minulého pobytu' }].slice(-40),
+    };
+  }
+  return out;
+}
+
 export function textStalehoHosta(info: StalyHostInfo): string {
-  if (info.shoda === 'slaba') return 'Možná stálý host';
+  if (info.shoda === 'slaba') {
+    const minule = [info.naposledyApartman, info.naposledyMesic].filter(Boolean).join(', ');
+    return minule ? `Možná stálý host · minule ${minule}` : 'Možná stálý host';
+  }
   const casti = [`Stálý host · ${info.poradi}. pobyt`];
   if (info.naposledyMesic) {
     casti.push(

@@ -166,6 +166,12 @@ export type RezervaceRecord = {
   zdrojCeka: boolean;
   /** Spárovaná poptávka (přímá rezervace). */
   poptavkaId: string | null;
+  /** Odkud je doplněný telefon, např. „z poptávky 4. 12.“ */
+  telefonDoplnenZ?: string | null;
+  /** Odkud je doplněný e-mail. */
+  emailDoplnenZ?: string | null;
+  /** Minulá rezervace z poptávky na kartě Clubu. Počítá se jako pevná shoda. */
+  pevnaZKarty?: string | null;
   /** Zkušební karta majitele. Nejde do statistik, kreditu ani obsazenosti. */
   zkusebni: boolean;
   /** Čas, který host napsal a majitel si ho sem zapsal. Tvar HH:MM. */
@@ -848,6 +854,9 @@ function asRezervace(id: string, raw: unknown): RezervaceRecord | null {
     zdroj: typeof r.zdroj === 'string' && r.zdroj ? r.zdroj : null,
     zdrojCeka: r.zdrojCeka === true,
     poptavkaId: typeof r.poptavkaId === 'string' && r.poptavkaId ? r.poptavkaId : null,
+    telefonDoplnenZ: typeof r.telefonDoplnenZ === 'string' && r.telefonDoplnenZ ? r.telefonDoplnenZ : null,
+    emailDoplnenZ: typeof r.emailDoplnenZ === 'string' && r.emailDoplnenZ ? r.emailDoplnenZ : null,
+    pevnaZKarty: typeof r.pevnaZKarty === 'string' && r.pevnaZKarty ? r.pevnaZKarty : null,
     zkusebni: r.zkusebni === true || /^TEST/i.test(String(r.rezervace || '')),
     casPrijezdu:
       r.casPrijezdu === 'po20' ||
@@ -1052,6 +1061,9 @@ export function prazdnaRezervace(id: string, cas: string): RezervaceRecord {
     zdroj: null,
     zdrojCeka: false,
     poptavkaId: null,
+    telefonDoplnenZ: null,
+    emailDoplnenZ: null,
+    pevnaZKarty: null,
     zkusebni: false,
     casPrijezdu: null,
     telefonRezervace: null,

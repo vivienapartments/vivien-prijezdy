@@ -359,7 +359,7 @@ describe('tlačítka v přehledu', () => {
     const text = zpravaNedojezdu('cs');
     expect(text).toContain('nedojezd (no-show)');
     expect(text).toContain('+420\u00A0604\u00A0692\u00A0573');
-    expect(text.endsWith('Nikol a rodina VIVIEN')).toBe(true);
+    expect(text.endsWith('\nNikol')).toBe(true);
     expect(zpravaNedojezdu('de')).toContain('Nichtanreise (No-Show)');
     expect(zpravaNedojezdu('es')).toContain('no presentado (no-show)');
     expect(zpravaNedojezdu('en')).toContain('no-show');
@@ -486,7 +486,8 @@ describe('tlačítka v přehledu', () => {
     const cas = zpravaNerozbalen('cs', ['cas'], null);
     const den = zpravaDneNerozbalen('cs', ['cas'], odkaz);
     expect(pruvodce).toBe(`${textZpravy('cs')}\n\n${odkaz}\n\nNikol a rodina VIVIEN`);
-    expect(den.indexOf(odkaz)).toBeLessThan(den.indexOf('Nikol a rodina VIVIEN'));
+    expect(den.indexOf(odkaz)).toBeLessThan(den.lastIndexOf('\nNikol'));
+    expect(den.endsWith('\nNikol')).toBe(true);
     expect(cas).toBe(`${textNerozbalen('cs', ['cas'])}\n\nNikol a rodina VIVIEN`);
     expect(cas).not.toContain('https://');
     expect(zpravaHostovi('en', odkaz)).toContain('Nikol and the VIVIEN family');

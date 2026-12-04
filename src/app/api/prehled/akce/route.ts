@@ -218,6 +218,7 @@ export async function POST(request: Request): Promise<NextResponse> {
       akce !== 'checkin' &&
       akce !== 'telefon' &&
       akce !== 'telefon-z-minula-odmitnout' &&
+      akce !== 'akceptovat-kontakty-z-minula' &&
       akce !== 'predano' &&
       akce !== 'zrusit-predani' &&
       akce !== 'na-miste' &&
@@ -1688,6 +1689,28 @@ export async function POST(request: Request): Promise<NextResponse> {
       zapisMajitele(rec, pole, patch, textStary === textNovy ? '' : `Telefon ${textStary} → ${textNovy}`),
     );
     return NextResponse.json({ ok: true, nejisty: tel.nejisty, hodnota: textNovy }, { headers: noStore });
+  }
+
+  if (akce === 'akceptovat-kontakty-z-minula') {
+    if (rec.telefonZMinulaOdmitnut) {
+      return NextResponse.json({ ok: true }, { headers: noStore });
+    }
+    const { radekZRezervace } = await import('@/lib/prehled');
+    const { akceptujKontaktyZMinula, stalyHostPro } = await import('@/lib/staly-host');
+    const vse = (await store.listRezervace()).map((e) => radekZRezervace(e.record));
+    const info = stalyHostPro(radekZRezervace(rec), vse);
+    if (!info || info.shoda !== 'slaba') return chyba(400, 'Není co akceptovat.');
+    const dalsi = akceptujKontaktyZMinula(rec, info);
+    await store.setRezervace(id, dalsi);
+    return NextResponse.json(
+      {
+        ok: true,
+        telefon: dalsi.telefonRezervace || dalsi.telefon,
+        email: dalsi.emailHosta,
+        faktura: dalsi.faktura,
+      },
+      { headers: noStore },
+    );
   }
 
   if (akce === 'telefon-z-minula-odmitnout') {

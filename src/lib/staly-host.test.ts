@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { prazdnaRezervace } from './store';
 import { radekZRezervace } from './prehled';
-import { doplnStaleHosty, doplnUdajeZMinulehoPobytu, stalyHostPro, textStalehoHosta } from './staly-host';
+import {
+  akceptujKontaktyZMinula,
+  doplnStaleHosty,
+  doplnUdajeZMinulehoPobytu,
+  nabidkaSlabeShody,
+  stalyHostPro,
+  textStalehoHosta,
+} from './staly-host';
 
 function karta(cast: {
   id: string;
@@ -71,8 +78,7 @@ describe('stálý host', () => {
     // bez telefonu a s relay emailem – jen slabá shoda jméno+národnost
     const info = stalyHostPro(b, [a, b]);
     expect(info?.shoda).toBe('slaba');
-    expect(textStalehoHosta(info!)).toBe('Možná stálý host');
-    // Stejné jméno nesmí nabízet cizí telefon / e-mail / kontakt
+    expect(textStalehoHosta(info!)).toBe('Možná stálý host · minule V3, 1/2026');
     expect(info?.telefonZMinula).toBeNull();
     expect(info?.emailZMinula).toBeNull();
     expect(info?.kontaktZMinula).toBeNull();
@@ -142,7 +148,7 @@ describe('stálý host', () => {
     expect(doplnStaleHosty([])).toEqual([]);
   });
 
-  it('podle jména i bez národnosti je jen Možná stálý host, bez telefonu z minula', () => {
+  it('podle jména je Možná stálý host a nabídne kontakty, samo je nedoplní', () => {
     const stary = karta({
       id: '1',
       jmeno: 'Veronika Lancová',
@@ -163,8 +169,33 @@ describe('stálý host', () => {
     });
     const info = stalyHostPro(novy, [stary, novy]);
     expect(info?.shoda).toBe('slaba');
-    expect(info?.telefonZMinula).toBeNull();
-    expect(textStalehoHosta(info!)).toBe('Možná stálý host');
+    expect(info?.telefonZMinula).toContain('777');
+    expect(nabidkaSlabeShody(info, false)).toBe(true);
+    expect(textStalehoHosta(info!)).toBe('Možná stálý host · minule V3, 11/2026');
+    const rec = {
+      ...prazdnaRezervace('2', '2026-01-01T00:00:00.000Z'),
+      jmeno: 'Veronika Lancová',
+      prijezd: '2026-11-25',
+      odjezd: '2026-11-27',
+      stav: 'neodeslano' as const,
+    };
+    const staryRec = {
+      ...prazdnaRezervace('1', '2026-01-01T00:00:00.000Z'),
+      jmeno: 'Veronika Lancová',
+      telefonRezervace: '+420777111222',
+      prijezd: '2026-11-18',
+      odjezd: '2026-11-19',
+      stav: 'odeslano' as const,
+    };
+    const samo = doplnUdajeZMinulehoPobytu(rec, [staryRec, rec], '2026-11-20T00:00:00.000Z');
+    expect(samo.telefonRezervace).toBeNull();
+    const poAkceptu = akceptujKontaktyZMinula(rec, info!);
+    expect(poAkceptu.telefonRezervace).toContain('777');
+    expect(poAkceptu.stav).toBe('neodeslano');
+    const odmitnuto = { ...novy, telefonZMinulaOdmitnut: true };
+    const poOdmitnuti = stalyHostPro(odmitnuto, [stary, odmitnuto]);
+    expect(nabidkaSlabeShody(poOdmitnuti, true)).toBe(false);
+    expect(poOdmitnuti?.telefonZMinula).toBeNull();
   });
 
   it('stejné jméno a jiná národnost se neshodí', () => {
@@ -252,5 +283,33 @@ describe('stálý host', () => {
     expect(hotovo.jazyk).toBeNull();
     expect(hotovo.telefonBrana).toBeNull();
     expect(hotovo.historie.some((h) => h.co.startsWith('Doplněno z minulého pobytu'))).toBe(false);
+  });
+
+  it('poptávka z karty je pevná shoda', () => {
+    const stary = karta({
+      id: 'OLD',
+      jmeno: 'Jan Novák',
+      telefon: '+420604111222',
+      prijezd: '2026-08-02',
+      odjezd: '2026-08-05',
+      apartman: 'V3',
+    });
+    const novy = {
+      ...karta({
+        id: 'NEW',
+        jmeno: 'Jan Novák',
+        prijezd: '2026-12-10',
+        odjezd: '2026-12-12',
+        apartman: 'V1',
+      }),
+      telefonText: null,
+      telefonWa: null,
+      pevnaZKarty: 'OLD',
+    };
+    const info = stalyHostPro(novy, [stary, novy]);
+    expect(info?.shoda).toBe('pevna');
+    expect(textStalehoHosta(info!)).toContain('2. pobyt');
+    expect(info?.telefonZMinula).toContain('604');
+    expect(textStalehoHosta(info!)).toContain('8/2026');
   });
 });

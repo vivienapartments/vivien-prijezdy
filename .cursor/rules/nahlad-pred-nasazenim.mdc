@@ -28,7 +28,7 @@ Po každém nasazení napiš **jednou větou**, co se změnilo a že to může z
 - „nejdřív vyzkoušíme“
 - „do náhledu“
 
-Na to **vždy** otevři `npm run dev` (když ještě neběží) a stránku v pravém panelu Cursoru na 390 × 750. Jednou větou napiš, co se změnilo, a čekej.
+Na to **vždy** otevři `npm run dev` (když ještě neběží) a stránku v pravém panelu Cursoru na 390 × 750. Jednou větou napiš, co se změnilo, a čekej. Po vyzkoušení server ukonči.
 
 ## Telegram
 - **Náhledy vzhledu do Telegramu neposílej.**

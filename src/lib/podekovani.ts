@@ -1,5 +1,6 @@
 import { posunDen } from './brana';
 import { problemEmailu } from './chyby';
+import { podpisZpravy } from './podpis-zpravy';
 import { jeRelayEmail } from './staly-host';
 import { isDepartureExpired } from './token';
 import type { GuideLang } from './types';
@@ -116,8 +117,10 @@ export function textPodekovani(
   const mapa = pozdeji ? ZPRAVA_PODEKOVANI_POZDEJI : ZPRAVA_PODEKOVANI;
   const zaklad = lang && lang in mapa ? mapa[lang] : mapa.en;
   const url = (odkaz || '').trim();
-  if (!url) return zaklad;
-  return `${zaklad}\n\n${url}`;
+  const dily = [zaklad];
+  if (url) dily.push(url);
+  dily.push(podpisZpravy('podekovani', lang));
+  return dily.join('\n\n');
 }
 
 /**

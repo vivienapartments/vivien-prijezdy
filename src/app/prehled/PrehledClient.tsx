@@ -377,6 +377,54 @@ function TelefonNahore({
   );
 }
 
+/** Slabá shoda: nic se nedoplní samo. Akceptovat zapíše prázdná pole. Jiný host nabídku schová. */
+function KontaktyZMinulaNahore({
+  cislo,
+  email,
+  onAkceptovat,
+  onJinyHost,
+}: {
+  cislo: string | null;
+  email: string | null;
+  onAkceptovat: () => Promise<boolean>;
+  onJinyHost: () => Promise<boolean>;
+}) {
+  const [cekam, setCekam] = useState(false);
+  return (
+    <div className="ph-nova-kontakt ph-nova-kontakt--z-minula">
+      <div className="ph-nova-kontakt__z-minula-text">
+        <span className="ph-nova-kontakt__z-minula-popis">Z minulého pobytu</span>
+        {cislo ? <span className="ph-tel">{cislo}</span> : null}
+        {email ? <span>{email}</span> : null}
+      </div>
+      <div className="ph-nova-kontakt__z-minula-akce">
+        <button
+          type="button"
+          className="ph-nova-kontakt__ulozit"
+          disabled={cekam}
+          onClick={() => {
+            setCekam(true);
+            void onAkceptovat().finally(() => setCekam(false));
+          }}
+        >
+          Akceptovat kontakty
+        </button>
+        <button
+          type="button"
+          className="ph-nova-kontakt__jiny-host"
+          disabled={cekam}
+          onClick={() => {
+            setCekam(true);
+            void onJinyHost().finally(() => setCekam(false));
+          }}
+        >
+          Jiný host
+        </button>
+      </div>
+    </div>
+  );
+}
+
 /** Číslo z minulého pobytu. Akceptovat = stejný host. Jiný host = odmítnout nabídku. */
 function TelefonZMinulaNahore({
   cislo,
@@ -1238,6 +1286,7 @@ export function PrehledClient({
         !r.nelzeNacist &&
         !r.faktura &&
         !r.fakturaNeprebirat &&
+        r.stalyHost?.shoda === 'pevna' &&
         r.stalyHost?.fakturaZMinula &&
         !firmaPrebirani.current.has(r.rezervace),
     );
@@ -4041,6 +4090,97 @@ export function PrehledClient({
     return { ok: true, hodnota: hotovo };
   }
 
+  function schovejNabidkuZMinula(rezervace: string) {
+    setRadky((prev) =>
+      prev.map((r) =>
+        r.rezervace === rezervace
+          ? {
+              ...r,
+              telefonZMinulaOdmitnut: true,
+              stalyHost: r.stalyHost
+                ? { ...r.stalyHost, telefonZMinula: null, emailZMinula: null, fakturaZMinula: null }
+                : r.stalyHost,
+            }
+          : r,
+      ),
+    );
+  }
+
+  async function jinyHostZMinula(row: PrehledRadek): Promise<boolean> {
+    if (!ukazka) {
+      const res = await fetch('/api/prehled/akce', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ rezervace: row.rezervace, akce: 'telefon-z-minula-odmitnout' }),
+      });
+      const json = (await res.json().catch(() => null)) as { ok?: boolean } | null;
+      if (!res.ok || !json?.ok) {
+        setHlaska('Neuloženo, zkuste znovu');
+        return false;
+      }
+    }
+    schovejNabidkuZMinula(row.rezervace);
+    return true;
+  }
+
+  async function akceptujKontaktyZMinula(row: PrehledRadek): Promise<boolean> {
+    const staly = row.stalyHost;
+    if (!staly) return false;
+    if (ukazka) {
+      const tel = staly.telefonZMinula ? normalizujTelefon(staly.telefonZMinula, row.narodnost) : null;
+      setRadky((prev) =>
+        prev.map((r) =>
+          r.rezervace === row.rezervace
+            ? {
+                ...r,
+                telefonText: r.telefonText || (tel ? textTelefonu(tel.ulozeny) : r.telefonText),
+                email: r.email.includes('@') ? r.email : staly.emailZMinula || r.email,
+                faktura: r.faktura || staly.fakturaZMinula,
+                stalyHost: r.stalyHost
+                  ? { ...r.stalyHost, telefonZMinula: null, emailZMinula: null, fakturaZMinula: null }
+                  : r.stalyHost,
+              }
+            : r,
+        ),
+      );
+      return true;
+    }
+    const res = await fetch('/api/prehled/akce', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ rezervace: row.rezervace, akce: 'akceptovat-kontakty-z-minula' }),
+    });
+    const json = (await res.json().catch(() => null)) as {
+      ok?: boolean;
+      telefon?: string | null;
+      email?: string | null;
+      faktura?: PrehledRadek['faktura'];
+    } | null;
+    if (!res.ok || !json?.ok) {
+      setHlaska('Neuloženo, zkuste znovu');
+      return false;
+    }
+    const text = json.telefon ? textTelefonu(json.telefon) : row.telefonText;
+    setRadky((prev) =>
+      prev.map((r) =>
+        r.rezervace === row.rezervace
+          ? {
+              ...r,
+              telefonText: r.telefonText || text,
+              telefonWa: r.telefonWa,
+              email: r.email.includes('@') ? r.email : json.email || r.email,
+              faktura: r.faktura || json.faktura || null,
+              stalyHost: r.stalyHost
+                ? { ...r.stalyHost, telefonZMinula: null, emailZMinula: null, fakturaZMinula: null }
+                : r.stalyHost,
+            }
+          : r,
+      ),
+    );
+    if (text) setTelefony((prev) => ({ ...prev, [row.rezervace]: text }));
+    return true;
+  }
+
   async function zvolPoplatek(row: PrehledRadek, stav: 'ano' | 'ne') {
     const text = textPoplatku(stav, row.noci, row.osob);
     const hotovo = {
@@ -4206,54 +4346,40 @@ export function PrehledClient({
       <UlozitKontakt row={row} onUlozeno={() => oznacKontaktUlozen(row)} />
     ) : null;
     const telefonZMinula =
-      !row.telefonZMinulaOdmitnut && staly?.telefonZMinula ? staly.telefonZMinula : null;
+      staly?.shoda === 'pevna' && !row.telefonZMinulaOdmitnut && staly?.telefonZMinula
+        ? staly.telefonZMinula
+        : null;
+    const slabaNabidka =
+      staly?.shoda === 'slaba' &&
+      !row.telefonZMinulaOdmitnut &&
+      Boolean(staly.telefonZMinula || staly.emailZMinula || staly.fakturaZMinula);
     const telefonZMinulaBlok =
       telefonNahore && telefonZMinula ? (
         <TelefonZMinulaNahore
           key={`${row.rezervace}-telefon-z-minula`}
           cislo={telefonZMinula}
           onAkceptovat={() => ulozTelefon(row, 'rezervace', telefonZMinula)}
-          onJinyHost={async () => {
-            if (!ukazka) {
-              const res = await fetch('/api/prehled/akce', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                  rezervace: row.rezervace,
-                  akce: 'telefon-z-minula-odmitnout',
-                }),
-              });
-              const json = (await res.json().catch(() => null)) as { ok?: boolean } | null;
-              if (!res.ok || !json?.ok) {
-                setHlaska('Neuloženo, zkuste znovu');
-                return false;
-              }
-            }
-            setRadky((prev) =>
-              prev.map((r) =>
-                r.rezervace === row.rezervace
-                  ? {
-                      ...r,
-                      telefonZMinulaOdmitnut: true,
-                      stalyHost: r.stalyHost
-                        ? { ...r.stalyHost, telefonZMinula: null }
-                        : r.stalyHost,
-                    }
-                  : r,
-              ),
-            );
-            return true;
-          }}
+          onJinyHost={() => jinyHostZMinula(row)}
         />
       ) : null;
-    const kontaktNahoreBlok = kontaktNahore ? (
-      telefonNahore && !telefonZMinula ? (
-        <TelefonNahore
-          key={`${row.rezervace}-telefon-nahore`}
-          hodnota={telefonRadku(row)}
-          onUloz={(text) => ulozTelefon(row, row.telefonKtery || 'rezervace', text)}
-        />
-      ) : !telefonNahore ? (
+    const slabaNabidkaBlok = slabaNabidka ? (
+      <KontaktyZMinulaNahore
+        key={`${row.rezervace}-kontakty-z-minula`}
+        cislo={staly?.telefonZMinula || null}
+        email={staly?.emailZMinula || null}
+        onAkceptovat={() => akceptujKontaktyZMinula(row)}
+        onJinyHost={() => jinyHostZMinula(row)}
+      />
+    ) : null;
+    const telefonVstupBlok = telefonNahore ? (
+      <TelefonNahore
+        key={`${row.rezervace}-telefon-nahore`}
+        hodnota={telefonRadku(row)}
+        onUloz={(text) => ulozTelefon(row, row.telefonKtery || 'rezervace', text)}
+      />
+    ) : null;
+    const kontaktNahoreBlok =
+      kontaktNahore && !telefonNahore ? (
         <a
           className="ph-nova-kontakt"
           href={`/api/prehled/vizitka?rezervace=${encodeURIComponent(row.rezervace)}`}
@@ -4261,8 +4387,7 @@ export function PrehledClient({
         >
           Uložit kontakt
         </a>
-      ) : null
-    ) : null;
+      ) : null;
     const casPole = (
       <PoleSUlozenim
         key={`${row.rezervace}-cas`}
@@ -5162,7 +5287,9 @@ export function PrehledClient({
                     : 'Shrnutí ✓'}
                 </p>
               ) : null}
+              {slabaNabidkaBlok}
               {telefonZMinulaBlok}
+              {telefonVstupBlok}
               {kontaktNahoreBlok}
               <div className="ph-nova-dlazdice">
                 {nedojezd ? null : predanoKdy ? (
@@ -5680,7 +5807,7 @@ export function PrehledClient({
         {branaZTile[row.rezervace] || cekajici === 'registrace' || cekajici === 'odpoved'
           ? dil.panelBrany
           : null}
-        {staly?.emailZMinula ? (
+        {staly?.emailZMinula && staly.shoda !== 'slaba' ? (
           <p className="ph-dnesek__akce">
             <button
               type="button"
@@ -6124,6 +6251,8 @@ export function PrehledClient({
                 : null;
             const kontaktDrobek = [
               telDrobek,
+              row.telefonDoplnenZ || '',
+              row.emailDoplnenZ && row.emailDoplnenZ !== row.telefonDoplnenZ ? row.emailDoplnenZ : '',
               pobytDrobek,
               row.bezMarketingu ? 'Nechce e-maily' : '',
             ]
@@ -6325,6 +6454,7 @@ export function PrehledClient({
                       Doplňte předvolbu, např. <span className="ph-tel">+34&nbsp;612&nbsp;345&nbsp;678</span>
                     </div>
                   ) : null}
+                  {row.telefonDoplnenZ ? <div className="ph-puvodni">{row.telefonDoplnenZ}</div> : null}
                   {row.telefonPuvodni ? <div className="ph-puvodni">napsáno {row.telefonPuvodni}</div> : null}
                   {row.telefonNejisty ? (
                     <div className="ph-predvolba">
@@ -6354,6 +6484,7 @@ export function PrehledClient({
                   ) : null}
                   <div className="ph-mail">
                     <Pole text={row.email} />
+                    {row.emailDoplnenZ ? <div className="ph-puvodni">{row.emailDoplnenZ}</div> : null}
                   </div>
                   <div className="ph-pole-rada">
                     <button
