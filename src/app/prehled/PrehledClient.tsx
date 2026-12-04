@@ -377,13 +377,15 @@ function TelefonNahore({
   );
 }
 
-/** Číslo z minulého pobytu. Majitel klepne Akceptovat (ne Uložit). */
+/** Číslo z minulého pobytu. Akceptovat = stejný host. Jiný host = odmítnout nabídku. */
 function TelefonZMinulaNahore({
   cislo,
   onAkceptovat,
+  onJinyHost,
 }: {
   cislo: string;
   onAkceptovat: () => Promise<{ ok: boolean; hodnota?: string }>;
+  onJinyHost: () => Promise<boolean>;
 }) {
   const [cekam, setCekam] = useState(false);
   return (
@@ -392,17 +394,30 @@ function TelefonZMinulaNahore({
         <span className="ph-nova-kontakt__z-minula-popis">Telefon z minulého pobytu</span>
         <span className="ph-tel">{cislo}</span>
       </div>
-      <button
-        type="button"
-        className="ph-nova-kontakt__ulozit"
-        disabled={cekam}
-        onClick={() => {
-          setCekam(true);
-          void onAkceptovat().finally(() => setCekam(false));
-        }}
-      >
-        Akceptovat
-      </button>
+      <div className="ph-nova-kontakt__z-minula-akce">
+        <button
+          type="button"
+          className="ph-nova-kontakt__ulozit"
+          disabled={cekam}
+          onClick={() => {
+            setCekam(true);
+            void onAkceptovat().finally(() => setCekam(false));
+          }}
+        >
+          Akceptovat
+        </button>
+        <button
+          type="button"
+          className="ph-nova-kontakt__jiny-host"
+          disabled={cekam}
+          onClick={() => {
+            setCekam(true);
+            void onJinyHost().finally(() => setCekam(false));
+          }}
+        >
+          Jiný host
+        </button>
+      </div>
     </div>
   );
 }
@@ -4190,13 +4205,45 @@ export function PrehledClient({
     const tlacitkoKontakt = muzeKontakt ? (
       <UlozitKontakt row={row} onUlozeno={() => oznacKontaktUlozen(row)} />
     ) : null;
-    const telefonZMinula = staly?.telefonZMinula || null;
+    const telefonZMinula =
+      !row.telefonZMinulaOdmitnut && staly?.telefonZMinula ? staly.telefonZMinula : null;
     const telefonZMinulaBlok =
       telefonNahore && telefonZMinula ? (
         <TelefonZMinulaNahore
           key={`${row.rezervace}-telefon-z-minula`}
           cislo={telefonZMinula}
           onAkceptovat={() => ulozTelefon(row, 'rezervace', telefonZMinula)}
+          onJinyHost={async () => {
+            if (!ukazka) {
+              const res = await fetch('/api/prehled/akce', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  rezervace: row.rezervace,
+                  akce: 'telefon-z-minula-odmitnout',
+                }),
+              });
+              const json = (await res.json().catch(() => null)) as { ok?: boolean } | null;
+              if (!res.ok || !json?.ok) {
+                setHlaska('Neuloženo, zkuste znovu');
+                return false;
+              }
+            }
+            setRadky((prev) =>
+              prev.map((r) =>
+                r.rezervace === row.rezervace
+                  ? {
+                      ...r,
+                      telefonZMinulaOdmitnut: true,
+                      stalyHost: r.stalyHost
+                        ? { ...r.stalyHost, telefonZMinula: null }
+                        : r.stalyHost,
+                    }
+                  : r,
+              ),
+            );
+            return true;
+          }}
         />
       ) : null;
     const kontaktNahoreBlok = kontaktNahore ? (
@@ -6071,7 +6118,10 @@ export function PrehledClient({
               nastavSekceKarty(row.rezervace, dalsi);
             };
             const telDrobek = row.telefonText || row.jinyTelefonText || 'bez čísla';
-            const pobytDrobek = staly && staly.poradi > 1 ? `${staly.poradi}. pobyt` : null;
+            const pobytDrobek =
+              staly && staly.shoda === 'pevna' && staly.poradi > 1
+                ? `${staly.poradi}. pobyt`
+                : null;
             const kontaktDrobek = [
               telDrobek,
               pobytDrobek,
@@ -6315,7 +6365,7 @@ export function PrehledClient({
                       {row.bezMarketingu ? 'Nechce e-maily · zapnuto' : 'Nechce e-maily'}
                     </button>
                   </div>
-                  {staly && staly.poradi > 1 ? (
+                  {staly && staly.shoda === 'pevna' && staly.poradi > 1 ? (
                     <p className="ph-staly">
                       U nás {staly.poradi}. pobyt
                       {staly.predchozi.length

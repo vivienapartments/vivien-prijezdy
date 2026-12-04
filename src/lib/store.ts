@@ -327,6 +327,11 @@ export type RezervaceRecord = {
   navrhy: NavrhPole[];
   /** Kdy majitel uložil kontakt (vizitku) do telefonu. null = ještě ne. */
   kontaktUlozenKdy: string | null;
+  /**
+   * Majitel odmítl „Telefon z minulého pobytu“ (jen stejné jméno, jiný člověk).
+   * Pak se Akceptovat znovu nenabízí.
+   */
+  telefonZMinulaOdmitnut: boolean;
   /** Poznámka majitele pro Milušku (postýlka, dřívější příjezd…). */
   poznamkaUklid: string | null;
   /**
@@ -979,6 +984,7 @@ function asRezervace(id: string, raw: unknown): RezervaceRecord | null {
     zavadyPoOdjezdu: nactiZavadyPoOdjezdu(r.zavadyPoOdjezdu),
     kontaktUlozenKdy:
       typeof r.kontaktUlozenKdy === 'string' && r.kontaktUlozenKdy ? r.kontaktUlozenKdy : null,
+    telefonZMinulaOdmitnut: r.telefonZMinulaOdmitnut === true,
     poznamkaUklid:
       typeof r.poznamkaUklid === 'string' && r.poznamkaUklid.trim() ? r.poznamkaUklid.trim().slice(0, 500) : null,
     checkinNeniPotreba: r.checkinNeniPotreba === true,
@@ -1116,6 +1122,7 @@ export function prazdnaRezervace(id: string, cas: string): RezervaceRecord {
     rucniZnacky: [],
     navrhy: [],
     kontaktUlozenKdy: null,
+    telefonZMinulaOdmitnut: false,
     poznamkaUklid: null,
     checkinNeniPotreba: false,
     bezMarketingu: false,

@@ -42,6 +42,7 @@ describe('klub-ukazka', () => {
     expect(p.nadchazejici[0]?.pruvodceUrl).toContain('/nahled');
     expect(p.pobyty.length).toBeGreaterThan(0);
     expect(p.odkazDoporuceni).toContain('od=JANA4');
+    expect(p.odkazDoporuceni).toMatch(/lang=/);
   });
 
   it('host-up během pobytu posune ze Stříbrného na Zlatý', () => {

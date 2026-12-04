@@ -142,16 +142,25 @@ export function stalyHostPro(radek: PrehledRadek, vsechny: PrehledRadek[]): Stal
 
   if (!predchozi.length && poradi <= 1) return null;
 
+  /**
+   * Jen pevná shoda (telefon / e-mail) smí nabízet údaje z minula.
+   * Stejné jméno nestačí: jiný člověk by dostal cizí telefon, e-mail i „kontakt už máte“.
+   */
+  const nabizetUdaje = shoda === 'pevna';
+
   return {
     shoda,
     poradi: predchozi.length ? predchozi.length + 1 : poradi,
     naposledyMesic: naposled ? mesicZ(naposled.prijezd || naposled.odjezd) : null,
     naposledyApartman: naposled?.apartman || null,
     predchozi,
-    telefonZMinula: !radek.telefonText ? telefonZMinula : null,
-    emailZMinula: !normalizujEmail(radek.email) ? emailZMinula : null,
-    kontaktZMinula: !radek.kontaktUlozenKdy ? kontaktZMinula : null,
-    fakturaZMinula,
+    telefonZMinula:
+      nabizetUdaje && !radek.telefonText && !radek.telefonZMinulaOdmitnut
+        ? telefonZMinula
+        : null,
+    emailZMinula: nabizetUdaje && !normalizujEmail(radek.email) ? emailZMinula : null,
+    kontaktZMinula: nabizetUdaje && !radek.kontaktUlozenKdy ? kontaktZMinula : null,
+    fakturaZMinula: nabizetUdaje ? fakturaZMinula : null,
   };
 }
 

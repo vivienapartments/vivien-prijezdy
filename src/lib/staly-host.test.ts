@@ -59,6 +59,7 @@ describe('stálý host', () => {
       telefon: undefined,
       jmeno: 'Eva Test',
       prijezd: '2026-01-01',
+      kontakt: '2026-01-02T10:00:00.000Z',
     });
     const b = karta({
       id: '2',
@@ -71,6 +72,10 @@ describe('stálý host', () => {
     const info = stalyHostPro(b, [a, b]);
     expect(info?.shoda).toBe('slaba');
     expect(textStalehoHosta(info!)).toBe('Možná stálý host');
+    // Stejné jméno nesmí nabízet cizí telefon / e-mail / kontakt
+    expect(info?.telefonZMinula).toBeNull();
+    expect(info?.emailZMinula).toBeNull();
+    expect(info?.kontaktZMinula).toBeNull();
   });
 
   it('stejný e-mail (ne relay) je pevná shoda', () => {
@@ -137,7 +142,7 @@ describe('stálý host', () => {
     expect(doplnStaleHosty([])).toEqual([]);
   });
 
-  it('podle jména i bez národnosti na nové kartě nabídne telefon', () => {
+  it('podle jména i bez národnosti je jen Možná stálý host, bez telefonu z minula', () => {
     const stary = karta({
       id: '1',
       jmeno: 'Veronika Lancová',
@@ -158,7 +163,7 @@ describe('stálý host', () => {
     });
     const info = stalyHostPro(novy, [stary, novy]);
     expect(info?.shoda).toBe('slaba');
-    expect(info?.telefonZMinula).toContain('777');
+    expect(info?.telefonZMinula).toBeNull();
     expect(textStalehoHosta(info!)).toBe('Možná stálý host');
   });
 

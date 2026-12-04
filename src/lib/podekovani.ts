@@ -63,7 +63,7 @@ export type PodekovaniKanal = 'whatsapp' | 'sms' | 'email';
 export const ZPRAVA_PODEKOVANI: Record<GuideLang, string> = {
   cs: 'Dobrý den, doufáme, že cesta domů proběhla v pořádku. Moc děkujeme za vaši návštěvu. V průvodci na vás čeká krátký vzkaz od nás, malý dárek na příští pobyt a také dárek pro vaše blízké.',
   en: 'Hello, we hope your journey home went well. Thank you so much for staying with us. In the guide there is a short note from us, a small gift for your next stay and also a gift for the people close to you.',
-  de: 'Guten Tag, wir hoffen, Ihre Heimreise ist gut verlaufen. Vielen Dank für Ihren Besuch bei uns. Im Leitfaden wartet eine kurze Nachricht von uns, ein kleines Geschenk für Ihren nächsten Aufenthalt und auch ein Geschenk für Ihre Liebsten.',
+  de: 'Guten Tag, wir hoffen, Sie sind gut nach Hause gekommen. Vielen Dank für Ihren Besuch. In Ihrem Gäste-Guide finden Sie eine kurze Nachricht von uns, ein kleines Geschenk für Ihren nächsten Aufenthalt und eines für Ihre Liebsten.',
   pl: 'Dzień dobry, mamy nadzieję, że podróż do domu minęła dobrze. Bardzo dziękujemy za pobyt u nas. W przewodniku czeka krótka wiadomość od nas, mały prezent na kolejny pobyt, a także prezent dla Waszych bliskich.',
   uk: 'Добрий день, сподіваємося, дорога додому минула добре. Дуже дякуємо за ваш візит до нас. У путівнику на вас чекає коротке повідомлення від нас, невеликий подарунок на наступне перебування, а також подарунок для ваших близьких.',
   'zh-Hant': '您好，希望您回程一路平安。非常感謝您的光臨。指南裡有我們的一小段話、下次入住的小禮物，還有送給您親友的禮物。',
@@ -85,7 +85,7 @@ export const ZPRAVA_PODEKOVANI: Record<GuideLang, string> = {
 export const ZPRAVA_PODEKOVANI_POZDEJI: Record<GuideLang, string> = {
   cs: 'Dobrý den, moc děkujeme za vaši návštěvu u nás. V průvodci na vás čeká krátký vzkaz od nás, malý dárek na příští pobyt a také dárek pro vaše blízké.',
   en: 'Hello, thank you so much for staying with us. In the guide there is a short note from us, a small gift for your next stay and also a gift for the people close to you.',
-  de: 'Guten Tag, vielen Dank für Ihren Besuch bei uns. Im Leitfaden wartet eine kurze Nachricht von uns, ein kleines Geschenk für Ihren nächsten Aufenthalt und auch ein Geschenk für Ihre Liebsten.',
+  de: 'Guten Tag, vielen Dank für Ihren Besuch bei uns. In Ihrem Gäste-Guide finden Sie eine kurze Nachricht von uns, ein kleines Geschenk für Ihren nächsten Aufenthalt und eines für Ihre Liebsten.',
   pl: 'Dzień dobry, bardzo dziękujemy za pobyt u nas. W przewodniku czeka krótka wiadomość od nas, mały prezent na kolejny pobyt, a także prezent dla Waszych bliskich.',
   uk: 'Добрий день, дуже дякуємо за ваш візит до нас. У путівнику на вас чекає коротке повідомлення від нас, невеликий подарунок на наступне перебування, а також подарунок для ваших близьких.',
   'zh-Hant': '您好，非常感謝您的光臨。指南裡有我們的一小段話、下次入住的小禮物，還有送給您親友的禮物。',

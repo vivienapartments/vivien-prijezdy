@@ -56,25 +56,36 @@ export async function GET(
       /* bez kalendáře necháme prázdnou cenu */
     }
   }
+  const lang = z.jazyk || 'cs';
   const noci = nociMezi(z.prijezd, z.odjezd);
   const apt = z.blokApt || z.apartmany[0];
   const apartman = apt
-    ? aptRecord(apt).nazev.cs
+    ? lang === 'cs'
+      ? aptRecord(apt).nazev.cs
+      : aptRecord(apt).nazev.en
     : z.libovolnyApartman
-      ? 'libovolný'
-      : z.apartmany.map((a) => aptRecord(a).nazev.cs).join(', ') || '—';
-  const termin = `${formatRozsahPoptavky(z.prijezd, z.odjezd, 'cs')} · ${tvarNoci(noci, 'cs')}`;
-  const jmeno = osloveni(z.jmeno) || z.jmeno;
+      ? lang === 'de'
+        ? 'beliebig'
+        : lang === 'cs'
+          ? 'libovolný'
+          : 'any'
+      : z.apartmany
+          .map((a) => (lang === 'cs' ? aptRecord(a).nazev.cs : aptRecord(a).nazev.en))
+          .join(', ') || '—';
+  const termin = `${formatRozsahPoptavky(z.prijezd, z.odjezd, lang)} · ${tvarNoci(noci, lang)}`;
+  const jmeno =
+    lang === 'cs' ? osloveni(z.jmeno) || z.jmeno : z.jmeno.trim().split(/\s+/)[0] || z.jmeno;
 
   const html = htmlZpravaPoptavkyHostovi({
-    predmet: predmetPotvrzeniPoptavky(false),
-    nadpis: nadpisPotvrzeniPoptavky(),
-    text: textPotvrzeniProEmail(jmeno),
+    predmet: predmetPotvrzeniPoptavky(false, lang),
+    nadpis: nadpisPotvrzeniPoptavky(lang),
+    text: textPotvrzeniProEmail(jmeno, lang),
     jmeno,
     termin,
     apartman,
     cena: textCenyPoptavky(cenaKc, cenaSeSlevouKc) || '',
     verze: 4,
+    lang,
   });
 
   return new NextResponse(html, {

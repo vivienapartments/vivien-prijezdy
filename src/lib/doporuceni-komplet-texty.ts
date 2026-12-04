@@ -227,7 +227,7 @@ export const blizciNadpis: LText = {
 export const blizciText: LText = {
   cs: 'Pošlete přátelům svůj odkaz. Oni dostanou slevu a vy od nás odměnu.',
   en: 'Send your friends your link. They get a discount and you get a reward from us.',
-  de: 'Senden Sie Freunden Ihren Link. Sie erhalten einen Rabatt und Sie von uns eine Belohnung.',
+  de: 'Senden Sie Ihren Link an Freunde. Ihre Freunde erhalten einen Rabatt, Sie von uns eine Belohnung.',
   pl: 'Wyślijcie bliskim swój link. Oni dostaną zniżkę, a Wy od nas nagrodę.',
   uk: 'Надішліть друзям своє посилання. Вони отримають знижку, а ви від нас винагороду.',
   'zh-Hant': '把您的連結傳給親友。他們享折扣，您得到回饋。',
@@ -370,7 +370,7 @@ export const blizciPriklad: LText = {
 export const blizciPoznamka: LText = {
   cs: 'Na váš další pobyt tak máte slevu 5\u00a0% a k tomu slevu dalších 200\u00a0Kč.',
   en: 'For your next stay you then have a 5\u00a0% discount and an extra 200\u00a0Kč off.',
-  de: 'Für Ihren nächsten Aufenthalt haben Sie so 5\u00a0% Rabatt und zusätzlich 200\u00a0Kč.',
+  de: 'Für Ihren nächsten Aufenthalt erhalten Sie damit 5\u00a0% Rabatt und zusätzlich 200\u00a0Kč Guthaben.',
   pl: 'Na kolejny pobyt macie wtedy zniżkę 5\u00a0% i dodatkowo 200\u00a0Kč.',
   uk: 'На наступне перебування так маєте знижку 5\u00a0% і ще знижку 200\u00a0Kč.',
   'zh-Hant': '下次入住因此享有 5\u00a0% 折扣，外加 200\u00a0Kč。',
@@ -629,16 +629,16 @@ export function tipEmailNadpis(jmeno: string, lang: GuideLang): string {
     sv: `${jmeno} skickar er ett tips`,
     hu: `${jmeno} tippet küld Önöknek`,
     da: `${jmeno} sender jer et tip`,
-    fi: `\${jmeno} lähettää teille vinkin`,
+    fi: `${jmeno} lähettää teille vinkin`,
   };
-  return (m[lang] || m.en).replace('{jmeno}', jmeno);
+  return m[lang] || m.en;
 }
 
 export function tipEmailTelo(lang: GuideLang): string {
   const m: Record<GuideLang, string> = {
     cs: 'Ahoj, posílám tip na ubytování v centru Českých Budějovic: apartmány VIVIEN, každý s vlastní atmosférou a krásnou zahradou.',
     en: 'Hi, here is a tip for a stay in the centre of České Budějovice: VIVIEN apartments, each with its own atmosphere and a lovely garden.',
-    de: 'Hallo, ein Tipp für eine Unterkunft im Zentrum von České Budějovice: die VIVIEN Apartments, jedes mit eigener Atmosphäre und schönem Garten.',
+    de: 'Guten Tag, ein Tipp für eine Unterkunft im Zentrum von České Budějovice: die VIVIEN Apartments, jedes mit eigener Atmosphäre und schönem Garten.',
     pl: 'Cześć, mam tip na nocleg w centrum Czeskich Budziejowic: apartamenty VIVIEN, każdy z własnym klimatem i pięknym ogrodem.',
     uk: 'Привіт, надсилаю пораду щодо житла в центрі Чеських Будейовиць: апартаменти VIVIEN, кожні зі своєю атмосферою та гарним садом.',
     'zh-Hant': '你好，推薦捷克布傑約維采市中心的住宿：VIVIEN 公寓，各有風格與美麗花園。',
@@ -657,7 +657,7 @@ export function tipEmailTelo(lang: GuideLang): string {
 export const tipEmailSleva: LText = {
   cs: 'Přes tenhle odkaz máš na první pobyt slevu 5 %.',
   en: 'With this link you get 5% off your first stay.',
-  de: 'Mit diesem Link bekommst du beim ersten Aufenthalt 5 % Rabatt.',
+  de: 'Mit diesem Link erhalten Sie beim ersten Aufenthalt 5 % Rabatt.',
   pl: 'Z tym linkiem masz na pierwszy pobyt zniżkę 5 %.',
   uk: 'За цим посиланням маєш на перше перебування знижку 5 %.',
   'zh-Hant': '透過這個連結，首次入住可享 5% 折扣。',
@@ -703,7 +703,7 @@ export function tipEmailPaticka(jmeno: string, lang: GuideLang): string {
     sv: `Det här tipset skickas till er via VIVIEN Apartments av ${jmeno}. Vi använde er adress bara för det här meddelandet och sparar den inte.`,
     hu: `Ezt a tippet ${jmeno} küldi Önöknek a VIVIEN Apartmentsen keresztül. A címüket csak ehhez az üzenethez használtuk, és nem tároljuk.`,
     da: `Det her tip sendes til jer via VIVIEN Apartments af ${jmeno}. Vi brugte jeres adresse kun til denne besked og gemmer den ikke.`,
-    fi: `Tämän vinkin lähettää teille VIVIEN Apartmentsin kautta \${jmeno}. Käytimme osoitettanne vain tähän viestiin emmekä tallenna sitä.`,
+    fi: `Tämän vinkin lähettää teille VIVIEN Apartmentsin kautta ${jmeno}. Käytimme osoitettanne vain tähän viestiin emmekä tallenna sitä.`,
   };
   return m[lang] || m.en;
 }

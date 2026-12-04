@@ -29,7 +29,7 @@ const MAPA: Record<GuideLang, DoporuceniTexty> = {
     poptavkaNadpis: 'Rádi vás u nás přivítáme',
     poptavkaStitek: 'Přicházíte na doporučení',
     poptavkaUvod:
-      'Na první pobyt u nás máte slevu 5 %. Vyberte termín a my vám obvykle do hodiny pošleme cenu. Odpovídáme od 8 do 20 hodin.',
+      'Na první pobyt u nás máte slevu 5 %. Vyberte termín a cenu uvidíte hned.',
     poptavkaNadpisApartmany: 'Který apartmán vás láká?',
     poptavkaNadpisOdeslano: 'Děkujeme, těšíme se na vás.',
   },
@@ -46,7 +46,7 @@ const MAPA: Record<GuideLang, DoporuceniTexty> = {
     poptavkaNadpis: 'We look forward to welcoming you',
     poptavkaStitek: 'You come recommended',
     poptavkaUvod:
-      'You get 5% off your first stay with us. Choose your dates and we will usually send you the price within an hour. We reply between 8 am and 8 pm.',
+      'You get 5% off your first stay with us. Choose your dates and you will see the price right away.',
     poptavkaNadpisApartmany: 'Which apartment appeals to you?',
     poptavkaNadpisOdeslano: 'Thank you, we look forward to having you.',
   },
@@ -63,7 +63,7 @@ const MAPA: Record<GuideLang, DoporuceniTexty> = {
     poptavkaNadpis: 'Wir freuen uns, Sie bei uns zu begrüßen',
     poptavkaStitek: 'Auf Empfehlung',
     poptavkaUvod:
-      'Für Ihren ersten Aufenthalt bei uns erhalten Sie 5 % Rabatt. Wählen Sie den Termin, und wir senden Ihnen in der Regel innerhalb einer Stunde den Preis. Wir antworten von 8 bis 20 Uhr.',
+      'Für Ihren ersten Aufenthalt bei uns erhalten Sie 5 % Rabatt. Wählen Sie den Termin, und Sie sehen den Preis sofort.',
     poptavkaNadpisApartmany: 'Welches Apartment spricht Sie an?',
     poptavkaNadpisOdeslano: 'Vielen Dank, wir freuen uns auf Sie.',
   },

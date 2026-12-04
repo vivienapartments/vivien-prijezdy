@@ -25,6 +25,10 @@ import type { GuideLang, LText } from './types';
 import {
   klubBookingPodekovani5,
   klubDoUrovneSablona,
+  klubEmailKartaPodnadpis,
+  klubEmailProhlednoutKartu,
+  klubEmailTextPodKartou,
+  klubEmailZjistitVice,
   klubNejvyssiUroven,
   klubPodekovaniUvod,
   klubRadek1Nadpis,
@@ -316,6 +320,7 @@ function radekVyhody(
  * VIVIEN CLUB je už v podkladu.
  */
 function htmlKlasickaKarticka(
+  l: GuideLang,
   klub: PodekovaniKlubEmail,
   urlKarta: string,
   asset: string,
@@ -330,6 +335,8 @@ function htmlKlasickaKarticka(
   // Podklad 1200×692 ≈ 1,73. V mailu 340 × 196.
   const w = 340;
   const h = 196;
+  const podnadpis = esc(t(klubEmailKartaPodnadpis, l));
+  const prohlednoutKartu = esc(t(klubEmailProhlednoutKartu, l));
   return `<a href="${urlKarta}" style="text-decoration:none;display:block;max-width:${w}px;margin:0 auto;">
   <table role="presentation" width="${w}" cellspacing="0" cellpadding="0" style="width:100%;max-width:${w}px;border-radius:16px;overflow:hidden;box-shadow:0 13px 28px rgba(28,23,18,0.28);">
   <tr>
@@ -340,8 +347,8 @@ function htmlKlasickaKarticka(
           <td width="38%" style="font-size:0;line-height:0;">&nbsp;</td>
           <td valign="middle" style="padding:28px 18px 18px 8px;text-align:right;color:#1c1712;">
             <div style="font-family:${serif};font-size:28px;line-height:1.1;font-weight:500;">${esc(klub.jmeno)}</div>
-            <div style="font-family:${serif};font-size:13px;line-height:1.3;margin-top:8px;">Vaše osobní karta VIVIEN Clubu</div>
-            <div style="font-family:${sans};font-size:13px;line-height:1.2;margin-top:22px;text-decoration:underline;">Prohlédnout kartu ›</div>
+            <div style="font-family:${serif};font-size:13px;line-height:1.3;margin-top:8px;">${podnadpis}</div>
+            <div style="font-family:${sans};font-size:13px;line-height:1.2;margin-top:22px;text-decoration:underline;">${prohlednoutKartu}</div>
           </td>
         </tr>
       </table>
@@ -379,12 +386,13 @@ function klubHtmlBlok(
   const pod1 = `${t(klubRadek1PodPred, l)} ${klub.slevaPct} ${t(klubRadek1PodZa, l)}`;
 
   if (klub.kartaReprezentacni) {
-    const textPod = (klub.textPodKartou || '').trim();
-    const kartaHtml = htmlKlasickaKarticka(klub, urlKarta, asset, sans, serif);
+    const textPod = (klub.textPodKartou || '').trim() || t(klubEmailTextPodKartou, l);
+    const kartaHtml = htmlKlasickaKarticka(l, klub, urlKarta, asset, sans, serif);
+    const zjistit = esc(t(klubEmailZjistitVice, l));
     // „Zjistit více“ hned za textem (za „své výhody“), ne samostatný řádek.
     const textHtml = textPod
-      ? `<tr><td style="padding:12px 28px 10px;font-family:${sans};font-size:15px;line-height:1.45;color:#e8dfc8;text-align:center;">${slevaNbsp(esc(textPod))} <a href="${urlKarta}" style="color:#c9a84c;text-decoration:underline;white-space:nowrap;">Zjistit více ›</a></td></tr>`
-      : `<tr><td style="padding:2px 24px 10px;text-align:center;"><a href="${urlKarta}" style="font-family:${sans};font-size:14px;color:#c9a84c;text-decoration:underline;">Zjistit více ›</a></td></tr>`;
+      ? `<tr><td style="padding:12px 28px 10px;font-family:${sans};font-size:15px;line-height:1.45;color:#e8dfc8;text-align:center;">${slevaNbsp(esc(textPod))} <a href="${urlKarta}" style="color:#c9a84c;text-decoration:underline;white-space:nowrap;">${zjistit}</a></td></tr>`
+      : `<tr><td style="padding:2px 24px 10px;text-align:center;"><a href="${urlKarta}" style="font-family:${sans};font-size:14px;color:#c9a84c;text-decoration:underline;">${zjistit}</a></td></tr>`;
     // Karta + řádek VIVIEN Club (logo), ať je jasné, že se dá klepnout. Pak 3 výhody.
     const vyhody = [
       radekVyhody(ikKlub, t(klubRadekKlubNadpis, l), t(klubRadekKlubPod, l), '›', urlKarta, sans),

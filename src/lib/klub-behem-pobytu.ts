@@ -9,6 +9,9 @@ import {
   type KlubUroven,
   VYCHOZI_KLUB_PRAVIDLA,
 } from './klub-pravidla';
+import { nazevUrovne, nazevUrovneKratce } from './klub-uroven-nazvy';
+import { klubTexty } from './klub-texty';
+import type { GuideLang } from './types';
 
 export type BehemPobytuVstup = {
   /** Započtená útrata (po předání). */
@@ -60,12 +63,14 @@ export function urovenBehemPobytu(
 export function textPosunUrovne(
   uroven: KlubUroven,
   jeFirma: boolean,
+  lang: GuideLang = 'cs',
 ): { nadpis: string; telo: string; legendaOk: string } {
-  const nazev = jeFirma ? uroven.nazevFirma : uroven.nazevHost;
-  const kratce = nazev.replace(/\s+(host|partner)$/i, '').trim() || nazev;
+  const nazev = nazevUrovne(uroven.id, lang, jeFirma);
+  const kratce = nazevUrovneKratce(uroven.id, lang, jeFirma);
+  const tx = klubTexty(lang);
   return {
     nadpis: nazev,
-    telo: `Tímto pobytem jste ${nazev}. ${uroven.slevaPct} % platí už pro rezervaci, kterou uděláte teď.`,
+    telo: tx.posunUrovne(nazev, uroven.slevaPct),
     legendaOk: `${kratce} ✓`,
   };
 }
