@@ -212,6 +212,22 @@ const STAV_CEKA_POBYT = L('čeká na pobyt', 'waiting for stay', {
   fi: 'odottaa majoitusta',
 });
 
+const DOP_A_KREDIT = L('Doporučení a kredit', 'Recommendations and credit', {
+  de: 'Empfehlungen und Guthaben',
+});
+
+const KDO_A_KOLIK = L('kdo a kolik', 'who and how much', {
+  de: 'wer und wie viel',
+});
+
+const DOP_PRITEL_1 = L('doporučený přítel', 'recommended friend', {
+  de: 'empfohlener Freund',
+});
+
+const DOP_PRATELE = L('doporučení přátelé', 'recommended friends', {
+  de: 'empfohlene Freunde',
+});
+
 const STAV_K_UTRATE = L('k útratě', 'to redeem', {
   de: 'zum Einlösen',
   pl: 'do wykorzystania',
@@ -1065,6 +1081,10 @@ export function klubTexty(lang: GuideLang) {
     stavNepocita: t(STAV_NEPOCITA, lang),
     stavCekaPobyt: t(STAV_CEKA_POBYT, lang),
     stavKUtrate: t(STAV_K_UTRATE, lang),
+    doporuceniAKredit: t(DOP_A_KREDIT, lang),
+    kdoAKolik: t(KDO_A_KOLIK, lang),
+    doporucenyPritel: t(DOP_PRITEL_1, lang),
+    doporuceniPratele: t(DOP_PRATELE, lang),
     prekladStavPratele: (raw: string) => {
       const s = (raw || '').trim();
       if (/čeká na pobyt/i.test(s)) return t(STAV_CEKA_POBYT, lang);

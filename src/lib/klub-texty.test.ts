@@ -31,6 +31,17 @@ describe('klub-texty', () => {
     }
   });
 
+  it('němčina shrnutí doporučení na kartě', () => {
+    const de = klubTexty('de');
+    expect(de.stavCekaPobyt).toBe('wartet auf den Aufenthalt');
+    expect(de.stavKUtrate).toBe('zum Einlösen');
+    expect(de.doporuceniAKredit).toBe('Empfehlungen und Guthaben');
+    expect(de.kdoAKolik).toBe('wer und wie viel');
+    expect(de.doporucenyPritel).toBe('empfohlener Freund');
+    expect(de.doporuceniPratele).toBe('empfohlene Freunde');
+    expect(klubTexty('pl').doporuceniAKredit).toBe('Recommendations and credit');
+  });
+
   it('česky vyká a bez pomlček ve větách', () => {
     const t = klubTexty('cs');
     expect(t.dopPopis).toContain('doporučujete');

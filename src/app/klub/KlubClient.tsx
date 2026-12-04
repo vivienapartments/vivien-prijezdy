@@ -723,11 +723,11 @@ export default function KlubClient() {
                 <div className="klub-kr">
                   <div>
                     <b>{formatKc(karta.kreditCeka)}</b>
-                    <span>čeká na pobyt</span>
+                    <span>{tx.stavCekaPobyt}</span>
                   </div>
                   <div>
                     <b>{formatKc(karta.kreditKVyplate)}</b>
-                    <span>k útratě</span>
+                    <span>{tx.stavKUtrate}</span>
                   </div>
                   {karta.kreditVyplaceno > 0 ? (
                     <div>
@@ -1067,21 +1067,23 @@ export default function KlubClient() {
             }}
           >
             <div className="klub-sn">
-              <span>Doporučení a kredit</span>
-              <span className="klub-sec--dop-shrnuti__hint">kdo a kolik</span>
+              <span>{tx.doporuceniAKredit}</span>
+              <span className="klub-sec--dop-shrnuti__hint">{tx.kdoAKolik}</span>
             </div>
             <div className="klub-kr">
               <div>
                 <b>{karta.pratele.length}</b>
-                <span>{karta.pratele.length === 1 ? 'doporučený přítel' : 'doporučení přátelé'}</span>
+                <span>
+                  {karta.pratele.length === 1 ? tx.doporucenyPritel : tx.doporuceniPratele}
+                </span>
               </div>
               <div>
                 <b>{formatKc(karta.kreditCeka)}</b>
-                <span>čeká na pobyt</span>
+                <span>{tx.stavCekaPobyt}</span>
               </div>
               <div>
                 <b>{formatKc(karta.kreditKVyplate)}</b>
-                <span>k útratě</span>
+                <span>{tx.stavKUtrate}</span>
               </div>
             </div>
           </button>

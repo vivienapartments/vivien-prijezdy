@@ -38,6 +38,7 @@ describe('recenze-odkaz', () => {
 
   it('tip má text u nich', () => {
     expect(textRecenze('cs', 'tip')).toBe('Co píšou hosté, kteří u nich bydleli');
+    expect(textRecenze('de', 'tip')).toBe('Was Gäste über ihren Aufenthalt bei uns schreiben');
     const t = sRecenziNaKonci('Ahoj.', 'cs', 'tip');
     expect(t).toContain('u nich bydleli');
     expect(t).not.toContain('u nás bydleli');

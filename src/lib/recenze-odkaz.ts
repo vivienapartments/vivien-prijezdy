@@ -43,7 +43,7 @@ export const TEXT_RECENZE: Record<GuideLang, string> = {
 export const TEXT_RECENZE_TIP: Record<GuideLang, string> = {
   cs: 'Co píšou hosté, kteří u nich bydleli',
   en: 'What guests who stayed with them write',
-  de: 'Was Gäste schreiben, die bei ihnen gewohnt haben',
+  de: 'Was Gäste über ihren Aufenthalt bei uns schreiben',
   pl: 'Co piszą goście, którzy u nich mieszkali',
   uk: 'Що пишуть гості, які у них жили',
   'zh-Hant': '住過的旅客怎麼說',
