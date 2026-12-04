@@ -38,7 +38,7 @@ export const plochaAno: LText = {
 
 export const plochaNe: LText = {
   cs: 'Ne',
-  en: 'Ei',
+  en: 'No',
   de: 'Nein',
   pl: 'Nie',
   uk: 'Ні',
@@ -47,7 +47,7 @@ export const plochaNe: LText = {
   es: 'No',
   hu: 'Nem',
   da: 'Nej',
-  fi: 'No',
+  fi: 'Ei',
   fr: 'Non',
   it: 'No',
   pt: 'Não',
@@ -335,7 +335,7 @@ export const plochaIosNedostupneText: LText = {
 /** Když Chrome nenabídne systémové Instalovat. Bez návodu s tečkami. */
 export const plochaAndroidNejdeNadpis: LText = {
   cs: 'Teď to nejde',
-  en: 'Nyt ei onnistu',
+  en: 'Not available right now',
   de: 'Geht jetzt nicht',
   pl: 'Teraz nie działa',
   uk: 'Зараз недоступно',
@@ -344,7 +344,7 @@ export const plochaAndroidNejdeNadpis: LText = {
   es: 'Ahora no está disponible',
   hu: 'Most nem elérhető',
   da: 'Virker ikke lige nu',
-  fi: 'Not available right now',
+  fi: 'Nyt ei onnistu',
   fr: 'Indisponible pour le moment',
   it: 'Non disponibile ora',
   pt: 'Agora não está disponível',

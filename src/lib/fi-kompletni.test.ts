@@ -88,28 +88,35 @@ describe('fi kompletní (dávka 2)', () => {
 });
 
 describe('en/fi nejsou přehozené (regrese)', () => {
-  it('en v texts nemá finské znaky ani typické FI nadpisy', async () => {
+  it('ui.step, ui.note a plochaNe mají správné en/fi', async () => {
+    const { ui } = await import('./texts');
+    const { plochaNe } = await import('./plocha-texty');
+    expect(ui.step.en).toBe('Step');
+    expect(ui.step.fi).toBe('Vaihe');
+    expect(ui.note.en).toBe('Note');
+    expect(ui.note.fi).toBe('Huomio');
+    expect(plochaNe.en).toBe('No');
+    expect(plochaNe.fi).toBe('Ei');
+  });
+
+  it('en v texts a plocha-texty nemá ä/ö; fi nemá anglická the/and/you/your', async () => {
     const texts = await import('./texts');
+    const plocha = await import('./plocha-texty');
     const fiZnaky = /[äöÄÖ]/;
+    const enSlovaVeFi = /\b(the|and|you|your)\b/i;
     const fiNadpis =
       /\b(Piilottakaa|avatkaa|Sulkekaa|Talomme|Puutarhan|Sopimusehdot|Majoituksen|Hiljaisuus|Huomaavaisuus|Tulen jalan|Tulen autolla|min jalan|Juna \/ bussi|Vain majoitukseen|Tupakointi kielletty)\b/;
 
     function projdi(hodnota: unknown, cesta: string) {
       if (!hodnota || typeof hodnota !== 'object') return;
       const o = hodnota as Record<string, unknown>;
-      if (typeof o.en === 'string') {
+      const maCsEnFi =
+        typeof o.cs === 'string' && typeof o.en === 'string' && typeof o.fi === 'string';
+      if (maCsEnFi) {
         expect(o.en, `${cesta}.en`).not.toMatch(fiZnaky);
         expect(o.en, `${cesta}.en`).not.toMatch(fiNadpis);
-      }
-      if (typeof o.fi === 'string' && typeof o.en === 'string') {
-        const fi = o.fi;
-        const en = o.en;
-        if (fi !== 'WiFi' && en !== 'WiFi') {
-          if (/\b(Hide|Show|House|Garden|Terms and conditions|Quiet in the evening|Morning and evening)\b/.test(fi)) {
-            expect(fi, `${cesta}.fi vypadá anglicky`).not.toMatch(
-              /\b(Hide|Show|House|Garden|Terms and conditions|Quiet in the evening|Morning and evening)\b/,
-            );
-          }
+        if (o.fi !== 'WiFi' && o.en !== 'WiFi') {
+          expect(o.fi, `${cesta}.fi vypadá anglicky`).not.toMatch(enSlovaVeFi);
         }
       }
       for (const [k, v] of Object.entries(o)) {
@@ -120,6 +127,10 @@ describe('en/fi nejsou přehozené (regrese)', () => {
     for (const [jmeno, hodnota] of Object.entries(texts)) {
       if (jmeno === 'default') continue;
       projdi(hodnota, jmeno);
+    }
+    for (const [jmeno, hodnota] of Object.entries(plocha)) {
+      if (jmeno === 'default') continue;
+      projdi(hodnota, `plocha.${jmeno}`);
     }
   });
 });
