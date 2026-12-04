@@ -23,6 +23,7 @@ import { popisekCasu, priplatekCasu, soucetVyjezdu } from './priplatek-prijezd';
 import { nazevDluhu, polozkyVsechny, polozkyZRezervace, textRozpisu, type DruhDluhu } from './odjezd';
 import { casPrevzetiText } from './zalozky';
 import { doplnStaleHosty, type StalyHostInfo } from './staly-host';
+import { ulozKontaktyZPoptavek } from './kontakt-z-poptavky';
 import type { FakturaUdaje } from './faktura';
 
 export const STARY_ZAZNAM = 'starý záznam';
@@ -167,6 +168,12 @@ export type PrehledRadek = {
   kontaktUlozenKdy: string | null;
   /** Odmítnutý telefon z minulého pobytu (jiný člověk se stejným jménem). */
   telefonZMinulaOdmitnut: boolean;
+  /** Drobný text u telefonu, např. „z poptávky 4. 12.“ */
+  telefonDoplnenZ?: string | null;
+  /** Drobný text u e-mailu. */
+  emailDoplnenZ?: string | null;
+  /** Minulá rezervace z poptávky na kartě Clubu. */
+  pevnaZKarty?: string | null;
   /** Poznámka pro Milušku u úklidu příjezdu. */
   poznamkaUklid: string | null;
   /** Online check-in se nečeká. */
@@ -976,6 +983,9 @@ export function radekZRezervace(rec: RezervaceRecord): PrehledRadek {
     navrhy: (rec.navrhy || []).map((n) => ({ pole: n.pole, veta: vetaNavrhu(n), hodnota: n.hodnota })),
     kontaktUlozenKdy: rec.kontaktUlozenKdy || null,
     telefonZMinulaOdmitnut: rec.telefonZMinulaOdmitnut === true,
+    telefonDoplnenZ: rec.telefonDoplnenZ || null,
+    emailDoplnenZ: rec.emailDoplnenZ || null,
+    pevnaZKarty: rec.pevnaZKarty || null,
     poznamkaUklid: rec.poznamkaUklid || null,
     checkinNeniPotreba: rec.checkinNeniPotreba === true,
     bezMarketingu: rec.bezMarketingu === true,
@@ -1087,6 +1097,11 @@ export function radkyBezPadu(
 }
 
 export async function buildPrehled(store: ProcessStore, now = new Date()): Promise<PrehledRadek[]> {
+  try {
+    await ulozKontaktyZPoptavek(store, now.toISOString());
+  } catch {
+    // Přehled se otevře i když se kontakt z poptávky nepodařilo doplnit.
+  }
   const entries = await store.listRezervace();
   const rows = radkyBezPadu(entries, now, (record) => {
     const radek = radekZRezervace(record);
