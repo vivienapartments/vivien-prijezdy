@@ -145,6 +145,8 @@ export function PoptavkaForm(props: PoptavkaVstupni) {
           jeDoporucenyPrvniPobyt,
           jeDoporucitelBezPobytu: klub.jeDoporucitelBezPobytu && props.zdroj === 'vernost',
           maDokoncenyPobyt: klub.maDokoncenyPobyt,
+          // Karta Club (`?k=` / zdroj vernost) = sleva úrovně vždy (i Booking s útratou 0 → 5 %).
+          jeVernostniCesta: props.zdroj === 'vernost',
           utrataKc: klub.utrataKc,
         },
         VYCHOZI_KLUB_PRAVIDLA,

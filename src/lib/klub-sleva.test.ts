@@ -70,6 +70,35 @@ describe('klub sleva a úroveň', () => {
     ).toBe(0);
   });
 
+  it('Club karta: po poděkování vždy aspoň 5 %, i Booking bez útraty', () => {
+    // Přesně ten omyl: karta je, útrata 0 (Booking), dřív vycházelo 0 %.
+    expect(
+      vyslednaSlevaPct({
+        noci: 3,
+        maDokoncenyPobyt: false,
+        utrataKc: 0,
+        jeVernostniCesta: true,
+      }),
+    ).toBe(5);
+    expect(
+      vyslednaSlevaPct({
+        noci: 3,
+        maDokoncenyPobyt: false,
+        utrataKc: 25000,
+        jeVernostniCesta: true,
+      }),
+    ).toBe(8);
+    // Doporučený na první přímý pobyt stejně 5 %.
+    expect(
+      vyslednaSlevaPct({
+        noci: 3,
+        jeDoporucenyPrvniPobyt: true,
+        maDokoncenyPobyt: false,
+        utrataKc: 0,
+      }),
+    ).toBe(5);
+  });
+
   it('doporučitel bez pobytu má 5 % na první vlastní', () => {
     expect(
       vyslednaSlevaPct({

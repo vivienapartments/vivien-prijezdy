@@ -85,6 +85,12 @@ export type OsobniSlevaVstup = {
   jeDoporucitelBezPobytu?: boolean;
   /** má už aspoň jeden dokončený (předaný) přímý pobyt */
   maDokoncenyPobyt?: boolean;
+  /**
+   * Poptávka z Club karty (`/poptavka?k=` / zdroj vernost).
+   * Základní pravidlo: karta existuje → přímá rezervace má aspoň 5 % (Náš host).
+   * Nečeká se na přímou útratu. Booking se do útraty nepočítá, karta ano.
+   */
+  jeVernostniCesta?: boolean;
   utrataKc?: number;
   /**
    * Probíhající pobyt: očekávaná útrata = útrata + cena probíhajícího.
@@ -104,7 +110,9 @@ export function slevaOsobniPct(
     return pravidla.slevaDoporucenyPct;
   }
   const muzeUroven =
-    pravidla.slevaUrovneOd === 'prvni-poptavka' || Boolean(vstup.maDokoncenyPobyt);
+    pravidla.slevaUrovneOd === 'prvni-poptavka' ||
+    Boolean(vstup.maDokoncenyPobyt) ||
+    Boolean(vstup.jeVernostniCesta);
   if (!muzeUroven) return 0;
   const utrata = Math.max(0, Math.round(vstup.utrataKc || 0));
   const probihajici =

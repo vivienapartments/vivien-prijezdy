@@ -171,6 +171,8 @@ export async function slevaPoptavkyProHosta(
     jeDoporucenyPrvniPobyt,
     jeDoporucitelBezPobytu,
     maDokoncenyPobyt,
+    // Poptávka z Club karty: sleva úrovně i bez přímé útraty (Booking → Náš host 5 %).
+    jeVernostniCesta: vstup.zdroj === 'vernost',
     utrataKc: klient?.utrataKc || 0,
     // Probíhající pobyt: očekávaná úroveň (útrata + cena probíhajícího).
     praveBydli: Boolean(vstup.praveBydli),
