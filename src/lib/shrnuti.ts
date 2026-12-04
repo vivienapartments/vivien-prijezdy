@@ -105,7 +105,11 @@ export function textShrnutiZaklad(
   return SHRNUTI_PESKY[l].replaceAll('{cas}', cas);
 }
 
-/** Zpráva pro WhatsApp / SMS / e-mail (s odkazem na průvodce). */
+/**
+ * Zpráva pro WhatsApp, SMS i e-mail. Odkaz na průvodce se nepřidává:
+ * host ho má z check-inu a při předání z karty Clubu.
+ * Parametr `odkaz` zůstává, ať se nemění volající.
+ */
 export function textShrnuti(
   rec: Pick<
     RezervaceRecord,
@@ -114,10 +118,8 @@ export function textShrnuti(
   lang: GuideLang | null,
   odkaz: string | null,
 ): string {
-  const zaklad = textShrnutiZaklad(rec, lang);
-  const url = (odkaz || '').trim();
-  if (!url) return zaklad;
-  return `${zaklad}\n\n${url}`;
+  void odkaz;
+  return textShrnutiZaklad(rec, lang);
 }
 
 export function predmetShrnuti(lang: GuideLang | null): string {
