@@ -1,5 +1,6 @@
 import { posunDen } from './brana';
 import { seradOdjezdy } from './odjezd';
+import { sPodpisemNaKonci } from './podpis-zpravy';
 import type { RezervaceRecord } from './store';
 import type { GuideLang } from './types';
 
@@ -120,8 +121,8 @@ export const PREDMET_POHODY: Record<GuideLang, string> = {
 };
 
 export function textPohody(lang: GuideLang | null): string {
-  if (lang && lang in ZPRAVA_POHODA) return ZPRAVA_POHODA[lang];
-  return ZPRAVA_POHODA.en;
+  const surovy = lang && lang in ZPRAVA_POHODA ? ZPRAVA_POHODA[lang] : ZPRAVA_POHODA.en;
+  return sPodpisemNaKonci(surovy, 'pohoda', lang);
 }
 
 function sklonHostu(n: number): string {

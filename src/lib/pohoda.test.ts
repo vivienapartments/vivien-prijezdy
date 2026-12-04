@@ -40,9 +40,10 @@ describe('pohoda', () => {
     for (const lang of GUIDE_LANGS) {
       expect(ZPRAVA_POHODA[lang]).not.toContain('+420');
       expect(ZPRAVA_POHODA[lang]).toContain('Nikol');
-      expect(textPohody(lang)).toBe(ZPRAVA_POHODA[lang]);
+      const telo = ZPRAVA_POHODA[lang].slice(0, ZPRAVA_POHODA[lang].lastIndexOf('\n'));
+      expect(textPohody(lang)).toBe(`${telo}\nNikol`);
     }
-    expect(textPohody(null)).toBe(ZPRAVA_POHODA.en);
+    expect(textPohody(null).endsWith('\nNikol')).toBe(true);
     expect(ZPRAVA_POHODA.cs).toContain('zda je u vás všechno v pořádku');
     expect(ZPRAVA_POHODA.cs).toContain('neváhejte nám napsat');
     expect(ZPRAVA_POHODA.cs).not.toMatch(/\bVás\b|\bVám\b/);
@@ -185,7 +186,7 @@ describe('pohoda', () => {
     });
     const polozka = menu.find((z) => z.id === 'pohoda');
     expect(polozka?.nazev).toBe('Je vše v pořádku?');
-    expect(polozka?.text).toBe(ZPRAVA_POHODA.cs);
+    expect(polozka?.text).toBe(textPohody('cs'));
     expect(polozka?.vychozi).toBe(true);
   });
 

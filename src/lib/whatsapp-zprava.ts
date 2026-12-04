@@ -37,6 +37,7 @@ import {
   ZPRAVA_PRUVODCE_EMAIL_BEZ,
 } from './zpravy-stupne';
 import { cekaWhatsAppPoPruvodci } from './pruvodce-wa-stav';
+import { podpisZpravy, type DruhPodpisu } from './podpis-zpravy';
 
 type JazykZpravy =
   | 'cs'
@@ -65,32 +66,15 @@ function textHosta(tabulka: Record<GuideLang, string>, lang: GuideLang | null): 
   return tabulka.en;
 }
 
-/** Podpis pod každou zprávou. Čeština, angličtina a němčina jsou dané. */
-const PODPIS: Record<JazykZpravy, string> = {
-  cs: 'Nikol a rodina VIVIEN',
-  en: 'Nikol and the VIVIEN family',
-  de: 'Nikol und Familie VIVIEN',
-  pl: 'Nikol i rodzina VIVIEN',
-  uk: 'Nikol і родина VIVIEN',
-  'zh-Hant': 'Nikol 與 VIVIEN 家人',
-  sv: 'Nikol och familjen VIVIEN',
-  es: 'Nikol y la familia VIVIEN',
-  hu: "Nikol és a VIVIEN család",
-  da: 'Nikol og familien VIVIEN',
-  fi: 'Nikol ja VIVIEN-perhe',
-  fr: "Nikol et la famille VIVIEN",
-  it: "Nikol e la famiglia VIVIEN",
-  pt: 'Nikol e a família VIVIEN',
-};
-
 /**
  * Text, pak prázdný řádek, případně odkaz, pak prázdný řádek a podpis.
  * Odkaz z políčka na check-in se sem nedává.
+ * Podpis se střídá podle druhu vzkazu.
  */
-function sestav(text: string, odkaz: string | null, lang: GuideLang | null): string {
+function sestav(text: string, odkaz: string | null, lang: GuideLang | null, druh: DruhPodpisu): string {
   const dily = [text.trim()];
   if (odkaz) dily.push(odkaz);
-  dily.push(textVJazyce(PODPIS, lang));
+  dily.push(podpisZpravy(druh, lang));
   return dily.join('\n\n');
 }
 
@@ -474,12 +458,6 @@ const NEDOJEZD: Record<GuideLang, string> = {
   fi: `Hyvää päivää, emme ole vieläkään saaneet teiltä saapumisaikaa, ettekä ole vastanneet viesteihimme. Jos ette ota yhteyttä ettekä saavu klo 20:00 mennessä, katsomme varauksen saapumatta jääneeksi (no-show) ja majoitus raukeaa. Kirjoittakaa meille heti, mihin aikaan saavutte, numeroon \${TELEFON}. Kiitos.`,
 };
 
-const PODPIS_HOST: Record<GuideLang, string> = {
-  ...PODPIS,
-  fr: 'Nikol et la famille VIVIEN',
-  it: 'Nikol e la famiglia VIVIEN',
-};
-
 export type DruhZpravy =
   | 'checkin'
   | 'checkin2'
@@ -653,17 +631,19 @@ export function zpravaCheckinu(
   url?: string | null,
   stupen: 1 | 2 | 3 = 1,
 ): string {
-  return sestav(textCheckinu(lang, zdroj, url, stupen), null, lang);
+  const druh = stupen === 3 ? 'checkin3' : stupen === 2 ? 'checkin2' : 'checkin';
+  return sestav(textCheckinu(lang, zdroj, url, stupen), null, lang, druh);
 }
 
 export function zpravaCheckinNedojezdu(lang: GuideLang | null, url?: string | null): string {
   const text = nahradCheckinOdkaz(textHosta(ZPRAVA_CHECKIN_NEDOJEZD, lang), lang, url)
     .replaceAll('{telefon}', TELEFON);
-  return sestav(text, null, lang);
+  return sestav(text, null, lang, 'checkinNedojezd');
 }
 
 export function zpravaHostovi(lang: GuideLang | null, odkaz: string | null, stupen: 1 | 2 | 3 = 1): string {
-  return sestav(textPruvodceStupne(lang, stupen), odkaz, lang);
+  const druh = stupen === 3 ? 'pruvodce3' : stupen === 2 ? 'denNerozbalen' : 'neotevrel';
+  return sestav(textPruvodceStupne(lang, stupen), odkaz, lang, druh);
 }
 
 /** Varianta B po odeslání e-mailu. `{jméno}` = křestní. */
@@ -676,40 +656,40 @@ export function zpravaPruvodceEmail(
   const text = jmeno
     ? textHosta(ZPRAVA_PRUVODCE_EMAIL, lang).replaceAll('{jméno}', jmeno)
     : textHosta(ZPRAVA_PRUVODCE_EMAIL_BEZ, lang);
-  return sestav(text, odkaz, lang);
+  return sestav(text, odkaz, lang, 'pruvodceEmail');
 }
 
 export function zpravaNerozbalen(lang: GuideLang | null, _chybi: ChybejiciKrok[], odkaz: string | null): string {
-  return sestav(textPruvodceStupne(lang, 1), odkaz, lang);
+  return sestav(textPruvodceStupne(lang, 1), odkaz, lang, 'nerozbalen');
 }
 
 export function zpravaBrany(lang: GuideLang | null, stupen: 1 | 2 | 3 = 1): string {
-  return sestav(textBrany(lang, stupen), null, lang);
+  const druh = stupen === 3 ? 'brana3' : stupen === 2 ? 'brana2' : 'brana';
+  return sestav(textBrany(lang, stupen), null, lang, druh);
 }
 
 export function zpravaDneNerozbalen(lang: GuideLang | null, _chybi: ChybejiciKrok[], odkaz: string | null): string {
-  return sestav(textPruvodceStupne(lang, 2), odkaz, lang);
+  return sestav(textPruvodceStupne(lang, 2), odkaz, lang, 'denNerozbalen');
 }
 
 export function zpravaPruvodce3(lang: GuideLang | null, odkaz: string | null): string {
-  return sestav(textPruvodceStupne(lang, 3), odkaz, lang);
+  return sestav(textPruvodceStupne(lang, 3), odkaz, lang, 'pruvodce3');
 }
 
 export function zpravaDneSCasem(lang: GuideLang | null, cas: string | null, odkaz: string | null): string {
-  return sestav(textDneSCasem(lang, cas), odkaz, lang);
+  return sestav(textDneSCasem(lang, cas), odkaz, lang, 'denCas');
 }
 
 export function zpravaDokladu(
   lang: GuideLang | null,
   narodnost?: string | null,
 ): string {
-  return sestav(textyDokladu(narodnost, lang).zprava, null, lang);
+  return sestav(textyDokladu(narodnost, lang).zprava, null, lang, 'doklady');
 }
 
 export function zpravaNedojezdu(lang: GuideLang | null): string {
   const text = lang && NEDOJEZD[lang] ? NEDOJEZD[lang] : NEDOJEZD.en;
-  const podpis = lang && PODPIS_HOST[lang] ? PODPIS_HOST[lang] : PODPIS_HOST.en;
-  return `${text}\n\n${podpis}`;
+  return `${text}\n\n${podpisZpravy('nedojezd', lang)}`;
 }
 
 /** Jen den příjezdu a den před ním, když chybí čas nebo host nereaguje. Po předání už ne. */

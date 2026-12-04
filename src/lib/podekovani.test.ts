@@ -86,6 +86,8 @@ describe('podekovani', () => {
     const t = textPodekovani('cs', 'https://priklad.cz/abc', '2026-11-19', '2026-11-19');
     expect(t).toContain('Dobrý den');
     expect(t).toContain('\n\nhttps://priklad.cz/abc');
+    expect(t.endsWith('Nikol a rodina VIVIEN')).toBe(true);
+    expect(t.indexOf('https://priklad.cz/abc')).toBeLessThan(t.lastIndexOf('Nikol a rodina VIVIEN'));
     expect(t).not.toContain('Co píší hosté, kteří u nás bydleli');
     expect(t).not.toContain('https://www.vivienapartments.cz/cs/recenze');
   });
@@ -101,6 +103,7 @@ describe('podekovani', () => {
     const den = textPodekovani('cs', null, '2026-11-19', '2026-11-19');
     const pozdeji = textPodekovani('cs', null, '2026-11-19', '2026-11-20');
     const treti = textPodekovani('cs', null, '2026-11-17', '2026-11-20');
+    expect(den.endsWith('Nikol a rodina VIVIEN')).toBe(true);
     expect(den).toContain('cesta domů proběhla v pořádku');
     expect(den).toContain('Moc děkujeme za vaši návštěvu');
     expect(den).not.toContain('dojeli');

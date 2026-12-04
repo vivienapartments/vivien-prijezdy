@@ -1,5 +1,6 @@
 import { aptRecord } from './guide-data';
 import { jeHodina, zobrazCas } from './odjezd';
+import { sPodpisemNaKonci } from './podpis-zpravy';
 import { PREDMET_SHRNUTI, SHRNUTI_AUTO, SHRNUTI_PESKY } from './shrnuti-texty';
 import type { RezervaceRecord } from './store';
 import { textTelefonu } from './telefon';
@@ -94,15 +95,14 @@ export function textShrnutiZaklad(
 ): string {
   const l = langOk(lang || rec.jazyk);
   const cas = jeHodina(rec.casPrijezdu) ? zobrazCas(rec.casPrijezdu) : '';
-  if (rec.zpusobPrijezdu === 'auto') {
-    const telefon = rec.telefonBrana ? textTelefonu(rec.telefonBrana) : '';
-    const stani = staniApartmanu(rec.apartman);
-    return SHRNUTI_AUTO[l]
-      .replaceAll('{cas}', cas)
-      .replaceAll('{telefon}', telefon)
-      .replaceAll('{stani}', stani);
-  }
-  return SHRNUTI_PESKY[l].replaceAll('{cas}', cas);
+  const telo =
+    rec.zpusobPrijezdu === 'auto'
+      ? SHRNUTI_AUTO[l]
+          .replaceAll('{cas}', cas)
+          .replaceAll('{telefon}', rec.telefonBrana ? textTelefonu(rec.telefonBrana) : '')
+          .replaceAll('{stani}', staniApartmanu(rec.apartman))
+      : SHRNUTI_PESKY[l].replaceAll('{cas}', cas);
+  return sPodpisemNaKonci(telo, 'shrnuti', l);
 }
 
 /**

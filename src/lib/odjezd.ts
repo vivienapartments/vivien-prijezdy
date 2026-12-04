@@ -5,6 +5,7 @@ import { castkaPoplatku, type PoplatekStav } from './poplatek';
 import { priplatekProCas, soucetVyjezdu } from './priplatek-prijezd';
 import type { OdjezdBeh, RezervaceRecord } from './store';
 import type { AptId, GuideLang } from './types';
+import { podpisZpravy } from './podpis-zpravy';
 import { ZPRAVA_ODJEZD } from './zpravy-stupne';
 
 /** Potvrzený příplatek za dřívější příjezd (i když čeká ještě dřívější žádost). */
@@ -380,7 +381,7 @@ export function zpravaOdjezdu(lang: GuideLang | null, polozky: PolozkaDluhu[], o
   const prvni = dluh ? `${a} ${dluh}` : a;
   const dily = [prvni];
   if (odkaz) dily.push(t.odkaz.replace('{odkaz}', odkaz));
-  dily.push(t.podpis);
+  dily.push(podpisZpravy('odjezd', j));
   return dily.join('\n\n');
 }
 

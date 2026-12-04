@@ -270,7 +270,7 @@ describe('odjezd', () => {
     expect(bez).toContain('Běžný odjezd je do 10:00');
     expect(bez).toContain('Čas můžete zadat i tady: https://example.com/pruvodce#pozdejsi');
     expect((bez.match(/https:\/\//g) || []).length).toBe(1);
-    expect(bez.endsWith('Nikol a rodina VIVIEN')).toBe(true);
+    expect(bez.endsWith('\nNikol')).toBe(true);
 
     const jeden = rovne(zpravaOdjezdu('cs', [{ druh: 'poplatek', kc: 400 }], null));
     expect(jeden).toContain('vyrovnáme ještě 400 Kč (poplatek z pobytu).');
