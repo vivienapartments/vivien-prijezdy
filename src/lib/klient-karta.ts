@@ -316,6 +316,23 @@ export async function nactiKlientPodleKodu(
   return nactiKlientPodleId(store, map.id);
 }
 
+export async function zalozKlientKartu(
+  store: ProcessStore,
+  cast: Partial<KlientKarta> & Pick<KlientKarta, 'kod' | 'typ'>,
+): Promise<KlientKarta> {
+  const kod = normalizujKlientKod(cast.kod);
+  if (!kod) throw new Error('kod-prazdny');
+  const exist = await nactiKlientPodleKodu(store, kod);
+  if (exist) throw new Error('kod-obsazen');
+  const karta = prazdnaKarta({
+    ...cast,
+    id: cast.id || novyId(),
+    kod,
+  });
+  await ulozKlientKartu(store, karta);
+  return karta;
+}
+
 export async function nactiKlientPodleTajnehoKlice(
   store: ProcessStore,
   tajny: string,

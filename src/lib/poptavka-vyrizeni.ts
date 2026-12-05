@@ -459,7 +459,7 @@ export function textPotvrditHostovi(
   // Kredit patří za cenu a před větu o průvodci. Podpis a recenze zůstanou na konci.
   const sablona = sablonaSPozdravem(lang, s.potvrzeni);
   const kredit = z.kreditStav === 'vypnuto' || z.kreditStav === 'uvolneno' ? 0 : Math.round(z.kreditKc || 0);
-  const rozdel = sablona.match(/^(.*)\{cena\}\{sleva\}(。|\.)\s*(.*)$/s);
+  const rozdel = sablona.match(/^(.*)\{cena\}\{sleva\}(。|\.)\s*(.*)$/);
   let telo = dopln(sablona, mapa);
   if (kredit > 0 && opts.cenaKc != null && rozdel) {
     const odpocet = odpocetKreditu(opts.cenaKc, kredit);
