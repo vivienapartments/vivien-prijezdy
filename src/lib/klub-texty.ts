@@ -889,6 +889,111 @@ const CEKA = L('čeká', 'pending', {
   fi: 'odottaa',
 });
 
+const PRIJELI = L('přijeli', 'arrived', {
+  de: 'angekommen',
+  pl: 'przyjechali',
+  uk: 'приїхали',
+  'zh-Hant': '已入住',
+  es: 'llegaron',
+  fr: 'arrivés',
+  it: 'arrivati',
+  pt: 'chegaram',
+  sv: 'anlände',
+  hu: 'megérkeztek',
+  da: 'ankommet',
+  fi: 'saapuneet',
+});
+
+const KC_CEKA = L('Kč čeká', 'Kč pending', {
+  de: 'Kč wartet',
+  pl: 'Kč czeka',
+  uk: 'Kč очікує',
+  'zh-Hant': 'Kč 待入帳',
+  es: 'Kč en espera',
+  fr: 'Kč en attente',
+  it: 'Kč in attesa',
+  pt: 'Kč a aguardar',
+  sv: 'Kč väntar',
+  hu: 'Kč vár',
+  da: 'Kč venter',
+  fi: 'Kč odottaa',
+});
+
+const KC_KREDIT = L('Kč kredit', 'Kč credit', {
+  de: 'Kč Guthaben',
+  pl: 'Kč kredyt',
+  uk: 'Kč кредит',
+  'zh-Hant': 'Kč 點數',
+  es: 'Kč crédito',
+  fr: 'Kč crédit',
+  it: 'Kč credito',
+  pt: 'Kč crédito',
+  sv: 'Kč kredit',
+  hu: 'Kč kredit',
+  da: 'Kč kredit',
+  fi: 'Kč krediitti',
+});
+
+const KREDIT_NA_POBYT = L('kredit na váš příští pobyt', 'credit towards your next stay', {
+  de: 'Guthaben für Ihren nächsten Aufenthalt',
+  pl: 'kredyt na następny pobyt',
+  uk: 'кредит на ваше наступне проживання',
+  'zh-Hant': '點數可用於下次入住',
+  es: 'crédito para su próxima estancia',
+  fr: 'crédit pour votre prochain séjour',
+  it: 'credito per il prossimo soggiorno',
+  pt: 'crédito para a próxima estadia',
+  sv: 'kredit för er nästa vistelse',
+  hu: 'kredit a következő tartózkodásra',
+  da: 'kredit til jeres næste ophold',
+  fi: 'krediitti seuraavaan yöpymiseen',
+});
+
+const POUZIT_NA_POBYT = L('Použít na pobyt ›', 'Use on a stay ›', {
+  de: 'Für einen Aufenthalt nutzen ›',
+  pl: 'Użyć na pobyt ›',
+  uk: 'Використати на проживання ›',
+  'zh-Hant': '用於入住 ›',
+  es: 'Usar en una estancia ›',
+  fr: 'Utiliser pour un séjour ›',
+  it: 'Usare per un soggiorno ›',
+  pt: 'Usar numa estadia ›',
+  sv: 'Använd för en vistelse ›',
+  hu: 'Felhasználás tartózkodásra ›',
+  da: 'Brug til et ophold ›',
+  fi: 'Käytä yöpymiseen ›',
+});
+
+const PLATI_DO = L('Platí do {datum}.', 'Valid until {datum}.', {
+  de: 'Gültig bis {datum}.',
+  pl: 'Ważny do {datum}.',
+  uk: 'Діє до {datum}.',
+  'zh-Hant': '有效期至 {datum}。',
+  es: 'Válido hasta el {datum}.',
+  fr: 'Valable jusqu’au {datum}.',
+  it: 'Valido fino al {datum}.',
+  pt: 'Válido até {datum}.',
+  sv: 'Gäller till {datum}.',
+  hu: 'Érvényes eddig: {datum}.',
+  da: 'Gyldig til {datum}.',
+  fi: 'Voimassa {datum} asti.',
+});
+
+const ODECTE_SE = L('odečte se z příštího pobytu', 'comes off your next stay', {
+  de: 'wird vom nächsten Aufenthalt abgezogen',
+  pl: 'odejmie się od następnego pobytu',
+  uk: 'відніметься від наступного проживання',
+  'zh-Hant': '將從下次入住扣除',
+  es: 'se descuenta de la próxima estancia',
+  fr: 'sera déduit du prochain séjour',
+  it: 'si scala dal prossimo soggiorno',
+  pt: 'desconta-se da próxima estadia',
+  sv: 'dras av från nästa vistelse',
+  hu: 'levonjuk a következő tartózkodásból',
+  da: 'trækkes fra næste ophold',
+  fi: 'vähennetään seuraavasta yöpymisestä',
+});
+
 const K_VYPLATE = L('k výplatě', 'to pay out', {
   de: 'zur Auszahlung',
   pl: 'do wypłaty',
@@ -1190,6 +1295,13 @@ export function klubTexty(lang: GuideLang) {
     kredit: t(KREDIT, lang),
     ceka: t(CEKA, lang),
     kVyplate: t(K_VYPLATE, lang),
+    prijeli: t(PRIJELI, lang),
+    kcCeka: t(KC_CEKA, lang),
+    kcKredit: t(KC_KREDIT, lang),
+    kreditNaPobyt: t(KREDIT_NA_POBYT, lang),
+    pouzitNaPobyt: t(POUZIT_NA_POBYT, lang),
+    platiDo: t(PLATI_DO, lang),
+    odecteSe: t(ODECTE_SE, lang),
     vyplaceno: t(VYPLACENO, lang),
     pozadat: t(POZADAT, lang),
     rezervovat: t(REZERVOVAT, lang),

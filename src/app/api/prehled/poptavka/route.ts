@@ -10,6 +10,11 @@ import {
   type PoptavkaZaznam,
 } from '@/lib/poptavka';
 import { spocitejCenuPoptavky, textCenyPoptavky } from '@/lib/poptavka-cena';
+import {
+  nastavVysiKreditu,
+  spotrebujKreditPoptavky,
+  uvolniKreditPoptavky,
+} from '@/lib/kredit-na-pobyt';
 import type { ProcessStore } from '@/lib/store';
 import { formatRozsahPoptavky } from '@/lib/poptavka-texty';
 import {
@@ -175,8 +180,14 @@ async function doplnCenuKdyzChybi(
   }
 }
 
-function detailJson(z: PoptavkaZaznam, cenaText: string) {
+function detailJson(z: PoptavkaZaznam, cenaText: string, kcPoSleve: number | null = null) {
   const noci = nociMezi(z.prijezd, z.odjezd);
+  const kredit =
+    z.kreditStav === 'rezervovano' || z.kreditStav === 'spotrebovano'
+      ? Math.round(z.kreditKc || 0)
+      : 0;
+  const kUhradeKc =
+    kcPoSleve != null && kcPoSleve > 0 ? Math.max(0, Math.round(kcPoSleve) - kredit) : null;
   const aptNazvy = z.blokApt
     ? aptRecord(z.blokApt).nazev.cs
     : z.libovolnyApartman
@@ -193,6 +204,9 @@ function detailJson(z: PoptavkaZaznam, cenaText: string) {
     noci,
     apartman: aptNazvy,
     cena: cenaText,
+    kreditKc: kredit,
+    kUhradeKc,
+    kreditLzeUpravit: z.kreditStav === 'rezervovano',
     odkud: odkudText(z),
     jazyk: z.jazyk,
     poznamka: z.poznamka,
@@ -278,7 +292,7 @@ export async function GET(req: Request) {
     z = sCenou;
   }
   const cena = await cenaPro(z, store);
-  return NextResponse.json({ ok: true, poptavka: detailJson(z, cena.text) }, { headers: noStore });
+  return NextResponse.json({ ok: true, poptavka: detailJson(z, cena.text, cena.kc) }, { headers: noStore });
 }
 
 export async function POST(req: Request) {
@@ -291,6 +305,7 @@ export async function POST(req: Request) {
     kanal?: string;
     kanaly?: unknown;
     email?: string;
+    kreditKc?: number;
   } = {};
   try {
     body = (await req.json()) as typeof body;
@@ -359,6 +374,9 @@ export async function POST(req: Request) {
     }
     if (kanaly.length === 0) return chyba(400, 'Zaškrtněte aspoň jeden kanál.');
     z = await doplnPoptavkuZKarty(z, store);
+    if (z.kreditStav === 'rezervovano' && z.kreditKc && cena.kc != null && z.kreditKc > cena.kc) {
+      z = await nastavVysiKreditu(store, z, cena.kc, cena.kc);
+    }
     zprava = textPotvrditHostovi(z, {
       cenaKc: cena.kc,
       cenaPredKc: cena.kcPred,
@@ -371,7 +389,7 @@ export async function POST(req: Request) {
     const zpravaWaSms = strankaUrl
       ? textPotvrditSOdkazemNaStranku(zprava, strankaUrl)
       : zprava;
-    const detail = detailJson(z, cena.text);
+    const detail = detailJson(z, cena.text, cena.kc);
     for (const k of kanaly) {
       if (k === 'email') {
         const langMail = z.jazyk || 'cs';
@@ -428,6 +446,7 @@ export async function POST(req: Request) {
       pripominkaPosledni: null,
       pripominkaNocniPocet: 0,
     };
+    z = await spotrebujKreditPoptavky(store, z);
     if (strankaUrl) zprava = zpravaWaSms;
     try {
       const { aktualizujStavDoporuceniPodlePoptavky } = await import('@/lib/doporucitel-karta');
@@ -444,6 +463,7 @@ export async function POST(req: Request) {
       pripominkaPosledni: null,
       pripominkaNocniPocet: 0,
     };
+    z = await spotrebujKreditPoptavky(store, z);
   } else if (akce === 'zapsano_bh') {
     z = {
       ...z,
@@ -453,6 +473,7 @@ export async function POST(req: Request) {
       pripominkaPosledni: null,
       pripominkaNocniPocet: 0,
     };
+    z = await spotrebujKreditPoptavky(store, z);
   } else if (akce === 'nejde') {
     if (kanaly.includes('email') && !emailOdeslani.includes('@')) {
       return chyba(400, 'Napište e-mail hosta.');
@@ -460,7 +481,7 @@ export async function POST(req: Request) {
     if (kanaly.length === 0) return chyba(400, 'Zaškrtněte aspoň jeden kanál.');
     const navrh = (body.navrh || '').trim().slice(0, 500);
     zprava = textNejdeHostovi(z, navrh);
-    const detail = detailJson(z, cena.text);
+    const detail = detailJson(z, cena.text, cena.kc);
     for (const k of kanaly) {
       if (k === 'email') {
         const langMail = z.jazyk || 'cs';
@@ -505,6 +526,7 @@ export async function POST(req: Request) {
       odkazy[k] = o.href;
       if (!odkaz) odkaz = o.href;
     }
+    z = await uvolniKreditPoptavky(store, z);
     z = {
       ...z,
       email: emailOdeslani.includes('@') ? emailOdeslani : z.email || null,
@@ -537,7 +559,8 @@ export async function POST(req: Request) {
       pripominkaNocniPocet: 0,
     };
   } else if (akce === 'do_vyrizenych') {
-    /* Archiv: pryč z nevyřízených, uvolní termín, bez zprávy hostovi. */
+    /* Archiv: pryč z nevyřízených, uvolní termín, bez zprávy hostovi. Kredit vrátit. */
+    z = await uvolniKreditPoptavky(store, z);
     z = {
       ...z,
       stav: 'hotovo',
@@ -554,13 +577,21 @@ export async function POST(req: Request) {
       pripominkaPosledni: new Date().toISOString(),
       pripominkaNocniPocet: 0,
     };
+  } else if (akce === 'kredit') {
+    const chce = Math.max(0, Math.round(Number(body.kreditKc) || 0));
+    z = await nastavVysiKreditu(store, z, chce, cena.kc || 0);
   } else if (akce === 'smazat') {
-    /* Stejně jako Nejde: uvolnit kredit doporučiteli, pak vyhodit řádek. */
+    /* Stejně jako Nejde: uvolnit kredit doporučiteli i kredit hosta, pak vyhodit řádek. */
     try {
       const { aktualizujStavDoporuceniPodlePoptavky } = await import('@/lib/doporucitel-karta');
       await aktualizujStavDoporuceniPodlePoptavky(store, id, 'storno');
     } catch {
       /* doporučitel */
+    }
+    try {
+      await uvolniKreditPoptavky(store, z);
+    } catch {
+      /* kredit hosta */
     }
     const bez = seznam.filter((x) => x.id !== id);
     await store.ulozPoptavky(bez);
@@ -594,7 +625,7 @@ export async function POST(req: Request) {
   return NextResponse.json(
     {
       ok: true,
-      poptavka: detailJson(z, cena.text),
+      poptavka: detailJson(z, cena.text, cena.kc),
       odkaz,
       odkazy,
       zprava,

@@ -108,6 +108,8 @@ export async function POST(request: Request): Promise<NextResponse> {
     await upozorniOdjezdy(store).catch(() => undefined);
     await upozorniDnes(store).catch(() => undefined);
     await zpracujPoptavkyPripominky(store).catch(() => undefined);
+    const { odesliOdlozeneKreditZpravy } = await import('@/lib/kredit-zprava');
+    await odesliOdlozeneKreditZpravy(store).catch(() => undefined);
     await obnovIcalKdyzStary(store).catch(() => undefined);
     await upozorniChybejiciCeny(store).catch(() => undefined);
     zapisSpotrebu(store);
@@ -142,6 +144,8 @@ export async function POST(request: Request): Promise<NextResponse> {
     await upozorniOdjezdy(store).catch(() => undefined);
     await upozorniDnes(store).catch(() => undefined);
     await zpracujPoptavkyPripominky(store).catch(() => undefined);
+    const { odesliOdlozeneKreditZpravy } = await import('@/lib/kredit-zprava');
+    await odesliOdlozeneKreditZpravy(store).catch(() => undefined);
     await obnovIcalKdyzStary(store).catch(() => undefined);
     await upozorniChybejiciCeny(store).catch(() => undefined);
     return NextResponse.json({ ok: false, error: message }, { status: 500 });

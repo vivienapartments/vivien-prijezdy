@@ -59,6 +59,8 @@ export type KlientKredit = {
   platnostDo: string;
   zdroj: string;
   pouzito: number;
+  /** Drží otevřená poptávka, ať stejný kredit nejde použít dvakrát. */
+  rezervovano?: number;
 };
 
 export type KlientUtrataRucne = {
@@ -269,7 +271,10 @@ async function ulozIndexy(store: ProcessStore, karta: KlientKarta): Promise<void
 export async function ulozKlientKartu(store: ProcessStore, karta: KlientKarta): Promise<void> {
   const pravidla = await nactiKlubPravidla(store);
   karta.urovenId = urovenZUtraty(karta.utrataKc, pravidla).id;
-  karta.kreditKc = karta.kredit.reduce((s, k) => s + Math.max(0, k.castka - k.pouzito), 0);
+  karta.kreditKc = karta.kredit.reduce(
+    (s, k) => s + Math.max(0, k.castka - k.pouzito - (k.rezervovano || 0)),
+    0,
+  );
   await setJson(store, `klient:${karta.id}`, karta);
   await ulozIndexy(store, karta);
   await pridejDoSeznamu(store, karta.id);

@@ -97,6 +97,18 @@ export type DoporucitelKarta = {
   };
   poznamka: string;
   zalozil: string;
+  /**
+   * E-mail o připsání kreditu, který ještě neodešel.
+   * poslatPo = den, od kdy smí odejít (den po odjezdu, když doporučitel sám bydlí).
+   */
+  kreditZprava?: {
+    castka: number;
+    kamarad: string;
+    osloveni: string;
+    platnostDo: string;
+    tajnyKlic: string;
+    poslatPo: string;
+  } | null;
 };
 
 export type UdajeDoporucitele = {
@@ -243,6 +255,7 @@ function prazdnaKarta(cast: Partial<DoporucitelKarta> & Pick<DoporucitelKarta, '
     },
     poznamka: cast.poznamka || '',
     zalozil: cast.zalozil || '',
+    kreditZprava: cast.kreditZprava ?? null,
   };
 }
 
@@ -267,6 +280,44 @@ async function pridejDoSeznamu(store: ProcessStore, kod: string): Promise<void> 
     list.unshift(kod);
     await setJson(store, 'dop-seznam', list.slice(0, 2000));
   }
+}
+
+const FRONTA_KREDIT_ZPRAV = 'kredit-zpravy-fronta';
+
+export async function poznacKreditZpravu(
+  store: ProcessStore,
+  kod: string,
+  zprava: NonNullable<DoporucitelKarta['kreditZprava']>,
+): Promise<void> {
+  const karta = await nactiKartuPodleKodu(store, kod);
+  if (!karta) return;
+  karta.kreditZprava = zprava;
+  await ulozKartu(store, karta);
+  const list = (await getJson<string[]>(store, FRONTA_KREDIT_ZPRAV)) || [];
+  if (!list.includes(kod)) {
+    list.push(kod);
+    await setJson(store, FRONTA_KREDIT_ZPRAV, list.slice(-500));
+  }
+}
+
+export async function smazKreditZpravu(store: ProcessStore, kod: string): Promise<void> {
+  const karta = await nactiKartuPodleKodu(store, kod);
+  if (karta?.kreditZprava) {
+    karta.kreditZprava = null;
+    await ulozKartu(store, karta);
+  }
+  const list = ((await getJson<string[]>(store, FRONTA_KREDIT_ZPRAV)) || []).filter((k) => k !== kod);
+  await setJson(store, FRONTA_KREDIT_ZPRAV, list);
+}
+
+export async function cekajiciKreditZpravy(store: ProcessStore): Promise<DoporucitelKarta[]> {
+  const list = (await getJson<string[]>(store, FRONTA_KREDIT_ZPRAV)) || [];
+  const out: DoporucitelKarta[] = [];
+  for (const kod of list) {
+    const karta = await nactiKartuPodleKodu(store, kod);
+    if (karta?.kreditZprava) out.push(karta);
+  }
+  return out;
 }
 
 export async function ulozKartu(store: ProcessStore, karta: DoporucitelKarta): Promise<void> {

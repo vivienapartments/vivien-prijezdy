@@ -25,6 +25,8 @@ type Props = {
     k?: string;
     lang?: string;
     zkouska?: string;
+    kredit?: string;
+    krok?: string;
   }>;
 };
 
@@ -187,6 +189,12 @@ export default async function PoptavkaPage({ searchParams }: Props) {
     klub = PRAZDNY_KLUB_POPTAVKA;
   }
 
+  /** Náhled věty o kreditu bez ostrých dat. Jen suchý běh, nic se neukládá. */
+  if (suchyBeh) {
+    const kc = Math.round(Number(q.kredit || ''));
+    if (kc > 0) klub = { ...klub, zapnuto: true, kreditKc: kc };
+  }
+
   return (
     <PoptavkaForm
       lang={lang}
@@ -202,6 +210,9 @@ export default async function PoptavkaPage({ searchParams }: Props) {
       telefon={telefon}
       suchyBeh={suchyBeh}
       klub={klub}
+      nahledKrok={
+        suchyBeh && (q.krok === 'apartmany' || q.krok === 'kontakt') ? q.krok : undefined
+      }
     />
   );
 }

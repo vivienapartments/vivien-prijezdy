@@ -1083,6 +1083,8 @@ async function zpracujInterni(mail: InboxMail, store: ProcessStore, now: string)
     try {
       await stornujOsobniDoporuceniRezervace(store, id);
       await stornujDoporuceniNavazanaNaRezervaci(store, id, rec.poptavkaId);
+      const { uvolniKreditPodleRezervace } = await import('./kredit-na-pobyt');
+      await uvolniKreditPodleRezervace(store, id, rec.poptavkaId);
     } catch {
       /* storno doporučení nesmí shodit zrušení */
     }

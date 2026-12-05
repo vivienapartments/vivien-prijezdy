@@ -1,16 +1,13 @@
 /**
- * Dvě veřejné adresy (stejná aplikace na Vercelu), až budou na projektu napojené:
- * - klub = poptávka, VIVIEN Club na ploše
- * - příjezd = odkaz na průvodce z e-mailu
- *
- * Teď club/prijezd na Vercelu ještě nejsou (DEPLOYMENT_NOT_FOUND).
- * Bez env i při env nastaveném na club/prijezd tedy vercel.app, ať hostům odkazy fungují.
+ * Dvě veřejné adresy (stejná aplikace na Vercelu):
+ * - klub = poptávka, karta, tip kamarádovi (club.vivienapartments.cz běží)
+ * - příjezd = odkaz na průvodce z e-mailu (zatím vercel.app, doména příjezdu není napojená)
  */
 export const ADRESA_KLUB = 'https://club.vivienapartments.cz';
 export const ADRESA_PRUJEZD = 'https://prijezd.vivienapartments.cz';
 export const OSTRA_ADRESA_ZALOHA = 'https://vivien-prijezdy-six.vercel.app';
 
-/** @deprecated použij adresaKlub() — zatím vercel.app, dokud club neběží */
+/** @deprecated použij adresaKlub() */
 export const OSTRA_ADRESA = OSTRA_ADRESA_ZALOHA;
 
 function zEnv(klic: string): string {
@@ -21,11 +18,11 @@ function jeLokalni(url: string): boolean {
   return url.includes('127.0.0.1') || url.includes('localhost');
 }
 
-/** Domény ještě nejsou napojené na projekt (Vercel: DEPLOYMENT_NOT_FOUND). */
+/** Příjezdová doména ještě není napojená. Klub (poptávka, karta) už běží. */
 export function domenaJesteNebezi(url: string): boolean {
   try {
     const h = new URL(url).hostname.toLowerCase();
-    return h === 'prijezd.vivienapartments.cz' || h === 'club.vivienapartments.cz';
+    return h === 'prijezd.vivienapartments.cz';
   } catch {
     return false;
   }
@@ -46,12 +43,13 @@ function adresaPreviewNasazeni(): string | null {
   return `https://${u}`;
 }
 
-/** Poptávka, tip kamarádovi, klub na ploše. Env: NEXT_PUBLIC_KLUB_URL nebo NEXT_PUBLIC_BASE_URL. */
+/** Poptávka, tip kamarádovi, karta klubu. Na Preview zůstane adresa toho nasazení. */
 export function adresaKlub(): string {
   const preview = adresaPreviewNasazeni();
   if (preview) return preview;
   const z = zEnv('NEXT_PUBLIC_KLUB_URL') || zEnv('NEXT_PUBLIC_BASE_URL');
-  return ostráNeboZaloha(z);
+  if (!z || jeLokalni(z) || domenaJesteNebezi(z)) return ADRESA_KLUB;
+  return z;
 }
 
 /** Průvodce z e-mailu. Env: PRUVODCE_BASE_URL. */
@@ -67,7 +65,7 @@ export function verejnaAdresa(): string {
 }
 
 /**
- * Když odkaz míří na club/prijezd (ještě neběží), přepíše origin na vercel.app.
+ * Odkaz na příjezd (průvodce) přepíše na vercel.app. Odkaz na klub nechá.
  * Cestu, query i hash nechá.
  */
 export function opravVerejnyOdkaz(url: string): string {

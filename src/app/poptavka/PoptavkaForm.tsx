@@ -65,10 +65,10 @@ import {
   VYCHOZI_KLUB_PRAVIDLA,
 } from '@/lib/klub-pravidla';
 import {
-  cenaPoKreditu,
   textSlevyPobytu,
   type SlevaDuvod,
 } from '@/lib/klub-poptavka-sleva';
+import { castiRozpisuCeny, kUhradeVcPoplatku } from '@/lib/kredit-na-pobyt-text';
 import {
   PRAZDNY_KLUB_POPTAVKA,
   type KlubPoptavkaKontext,
@@ -96,7 +96,27 @@ export type PoptavkaVstupni = {
   suchyBeh?: boolean;
   /** Klub (dávka 4). Při vypnutém klubu se ignoruje. */
   klub?: KlubPoptavkaKontext;
+  /** Jen suchý běh. Reálný host začíná na kalendáři. */
+  nahledKrok?: 'apartmany' | 'kontakt';
 };
+
+function uzelCenyPobytu(
+  suma: number,
+  seSlevou: number,
+  sleva: boolean,
+  kreditKc: number,
+  vzdyTucne: boolean,
+): ReactNode {
+  const po = kreditKc > 0 ? kUhradeVcPoplatku(seSlevou, kreditKc, 0).uhrada : seSlevou;
+  if (sleva && seSlevou !== suma) {
+    return (
+      <>
+        <s className="pp__chytry-skrt">{formatKc(suma)}</s> <b>{formatKc(po)}</b>
+      </>
+    );
+  }
+  return vzdyTucne ? <b>{formatKc(po)}</b> : formatKc(po);
+}
 
 type Krok = 'termin' | 'zpusob' | 'apartmany' | 'pruvodce' | 'kontakt';
 type GalerieZpet = 'apartmany' | 'pruvodce';
@@ -119,15 +139,21 @@ export function PoptavkaForm(props: PoptavkaVstupni) {
   const kal = usePoptavkaKalendar();
   const firma = props.zdroj === 'firma';
   const ukazCeny = kal.cenyZapnuto && !firma;
-  const [pouzitKredit, setPouzitKredit] = useState(false);
   const t = poptavkaTexty(lang, props.zdroj, kal.cenyZapnuto);
   const kt = kalendarTexty(lang);
   const uiDop = doporucitel ? doporucitelUiTexty(lang) : null;
   const webLang = webLangKod(lang);
   const dnes = ymdDnesPraha();
-  const [krok, setKrok] = useState<Krok>('termin');
-  const [prijezd, setPrijezd] = useState('');
-  const [odjezd, setOdjezd] = useState('');
+  const ukazKredit = suchyBeh && klub.kreditKc > 0;
+  const startKrok: Krok =
+    ukazKredit && props.nahledKrok === 'apartmany'
+      ? 'apartmany'
+      : ukazKredit
+        ? 'kontakt'
+        : 'termin';
+  const [krok, setKrok] = useState<Krok>(startKrok);
+  const [prijezd, setPrijezd] = useState(ukazKredit ? '2027-01-02' : '');
+  const [odjezd, setOdjezd] = useState(ukazKredit ? '2027-01-05' : '');
   const noci = useMemo(
     () => (prijezd && odjezd ? nociPobytu(prijezd, odjezd).length : 0),
     [prijezd, odjezd],
@@ -175,7 +201,7 @@ export function PoptavkaForm(props: PoptavkaVstupni) {
   const slevaPct = slevaInfo.pct;
   const slevaCesty = slevaPct > 0;
   const [zpusob, setZpusob] = useState<'doporucit' | 'vybrat' | 'pruvodce' | null>(null);
-  const [apts, setApts] = useState<AptId[]>([]);
+  const [apts, setApts] = useState<AptId[]>(ukazKredit ? ['V1'] : []);
   const [jmeno, setJmeno] = useState(props.jmeno);
   const [telefon, setTelefon] = useState(props.telefon);
   const [telefonChyba, setTelefonChyba] = useState(false);
@@ -334,6 +360,7 @@ export function PoptavkaForm(props: PoptavkaVstupni) {
   }, [doporucitel, props.doporucitelKod]);
 
   useEffect(() => {
+    if (suchyBeh && klub.kreditKc > 0) return;
     const k = nactiKoncept(konceptKlic);
     if (k) {
       setKrok(k.krok);
@@ -542,6 +569,23 @@ export function PoptavkaForm(props: PoptavkaVstupni) {
     ukazCeny && prijezd && odjezd
       ? kal.cenaProVyber(prijezd, odjezd, apts, libovolny, slevaPct)
       : null;
+  const rozpisCasti =
+    klub.kreditKc > 0 && cenaVyberu
+      ? (() => {
+          const slevaKc = Math.max(0, Math.round(cenaVyberu.suma) - Math.round(cenaVyberu.seSlevou));
+          const { odpocet, uhrada } = kUhradeVcPoplatku(cenaVyberu.seSlevou, klub.kreditKc, 0);
+          if (odpocet <= 0) return null;
+          return castiRozpisuCeny(lang, {
+            cenaPred: cenaVyberu.suma,
+            slevaPct,
+            slevaKc: slevaCesty ? slevaKc : 0,
+            kreditKc: odpocet,
+            kUhrade: uhrada,
+          });
+        })()
+      : null;
+  const cenaPoKreditu = (seSlevou: number) =>
+    klub.kreditKc > 0 ? kUhradeVcPoplatku(seSlevou, klub.kreditKc, 0).uhrada : seSlevou;
   const nociPocet = prijezd && odjezd ? nociPobytu(prijezd, odjezd).length : 0;
   const cenaGalerie =
     ukazCeny && prijezd && odjezd && galerieAptId
@@ -601,8 +645,6 @@ export function PoptavkaForm(props: PoptavkaVstupni) {
           kanal,
           zkouska: suchyBeh || undefined,
           slevaPct: slevaPct > 0 ? slevaPct : undefined,
-          pouzitKredit: pouzitKredit || undefined,
-          kreditKc: pouzitKredit ? klub.kreditKc : undefined,
         }),
       });
       const json = (await res.json()) as {
@@ -859,6 +901,13 @@ export function PoptavkaForm(props: PoptavkaVstupni) {
               ) : null}
             </p>
             {vernost ? <PoptavkaPlochaTlacitko sTelefonem /> : null}
+            {rozpisCasti ? (
+              <p className="pp__sleva pp__sleva--kontakt">
+                {rozpisCasti.slice(0, -1).join(' · ')}
+                {' · '}
+                <b>{rozpisCasti[rozpisCasti.length - 1]}</b>
+              </p>
+            ) : null}
           </>
         ) : (
           <>
@@ -884,8 +933,16 @@ export function PoptavkaForm(props: PoptavkaVstupni) {
                   labelOdjezd={t.odjezd}
                   ukazCeny={ukazCeny}
                   sleva={slevaCesty}
-                  cenaSuma={cenaVyberu?.suma ?? null}
-                  cenaSeSlevou={cenaVyberu?.seSlevou ?? null}
+                  cenaSuma={
+                    cenaVyberu
+                      ? slevaCesty
+                        ? cenaVyberu.suma
+                        : cenaPoKreditu(cenaVyberu.seSlevou)
+                      : null
+                  }
+                  cenaSeSlevou={
+                    cenaVyberu && slevaCesty ? cenaPoKreditu(cenaVyberu.seSlevou) : null
+                  }
                   daleLabel={t.dale}
                   onDale={() => {
                     if (overTermin()) jdiNaKrok('zpusob');
@@ -1050,15 +1107,12 @@ export function PoptavkaForm(props: PoptavkaVstupni) {
                                   <p className="pp__vysledek-karta-nazev">{nazevApt(id)}</p>
                                   {cenaApt ? (
                                     <p className="pp__vysledek-karta-cena">
-                                      {slevaCesty && cenaApt.seSlevou !== cenaApt.suma ? (
-                                        <>
-                                          <s className="pp__chytry-skrt">
-                                            {formatKc(cenaApt.suma)}
-                                          </s>{' '}
-                                          <b>{formatKc(cenaApt.seSlevou)}</b>
-                                        </>
-                                      ) : (
-                                        <b>{formatKc(cenaApt.suma)}</b>
+                                      {uzelCenyPobytu(
+                                        cenaApt.suma,
+                                        cenaApt.seSlevou,
+                                        slevaCesty,
+                                        klub.kreditKc,
+                                        true,
                                       )}{' '}
                                       {kt.zaPobyt}
                                     </p>
@@ -1230,13 +1284,12 @@ export function PoptavkaForm(props: PoptavkaVstupni) {
                             <span className="pp__dlazdice-obsazeno">{kt.obsazeno}</span>
                           ) : cenaApt ? (
                             <span className="pp__dlazdice-cena">
-                              {slevaCesty && cenaApt.seSlevou !== cenaApt.suma ? (
-                                <>
-                                  <s className="pp__chytry-skrt">{formatKc(cenaApt.suma)}</s>{' '}
-                                  <b>{formatKc(cenaApt.seSlevou)}</b>
-                                </>
-                              ) : (
-                                formatKc(cenaApt.suma)
+                              {uzelCenyPobytu(
+                                cenaApt.suma,
+                                cenaApt.seSlevou,
+                                slevaCesty,
+                                klub.kreditKc,
+                                false,
                               )}{' '}
                               {kt.zaPobyt}
                             </span>
@@ -1292,13 +1345,12 @@ export function PoptavkaForm(props: PoptavkaVstupni) {
                         {ukazCeny && cenaVyberu ? (
                           <span className="pp__maly-zbytek">
                             {'\u00a0·\u00a0'}
-                            {slevaCesty && cenaVyberu.seSlevou !== cenaVyberu.suma ? (
-                              <>
-                                <s className="pp__chytry-skrt">{formatKc(cenaVyberu.suma)}</s>{' '}
-                                <b>{formatKc(cenaVyberu.seSlevou)}</b>
-                              </>
-                            ) : (
-                              formatKc(cenaVyberu.suma)
+                            {uzelCenyPobytu(
+                              cenaVyberu.suma,
+                              cenaVyberu.seSlevou,
+                              slevaCesty,
+                              klub.kreditKc,
+                              false,
                             )}
                           </span>
                         ) : null}
@@ -1318,21 +1370,12 @@ export function PoptavkaForm(props: PoptavkaVstupni) {
                 {klub.zapnuto && slevaInfo.text ? (
                   <p className="pp__sleva pp__sleva--kontakt">{slevaInfo.text}</p>
                 ) : null}
-                {klub.zapnuto && klub.kreditKc > 0 ? (
-                  <label className="pp__kredit">
-                    <input
-                      type="checkbox"
-                      checked={pouzitKredit}
-                      onChange={(e) => setPouzitKredit(e.target.checked)}
-                    />
-                    {`Použít kredit (${klub.kreditKc}\u00a0Kč)`}
-                    {pouzitKredit && ukazCeny && cenaVyberu ? (
-                      <span className="pp__kredit-po">
-                        {' '}
-                        → {formatKc(cenaPoKreditu(cenaVyberu.seSlevou, klub.kreditKc, true))}
-                      </span>
-                    ) : null}
-                  </label>
+                {rozpisCasti ? (
+                  <p className="pp__sleva pp__sleva--kontakt">
+                    {rozpisCasti.slice(0, -1).join(' · ')}
+                    {' · '}
+                    <b>{rozpisCasti[rozpisCasti.length - 1]}</b>
+                  </p>
                 ) : null}
                 <label>
                   {t.jmeno}
@@ -1606,13 +1649,12 @@ export function PoptavkaForm(props: PoptavkaVstupni) {
               <p className="pp__lightbox-cena">
                 {tvarNoci(nociPocet, lang)}
                 {' · '}
-                {slevaCesty && cenaGalerie.seSlevou !== cenaGalerie.suma ? (
-                  <>
-                    <s className="pp__chytry-skrt">{formatKc(cenaGalerie.suma)}</s>{' '}
-                    <b>{formatKc(cenaGalerie.seSlevou)}</b>
-                  </>
-                ) : (
-                  <b>{formatKc(cenaGalerie.suma)}</b>
+                {uzelCenyPobytu(
+                  cenaGalerie.suma,
+                  cenaGalerie.seSlevou,
+                  slevaCesty,
+                  klub.kreditKc,
+                  true,
                 )}{' '}
                 {kt.zaPobyt}
               </p>

@@ -346,7 +346,8 @@ export default function DoporucitelKartaPage() {
             </div>
             <div>
               <strong>{karta.penize.kVyplate}</strong>
-              <span>k výplatě</span>
+              <span>Kč kredit</span>
+              <small>odečte se z příštího pobytu</small>
             </div>
           </div>
 
@@ -365,7 +366,7 @@ export default function DoporucitelKartaPage() {
             ))}
           </ul>
 
-          {karta.penize.kVyplate > 0 ? (
+          {process.env.NEXT_PUBLIC_KLUB_VYPLATY === '1' && karta.penize.kVyplate > 0 ? (
             <button type="button" className="dop-cta" disabled={cekam} onClick={() => void pozadatVyplatu()}>
               Požádat o výplatu
             </button>

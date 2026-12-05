@@ -5,8 +5,11 @@
 
 import type { KlientKarta, KlientRole } from './klient-karta';
 import { VYCHOZI_KLUB_PRAVIDLA, urovenZUtraty } from './klub-pravidla';
-import { klubVyplatyZapnuto } from './klub-odmena';
 import type { GuideLang } from './types';
+
+function klubVyplatyZapnuto(): boolean {
+  return String(process.env.KLUB_VYPLATY || '0').trim() === '1';
+}
 
 export type KlubUkazkaId =
   | 'ukazka-host'
@@ -44,6 +47,8 @@ export type KlubPobytRadek = {
   barva?: KlubPobytBarva;
   /** Text vpravo na kartě (započítáno / čeká…). */
   stavText?: string;
+  /** Kredit z doporučení odečtený z tohoto pobytu. */
+  kreditUplatnenKc?: number;
 };
 
 export type KlubPratelRadek = {
@@ -101,6 +106,8 @@ export type KlubKartaPohled = {
   dnesOdjezdPredPredanim: boolean;
   /** Firmy: výplata jen když KLUB_VYPLATY=1. Osoby nikdy. */
   vyplatyZapnuto: boolean;
+  /** Nejbližší konec kreditu, který ještě jde použít. */
+  kreditPlatnostDo: string | null;
 };
 
 const UROVNE = VYCHOZI_KLUB_PRAVIDLA.urovne;
@@ -784,13 +791,13 @@ export function pohledZKarty(
             stavText: 'čeká',
           },
           {
-            nadpis: '6.–7. 11. 2026',
+            nadpis: '6.–7. 11. 2026 · Jemná harmonie',
             podnadpis: 'započítáno',
             barva: 'zapocteno',
             stavText: 'započítáno',
           },
           {
-            nadpis: '1.–5. 11. 2026',
+            nadpis: '1.–5. 11. 2026 · Večerní elegance',
             podnadpis: 'započítáno',
             barva: 'zapocteno',
             stavText: 'započítáno',
@@ -799,19 +806,20 @@ export function pohledZKarty(
       } else if (jenPo) {
         pobyty = [
           {
-            nadpis: '23.–26. 11. 2026',
+            nadpis: '23.–26. 11. 2026 · Zlatá rovnováha',
+            podnadpis: 'započítáno',
+            barva: 'zapocteno',
+            stavText: 'započítáno',
+            kreditUplatnenKc: kid === 'ukazka-host-po' ? 300 : undefined,
+          },
+          {
+            nadpis: '6.–7. 11. 2026 · Jemná harmonie',
             podnadpis: 'započítáno',
             barva: 'zapocteno',
             stavText: 'započítáno',
           },
           {
-            nadpis: '6.–7. 11. 2026',
-            podnadpis: 'započítáno',
-            barva: 'zapocteno',
-            stavText: 'započítáno',
-          },
-          {
-            nadpis: '1.–5. 11. 2026',
+            nadpis: '1.–5. 11. 2026 · Večerní elegance',
             podnadpis: 'započítáno',
             barva: 'zapocteno',
             stavText: 'započítáno',
@@ -934,7 +942,17 @@ export function pohledZKarty(
     pristiPrijezdYmd,
     dnesOdjezdPredPredanim: false,
     vyplatyZapnuto: pohled === 'firma' && klubVyplatyZapnuto(),
+    kreditPlatnostDo:
+      nejblizsiPlatnostKreditu(karta) || (ukazka && kreditKc > 0 && !bookingRezim ? '2028-06-30' : null),
   };
+}
+
+function nejblizsiPlatnostKreditu(karta: KlientKarta): string | null {
+  const dny = (karta.kredit || [])
+    .filter((k) => k.castka - k.pouzito - (k.rezervovano || 0) > 0 && k.platnostDo)
+    .map((k) => k.platnostDo)
+    .sort();
+  return dny[0] || null;
 }
 
 /** Pohled z Preview BH seedu / TEST hostů. */

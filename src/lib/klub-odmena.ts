@@ -13,8 +13,10 @@ import {
 } from './doporucitel-karta';
 import {
   nactiKlientPodleId,
+  nactiKlientPodleKodu,
   nactiKlubPravidla,
   ulozKlientKartu,
+  zalozKlientKartu,
   type KlientKredit,
 } from './klient-karta';
 import { klubZapnut } from './klub-klic';
@@ -137,7 +139,7 @@ export function kredityBlizkoVyprseni(
   const out: { id: string; zbyvaKc: number; vyprsi: string }[] = [];
   const dnes = new Date(`${dnesYmd}T12:00:00Z`).getTime();
   for (const k of kredit) {
-    const zbyva = Math.max(0, k.castka - k.pouzito);
+    const zbyva = Math.max(0, k.castka - k.pouzito - (k.rezervovano || 0));
     if (zbyva <= 0) continue;
     const vyprsi = (k.platnostDo || '').trim();
     if (!/^\d{4}-\d{2}-\d{2}$/.test(vyprsi)) continue;
@@ -203,37 +205,139 @@ export async function pridejOdmenuPoPredani(
       .filter((x): x is string => Boolean(x))
       .sort()[0] || null;
   const pct = pctOdmenyProPobyt(jePrvni, prvniYmd, rec.odjezd || rec.prijezd || '', pravidla);
-  const cena = typeof rec.cenaPobytu === 'number' ? rec.cenaPobytu : 0;
-  const castka = pct > 0 ? spocitejOdmenu(cena, pct) : 0;
+  const cenaZaplacena = typeof rec.cenaPobytu === 'number' ? rec.cenaPobytu : 0;
+  const cenaPred = await zakladOdmenyPredSlevou(store, rec, cenaZaplacena);
+  const castka = pct > 0 ? spocitejOdmenu(cenaPred, pct) : 0;
   if (castka <= 0) return { ok: false, castka: 0, kod: kartaKod, duvod: 'nula' };
 
-  const uz = karta.doporuceni.some(
-    (d) => d.rezervaceId === rec.rezervace && (d.stav === 'pripsano' || d.stav === 'vyplaceno'),
-  );
-  if (uz) return { ok: true, castka: 0, kod: kartaKod, duvod: 'duplicita' };
+  const idx = indexRadkuOdmeny(karta, rec);
+  if (idx >= 0) {
+    const d = karta.doporuceni[idx];
+    if (d.stav === 'pripsano' || d.stav === 'vyplaceno') {
+      return { ok: true, castka: 0, kod: kartaKod, duvod: 'duplicita' };
+    }
+    if (d.stav === 'storno' || d.stav === 'nesplnuje') {
+      return { ok: false, castka: 0, kod: kartaKod, duvod: 'storno' };
+    }
+    if (d.odmena > 0 && (d.stav === 'poptavka' || d.stav === 'potvrzeno' || d.stav === 'pobyt-probehl')) {
+      karta.penize.ceka = Math.max(0, karta.penize.ceka - d.odmena);
+    }
+    d.stav = 'pripsano';
+    d.rezervaceId = rec.rezervace;
+    d.poptavkaId = d.poptavkaId || rec.poptavkaId || null;
+    d.cenaPredSlevou = cenaPred;
+    d.odmena = castka;
+    d.slevaKamarada =
+      cenaPred > cenaZaplacena && cenaZaplacena > 0 ? Math.round(cenaPred - cenaZaplacena) : d.slevaKamarada;
+    d.odjezd = rec.odjezd || d.odjezd;
+    karta.doporuceni[idx] = d;
+    karta.statistiky.probehle += 1;
+    const info = await zapisOdmenu(store, karta, castka, `odmena rez:${rec.rezervace}`, pravidla);
+    await ohlasKredit(store, karta, castka, d.krestniJmenoKamarada || prvniJmeno(rec), info);
+    return { ok: true, castka, kod: kartaKod };
+  }
 
   const rad: DoporuceniNaKarte = {
     id: `dr${randomBytes(4).toString('hex')}`,
     krestniJmenoKamarada: (rec.jmeno || '').trim().split(/\s+/)[0] || '',
     kanal: 'neznamy',
-    poptavkaId: null,
+    poptavkaId: rec.poptavkaId || null,
     rezervaceId: rec.rezervace,
     datumPoptavky: new Date().toISOString(),
     termin: rec.prijezd && rec.odjezd ? `${rec.prijezd}→${rec.odjezd}` : '',
     apartman: rec.apartman || null,
-    cenaPredSlevou: cena,
-    slevaKamarada: null,
+    cenaPredSlevou: cenaPred,
+    slevaKamarada:
+      cenaPred > cenaZaplacena && cenaZaplacena > 0 ? Math.round(cenaPred - cenaZaplacena) : null,
     odmena: castka,
     stav: 'pripsano',
     odjezd: rec.odjezd || null,
   };
   karta.doporuceni = [rad, ...karta.doporuceni];
   karta.statistiky.probehle += 1;
-  karta.penize.kVyplate += castka;
-  await ulozKartu(store, karta);
-
-  await pridejKreditKlientovi(store, karta, castka, `odmena rez:${rec.rezervace}`, pravidla);
+  const info = await zapisOdmenu(store, karta, castka, `odmena rez:${rec.rezervace}`, pravidla);
+  await ohlasKredit(store, karta, castka, rad.krestniJmenoKamarada || prvniJmeno(rec), info);
   return { ok: true, castka, kod: kartaKod };
+}
+
+function prvniJmeno(rec: RezervaceRecord): string {
+  return (rec.krestni || rec.jmeno || '').trim().split(/\s+/)[0] || '';
+}
+
+async function ohlasKredit(
+  store: ProcessStore,
+  karta: DoporucitelKarta,
+  castka: number,
+  kamarad: string,
+  info: { platnostDo: string; tajnyKlic: string } | null,
+): Promise<void> {
+  if (!info || castka <= 0) return;
+  try {
+    const { ohlasNovyKredit } = await import('./kredit-zprava');
+    await ohlasNovyKredit(store, karta, {
+      castka,
+      kamarad,
+      platnostDo: info.platnostDo,
+      tajnyKlic: info.tajnyKlic,
+    });
+  } catch {
+    /* e-mail nesmí shodit připsání kreditu */
+  }
+}
+
+/**
+ * Základ odměny je cena ubytování před slevou kamaráda, bez městského poplatku.
+ * cenaPobytu z Better Hotelu je to, co kamarád zaplatil (už po slevě).
+ * Když poptávka má cenu před slevou, bereme tu. Příklad: 6 000 před slevou, zaplaceno 5 700, kredit 300.
+ */
+export async function zakladOdmenyPredSlevou(
+  store: ProcessStore,
+  rec: Pick<RezervaceRecord, 'poptavkaId'>,
+  cenaZaplacena: number,
+): Promise<number> {
+  if (rec.poptavkaId) {
+    const seznam = await store.listPoptavky();
+    const pop = seznam.find((p) => p.id === rec.poptavkaId);
+    if (pop?.cenaKc && pop.cenaKc > 0) return Math.round(pop.cenaKc);
+  }
+  return Math.max(0, Math.round(cenaZaplacena || 0));
+}
+
+function indexRadkuOdmeny(karta: DoporucitelKarta, rec: RezervaceRecord): number {
+  const podleRez = karta.doporuceni.findIndex((d) => d.rezervaceId && d.rezervaceId === rec.rezervace);
+  if (podleRez >= 0) return podleRez;
+  if (rec.poptavkaId) {
+    const podlePopt = karta.doporuceni.findIndex((d) => d.poptavkaId === rec.poptavkaId);
+    if (podlePopt >= 0) return podlePopt;
+  }
+  const jmeno = (rec.jmeno || '').trim();
+  return karta.doporuceni.findIndex(
+    (d) =>
+      d.odjezd === rec.odjezd &&
+      Boolean(d.krestniJmenoKamarada) &&
+      jmeno.includes(d.krestniJmenoKamarada),
+  );
+}
+
+/** Osoba kredit na pobyt. Firma na fakturu jen když to sama chce a majitel to potvrdil. */
+function firmaChceVyplatu(karta: DoporucitelKarta): boolean {
+  return karta.typ === 'firma' && karta.vyplata?.fakturuje === true;
+}
+
+async function zapisOdmenu(
+  store: ProcessStore,
+  karta: DoporucitelKarta,
+  castka: number,
+  zdroj: string,
+  pravidla: KlubPravidla,
+): Promise<{ platnostDo: string; tajnyKlic: string } | null> {
+  if (firmaChceVyplatu(karta)) {
+    karta.penize.kVyplate += castka;
+    await ulozKartu(store, karta);
+    return null;
+  }
+  await ulozKartu(store, karta);
+  return pridejKreditKlientovi(store, karta, castka, zdroj, pravidla);
 }
 
 async function oznacNesplnuje(
@@ -266,7 +370,7 @@ async function pridejKreditKlientovi(
   castka: number,
   zdroj: string,
   pravidla: KlubPravidla,
-): Promise<void> {
+): Promise<{ platnostDo: string; tajnyKlic: string } | null> {
   const { klubKlic } = await import('./klub-klic');
   const raw = await store.getKv(klubKlic(`klient-kod:${dop.kod}`));
   let klientId: string | null = null;
@@ -277,9 +381,33 @@ async function pridejKreditKlientovi(
       klientId = null;
     }
   }
-  if (!klientId) return;
+  if (!klientId) {
+    const exist = await nactiKlientPodleKodu(store, dop.kod);
+    if (exist) {
+      klientId = exist.id;
+    } else {
+      try {
+        const nova = await zalozKlientKartu(store, {
+          kod: dop.kod,
+          typ: dop.typ === 'firma' ? 'firma' : 'host',
+          jmeno: dop.jmeno,
+          prijmeni: dop.prijmeni,
+          email: dop.email,
+          telefon: dop.telefon,
+          jazyk: dop.jazyk,
+          tajnyKlic: dop.tajnyKlic,
+          dopKodPuvod: dop.kod,
+        });
+        klientId = nova.id;
+      } catch {
+        const znovu = await nactiKlientPodleKodu(store, dop.kod);
+        klientId = znovu?.id || null;
+      }
+    }
+  }
+  if (!klientId) return null;
   const k = await nactiKlientPodleId(store, klientId);
-  if (!k) return;
+  if (!k) return null;
   const vznik = new Date().toISOString();
   const polozka: KlientKredit = {
     id: `kr${randomBytes(4).toString('hex')}`,
@@ -291,6 +419,7 @@ async function pridejKreditKlientovi(
   };
   k.kredit = [...k.kredit, polozka];
   await ulozKlientKartu(store, k);
+  return { platnostDo: polozka.platnostDo, tajnyKlic: k.tajnyKlic || dop.tajnyKlic };
 }
 
 /** Faktura na IČO doporučitele → zruš odměnu i slevu doporučeného. */

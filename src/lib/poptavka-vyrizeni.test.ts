@@ -55,7 +55,9 @@ describe('poptavka-vyrizeni', () => {
       cenaPredKc: 1550,
       seSlevou: true,
     });
-    expect(t).toContain('Jana');
+    expect(t.startsWith('Dobrý den, Jano,')).toBe(true);
+    expect(t).toContain('po slevě 5 %');
+    expect(t).not.toContain('se slevou');
     expect(t).toContain('5 %');
     expect(t).toContain('1 550');
     expect(t).toContain('1 473');
@@ -63,6 +65,28 @@ describe('poptavka-vyrizeni', () => {
     expect(t).not.toContain('Napište nám');
     expect(t).toContain('Co píší hosté, kteří u nás bydleli');
     expect(t).toContain('https://www.vivienapartments.cz/cs/recenze');
+  });
+
+  it('kredit je za cenou a před průvodcem, podpisem a recenzí', () => {
+    const t = textPotvrditHostovi(
+      baza({ kreditKc: 300, kreditStav: 'rezervovano', cenaKc: 5700, cenaSeSlevouKc: 5700 }),
+      { cenaKc: 5700, cenaPredKc: 6000, seSlevou: true },
+    );
+    const cena = t.indexOf('Cena');
+    const kredit = t.indexOf('Kredit z doporučení');
+    const uhrada = t.indexOf('K úhradě');
+    const pruvodce = t.indexOf('Před příjezdem');
+    const podpis = t.indexOf('Nikol');
+    const recenze = t.indexOf('Co píší hosté');
+    expect(cena).toBeGreaterThan(-1);
+    expect(cena).toBeLessThan(kredit);
+    expect(kredit).toBeLessThan(uhrada);
+    expect(uhrada).toBeLessThan(pruvodce);
+    expect(pruvodce).toBeLessThan(podpis);
+    expect(podpis).toBeLessThan(recenze);
+    expect(t).toContain('Sleva 5 %');
+    expect(t).not.toContain('se slevou');
+    expect(t).not.toContain('se odečte z ceny');
   });
 
   it('odkaz e-mailem otevře mailto s textem', () => {

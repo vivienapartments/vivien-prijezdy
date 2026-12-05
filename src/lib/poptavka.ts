@@ -55,6 +55,12 @@ export type PoptavkaZaznam = {
   cenaKc?: number | null;
   /** Cena po slevě 5 % (Kč). Null = bez slevy. */
   cenaSeSlevouKc?: number | null;
+  /** Kolik kreditu z doporučení se z ceny odečte. Po slevě, nanejvýš do ceny pobytu. */
+  kreditKc?: number | null;
+  /** Karta klienta, na které kredit držíme. */
+  kreditKlientId?: string | null;
+  /** rezervovano = otevřená poptávka, spotrebovano = pobyt potvrzen. */
+  kreditStav?: 'rezervovano' | 'spotrebovano' | 'uvolneno' | 'vypnuto' | null;
   /** Tajný odkaz na hezké potvrzení (WhatsApp / SMS). */
   potvrzeniToken?: string | null;
 };
@@ -349,6 +355,15 @@ export function nactiPoptavkySeznam(raw: unknown): PoptavkaZaznam[] {
       cenaSeSlevouKc:
         typeof r.cenaSeSlevouKc === 'number' && r.cenaSeSlevouKc > 0
           ? Math.round(r.cenaSeSlevouKc)
+          : null,
+      kreditKc: typeof r.kreditKc === 'number' && r.kreditKc > 0 ? Math.round(r.kreditKc) : null,
+      kreditKlientId: typeof r.kreditKlientId === 'string' && r.kreditKlientId ? r.kreditKlientId : null,
+      kreditStav:
+        r.kreditStav === 'rezervovano' ||
+        r.kreditStav === 'spotrebovano' ||
+        r.kreditStav === 'uvolneno' ||
+        r.kreditStav === 'vypnuto'
+          ? r.kreditStav
           : null,
       potvrzeniToken:
         typeof r.potvrzeniToken === 'string' && /^[a-zA-Z0-9_-]{8,64}$/.test(r.potvrzeniToken)

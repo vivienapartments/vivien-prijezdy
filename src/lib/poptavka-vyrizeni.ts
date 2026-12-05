@@ -8,6 +8,7 @@ import { formatRozsahPoptavky } from './poptavka-texty';
 import type { PoptavkaKanal, PoptavkaZaznam } from './poptavka';
 import type { AptId, GuideLang } from './types';
 import { odkazSmsPodekovani } from './podekovani';
+import { odpocetKreditu, rozpisCenyJednouVetou } from './kredit-na-pobyt-text';
 import { sRecenziNaKonci } from './recenze-odkaz';
 import { odkazWhatsApp } from './whatsapp-zprava';
 
@@ -279,7 +280,7 @@ const POTVRDIT: Record<GuideLang, Sablona> = {
 };
 
 const SLEVA: Record<GuideLang, string> = {
-  cs: ' (se slevou 5 %)',
+  cs: ' (po slevě 5 %)',
   en: ' (with 5% off)',
   de: ' (mit 5 % Rabatt)',
   pl: ' (ze zniżką 5 %)',
@@ -370,6 +371,51 @@ function dopln(s: string, mapa: Record<string, string>): string {
   return s.replace(/\{(\w+)\}/g, (_, k: string) => mapa[k] ?? '');
 }
 
+/** Stejný začátek jako v šabloně POTVRDIT, ať ho nahradí pozdravNejde. */
+const POZDRAV_PREFIX: Record<GuideLang, string> = {
+  cs: 'Dobrý den {jmeno}, ',
+  en: 'Hello {jmeno}, ',
+  de: 'Guten Tag {jmeno}, ',
+  pl: 'Dzień dobry {jmeno}, ',
+  uk: 'Добрий день, {jmeno}, ',
+  'zh-Hant': '{jmeno} 您好，',
+  es: 'Hola {jmeno}, ',
+  fr: 'Bonjour {jmeno}, ',
+  it: 'Buongiorno {jmeno}, ',
+  pt: 'Olá {jmeno}, ',
+  sv: 'Hej {jmeno}, ',
+  hu: 'Jó napot, {jmeno}! ',
+  da: 'Hej {jmeno}, ',
+  fi: 'Hello {jmeno}, ',
+};
+
+function sablonaSPozdravem(lang: GuideLang, sablona: string): string {
+  const prefix = POZDRAV_PREFIX[lang];
+  if (!sablona.startsWith(prefix)) return sablona;
+  const zbytek = sablona.slice(prefix.length);
+  return prefix.endsWith(' ') ? `{pozdrav} ${zbytek}` : `{pozdrav}${zbytek}`;
+}
+
+function vetaPoSleve(lang: GuideLang, pred: string, po: string): string {
+  const veta: Record<GuideLang, string> = {
+    cs: `${pred}, po slevě 5 % ${po}`,
+    en: `${pred}, after 5% off ${po}`,
+    de: `${pred}, nach 5 % Rabatt ${po}`,
+    pl: `${pred}, po rabacie 5 % ${po}`,
+    uk: `${pred}, після знижки 5 % ${po}`,
+    'zh-Hant': `${pred}，折扣 5% 後 ${po}`,
+    es: `${pred}, tras un 5 % de descuento ${po}`,
+    fr: `${pred}, après 5 % de réduction ${po}`,
+    it: `${pred}, dopo lo sconto del 5 % ${po}`,
+    pt: `${pred}, após 5 % de desconto ${po}`,
+    sv: `${pred}, efter 5 % rabatt ${po}`,
+    hu: `${pred}, 5% kedvezmény után ${po}`,
+    da: `${pred}, efter 5 % rabat ${po}`,
+    fi: `${pred}, 5 % alennuksen jälkeen ${po}`,
+  };
+  return veta[lang] || veta.en;
+}
+
 export function textPotvrditHostovi(
   z: PoptavkaZaznam,
   opts: {
@@ -393,13 +439,15 @@ export function textPotvrditHostovi(
     opts.cenaPredKc !== opts.cenaKc
   ) {
     // Obě částky v jednom místě (před i po slevě), bez druhého dovětku.
-    cena = `${formatKc(opts.cenaPredKc)}, se slevou 5 % ${formatKc(opts.cenaKc)}`;
+    cena = vetaPoSleve(lang, formatKc(opts.cenaPredKc), formatKc(opts.cenaKc));
   } else if (opts.cenaKc != null) {
     cena = formatKc(opts.cenaKc);
     sleva = opts.seSlevou ? SLEVA[lang] || SLEVA.en : '';
   }
+  const pozdrav = pozdravNejde(lang, z.jmeno);
   const mapa = {
-    jmeno: krestni(z.jmeno) || 'host',
+    pozdrav,
+    jmeno: krestni(z.jmeno) || '',
     termin,
     apartman,
     cena,
@@ -408,7 +456,33 @@ export function textPotvrditHostovi(
   };
   // Bez druhého „ano“. Rozsekne se u platby nebo u check-inu.
   // Recenze na konci (29. 11. 2026).
-  return sRecenziNaKonci(dopln(s.potvrzeni, mapa), lang);
+  // Kredit patří za cenu a před větu o průvodci. Podpis a recenze zůstanou na konci.
+  const sablona = sablonaSPozdravem(lang, s.potvrzeni);
+  const kredit = z.kreditStav === 'vypnuto' || z.kreditStav === 'uvolneno' ? 0 : Math.round(z.kreditKc || 0);
+  const rozdel = sablona.match(/^(.*)\{cena\}\{sleva\}(。|\.)\s*(.*)$/s);
+  let telo = dopln(sablona, mapa);
+  if (kredit > 0 && opts.cenaKc != null && rozdel) {
+    const odpocet = odpocetKreditu(opts.cenaKc, kredit);
+    if (odpocet > 0) {
+      const predCislo = opts.cenaPredKc ?? opts.cenaKc;
+      const slevaKc = opts.seSlevou ? Math.max(0, Math.round(predCislo) - Math.round(opts.cenaKc)) : 0;
+      const pct = predCislo > 0 ? Math.round((slevaKc / predCislo) * 100) : 0;
+      const rozpis = rozpisCenyJednouVetou(lang, {
+        cenaPred: predCislo,
+        slevaPct: pct,
+        slevaKc,
+        kreditKc: odpocet,
+        kUhrade: Math.max(0, Math.round(opts.cenaKc) - odpocet),
+      });
+      const pred = dopln(
+        rozdel[1].replace(/\s*(Cena|Price|Preis|Ціна|價格|Precio|Prix|Prezzo|Preço|Pris|Ár:)\s*$/u, ''),
+        mapa,
+      );
+      const za = dopln(rozdel[3], mapa).replace(/\s+(Nikol[,，])/u, '\n\n$1');
+      telo = `${pred.trim()}\n\n${rozpis}.\n\n${za.trim()}`;
+    }
+  }
+  return sRecenziNaKonci(telo, lang);
 }
 
 export function textNejdeHostovi(z: PoptavkaZaznam, navrh: string): string {

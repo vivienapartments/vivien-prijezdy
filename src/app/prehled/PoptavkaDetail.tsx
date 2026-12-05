@@ -19,6 +19,9 @@ type Detail = {
   navrhMajitele: string;
   kanal: string;
   zkouska: boolean;
+  kreditKc?: number;
+  kUhradeKc?: number | null;
+  kreditLzeUpravit?: boolean;
 };
 
 type OdeslaniKanal = 'whatsapp' | 'sms' | 'email';
@@ -53,6 +56,7 @@ export function PoptavkaDetail({ id, onZavrit }: { id: string; onZavrit: () => v
   const [waNejde, setWaNejde] = useState(true);
   const [smsNejde, setSmsNejde] = useState(false);
   const [emailNejde, setEmailNejde] = useState(false);
+  const [kreditVstup, setKreditVstup] = useState('');
 
   useEffect(() => {
     let zrus = false;
@@ -68,6 +72,7 @@ export function PoptavkaDetail({ id, onZavrit }: { id: string; onZavrit: () => v
           return;
         }
         setD(json.poptavka);
+        setKreditVstup(String(json.poptavka.kreditKc || 0));
         setNavrh(json.poptavka.navrhMajitele || '');
         const mail = (json.poptavka.email || '').trim();
         if (mail.includes('@')) {
@@ -129,6 +134,7 @@ export function PoptavkaDetail({ id, onZavrit }: { id: string; onZavrit: () => v
         return { ok: false };
       }
       setD(json.poptavka);
+      if (typeof json.poptavka.kreditKc === 'number') setKreditVstup(String(json.poptavka.kreditKc));
       const odkazy = json.odkazy || (json.odkaz ? { whatsapp: json.odkaz } : {});
       return {
         ok: true,
@@ -241,6 +247,45 @@ export function PoptavkaDetail({ id, onZavrit }: { id: string; onZavrit: () => v
             <p>{d.termin}</p>
             <p>{d.apartman}</p>
             {d.cena ? <p>{d.cena}</p> : null}
+            {d.kreditKc && d.kreditKc > 0 ? (
+              <>
+                <p>{`Kredit z doporučení −${d.kreditKc.toLocaleString('cs-CZ')} Kč`}</p>
+                {d.kUhradeKc != null ? (
+                  <p>
+                    K úhradě <b>{`${d.kUhradeKc.toLocaleString('cs-CZ')} Kč`}</b>
+                  </p>
+                ) : null}
+                {d.kreditLzeUpravit ? (
+                  <p>
+                    <label>
+                      Kredit Kč{' '}
+                      <input
+                        type="number"
+                        min={0}
+                        max={d.kreditKc}
+                        value={kreditVstup}
+                        onChange={(e) => setKreditVstup(e.target.value)}
+                        style={{ width: '6rem' }}
+                      />
+                    </label>{' '}
+                    <button
+                      type="button"
+                      disabled={cekam}
+                      onClick={() => void akce('kredit', { kreditKc: Number(kreditVstup) || 0 })}
+                    >
+                      Uložit kredit
+                    </button>{' '}
+                    <button
+                      type="button"
+                      disabled={cekam}
+                      onClick={() => void akce('kredit', { kreditKc: 0 })}
+                    >
+                      Nepoužít kredit
+                    </button>
+                  </p>
+                ) : null}
+              </>
+            ) : null}
             <p>{d.odkud}</p>
             <p>Jazyk: {d.jazyk}</p>
             <p style={{ whiteSpace: 'nowrap' }}>{d.telefon}</p>

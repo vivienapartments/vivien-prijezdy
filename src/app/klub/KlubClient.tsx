@@ -11,6 +11,8 @@ import {
   tipZpravaSOdkazem,
 } from '@/lib/doporuceni-komplet-texty';
 import { formatKc } from '@/lib/kalendar-texty';
+import { formatDatumPoptavky } from '@/lib/poptavka-texty';
+import { vetaKreditPristiPobyt, vetaUplatnenKredit } from '@/lib/kredit-na-pobyt-text';
 import { klubTexty } from '@/lib/klub-texty';
 import { nazevApartmanuProJazyk } from '@/lib/klub-termin-format';
 import { textPosunUrovne, urovenBehemPobytu } from '@/lib/klub-behem-pobytu';
@@ -445,7 +447,9 @@ export default function KlubClient() {
   }
 
   const maDoporuceniNahore =
-    !jeDop && (karta.pratele.length > 0 || karta.kreditCeka > 0 || karta.kreditKVyplate > 0);
+    karta.pratele.length > 0 || karta.kreditCeka > 0 || karta.kreditKc > 0;
+  const prijeli = karta.pratele.filter((p) => !p.stav.includes('čeká')).length;
+  const ukazKreditNahore = karta.kreditKc > 0 && !karta.praveBydli;
   const maNadchazejici = karta.nadchazejici.length > 0;
   const skromnyZbytek = maNadchazejici && karta.pobyty.length === 0 && !jeDop;
   const maDokoncenePobyty =
@@ -722,20 +726,19 @@ export default function KlubClient() {
               <>
                 <div className="klub-kr">
                   <div>
+                    <b>{prijeli}</b>
+                    <span>{tx.prijeli}</span>
+                  </div>
+                  <div className="klub-kr-tise">
                     <b>{formatKc(karta.kreditCeka)}</b>
-                    <span>{tx.stavCekaPobyt}</span>
+                    <span>{tx.ceka}</span>
                   </div>
-                  <div>
-                    <b>{formatKc(karta.kreditKVyplate)}</b>
-                    <span>{tx.stavKUtrate}</span>
-                  </div>
-                  {karta.kreditVyplaceno > 0 ? (
-                    <div>
-                      <b>{formatKc(karta.kreditVyplaceno)}</b>
-                      <span>{tx.vyplaceno}</span>
-                    </div>
-                  ) : null}
                 </div>
+                {karta.kreditKc > 0 ? (
+                  <p className="klub-s">
+                    {formatKc(karta.kreditKc)}. {vetaKreditPristiPobyt(lang)}
+                  </p>
+                ) : null}
                 {ukazVyplatu ? (
                   <div className="klub-btns">
                     <button type="button" className="klub-btn" onClick={() => ukazToast(tx.vyplataOk)}>
@@ -774,7 +777,8 @@ export default function KlubClient() {
                     : stavRaw;
             const pod = podnadpisPobytu(r);
             const dil = rozdelNadpisPobytu(r.nadpis);
-            const apt = nazevApartmanuProJazyk(dil.apt || '', lang) || dil.apt || r.nadpis;
+            const aptJmeno = nazevApartmanuProJazyk(dil.apt || '', lang) || dil.apt;
+            const apt = aptJmeno && aptJmeno !== dil.termin ? aptJmeno : '';
             return (
               <div className={`klub-pobyt klub-pobyt--${b}`} key={`p-${i}`}>
                 <div className="klub-pobyt__horn">
@@ -798,6 +802,9 @@ export default function KlubClient() {
                   </div>
                 </div>
                 {pod ? <div className="klub-s klub-pobyt__pod">{pod}</div> : null}
+                {r.kreditUplatnenKc && r.kreditUplatnenKc > 0 ? (
+                  <div className="klub-s klub-pobyt__pod">{vetaUplatnenKredit(lang, r.kreditUplatnenKc)}</div>
+                ) : null}
               </div>
             );
           })
@@ -1053,40 +1060,53 @@ export default function KlubClient() {
         ) : null}
 
         {maDoporuceniNahore ? (
-          <button
-            type="button"
-            className="klub-sec klub-sec--dop-shrnuti klub-sec--dop-shrnuti-btn"
-            onClick={() => {
-              setDopOpen(true);
-              setDetailyOpen(true);
-              window.setTimeout(() => {
-                document
-                  .getElementById('klub-dop')
-                  ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-              }, 40);
-            }}
-          >
-            <div className="klub-sn">
-              <span>{tx.doporuceniAKredit}</span>
-              <span className="klub-sec--dop-shrnuti__hint">{tx.kdoAKolik}</span>
-            </div>
-            <div className="klub-kr">
-              <div>
-                <b>{karta.pratele.length}</b>
-                <span>
-                  {karta.pratele.length === 1 ? tx.doporucenyPritel : tx.doporuceniPratele}
-                </span>
+          <>
+            {ukazKreditNahore ? (
+              <div className="klub-kredit-banner">
+                <b>{formatKc(karta.kreditKc)}</b>
+                <span>{tx.kreditNaPobyt}</span>
+                {karta.kreditPlatnostDo ? (
+                  <small>
+                    {tx.platiDo.replace('{datum}', formatDatumPoptavky(karta.kreditPlatnostDo, lang))}
+                  </small>
+                ) : null}
+                <a href={poptavkaUrl}>{tx.pouzitNaPobyt}</a>
               </div>
-              <div>
-                <b>{formatKc(karta.kreditCeka)}</b>
-                <span>{tx.stavCekaPobyt}</span>
+            ) : null}
+            <button
+              type="button"
+              className="klub-sec klub-sec--dop-shrnuti klub-sec--dop-shrnuti-btn"
+              onClick={() => {
+                setDopOpen(true);
+                setDetailyOpen(true);
+                window.setTimeout(() => {
+                  document
+                    .getElementById('klub-dop')
+                    ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }, 40);
+              }}
+            >
+              <div className="klub-sn">
+                <span>{tx.doporuceniAKredit}</span>
+                <span className="klub-sec--dop-shrnuti__hint">{tx.kdoAKolik}</span>
               </div>
-              <div>
-                <b>{formatKc(karta.kreditKVyplate)}</b>
-                <span>{tx.stavKUtrate}</span>
+              <div className="klub-kr">
+                <div>
+                  <b>{prijeli}</b>
+                  <span>{tx.prijeli}</span>
+                </div>
+                <div className="klub-kr-tise">
+                  <b>{formatKc(karta.kreditCeka)}</b>
+                  <span>{tx.ceka}</span>
+                </div>
               </div>
-            </div>
-          </button>
+              {karta.kreditKc > 0 && karta.praveBydli ? (
+                <p className="klub-s">
+                  {formatKc(karta.kreditKc)}. {vetaKreditPristiPobyt(lang)}
+                </p>
+              ) : null}
+            </button>
+          </>
         ) : null}
 
         {/* 4. Tlačítka C hned pod pruhem */}

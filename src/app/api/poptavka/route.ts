@@ -23,6 +23,7 @@ import {
   type PoptavkaZdroj,
 } from '@/lib/poptavka';
 import { spocitejCenuPoptavky } from '@/lib/poptavka-cena';
+import { rezervujKreditOdesilatele, uvolniKreditPoptavky } from '@/lib/kredit-na-pobyt';
 import { createProcessStore } from '@/lib/store';
 import { kontaktZKlubTajnehoKlice } from '@/lib/poptavka-klub-klic';
 import { parseSignedToken } from '@/lib/token';
@@ -235,15 +236,27 @@ export async function POST(req: Request) {
     zaznam.cenaSeSlevouKc = cena.cenaSeSlevouKc;
   }
 
-  // Suchý beh v prohlížeči (?zkouska=1): nic neukládat.
+  // Suchý beh v prohlížeči (?zkouska=1): nic neukládat a kredit nedržet.
   if (suchyBeh) {
     return NextResponse.json({ ok: true, id: zaznam.id, suchy: true, zkouska: true }, { headers: noStore });
   }
 
+  let kUlozeni = zaznam;
   try {
-    await store.pridejPoptavku(zaznam);
+    kUlozeni = await rezervujKreditOdesilatele(store, zaznam);
+  } catch (err) {
+    console.error('poptavka: kredit', err instanceof Error ? err.message : err);
+  }
+
+  try {
+    await store.pridejPoptavku(kUlozeni);
   } catch (err) {
     console.error('poptavka: ulozeni', err instanceof Error ? err.message : err);
+    try {
+      await uvolniKreditPoptavky(store, kUlozeni);
+    } catch {
+      /* kredit se vrátí ručně, poptávka se neuložila */
+    }
     return NextResponse.json({ ok: false, duvod: 'ulozit' }, { status: 500, headers: noStore });
   }
 
