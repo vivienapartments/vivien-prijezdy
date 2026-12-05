@@ -1368,7 +1368,7 @@ export function zadostOdjezdu(
 function prijezdSeVejde(rec: RezervaceRecord, zaznamy: RezervaceRecord[], cas: string): boolean {
   const odchod = odjizdiTenDen(hosteZ(zaznamy), hostZ(rec));
   const povoleno = casyDrive(
-    nejdrivePoOdjezdu(odchod ? casOdjezduProSouseda(odchod) : null, Boolean(odchod)),
+    nejdrivePoOdjezdu(odchod ? casOdjezduProMezeru(odchod) : null, Boolean(odchod)),
   );
   return povoleno.includes(cas);
 }
@@ -1376,7 +1376,7 @@ function prijezdSeVejde(rec: RezervaceRecord, zaznamy: RezervaceRecord[], cas: s
 function odjezdSeVejde(rec: RezervaceRecord, zaznamy: RezervaceRecord[], cas: string): boolean {
   const dalsiHost = prijizdiTenDen(hosteZ(zaznamy), hostZ(rec));
   const nejpozdeji = nejpozdejiPredPrijezdem(
-    dalsiHost ? casPrijezduProSouseda(dalsiHost) : null,
+    dalsiHost ? casPrijezduProHranici(dalsiHost) : null,
     Boolean(dalsiHost),
   );
   const minCas = minutyCasu(cas);
