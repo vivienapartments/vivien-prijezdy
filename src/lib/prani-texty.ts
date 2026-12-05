@@ -14,7 +14,7 @@ export const PRANI_NADPIS: T = {
   fr: 'Un espace pour vos souhaits',
   it: 'Uno spazio per i vostri desideri',
   pt: 'Um espaço para os vossos pedidos',
-  hu: 'Hely az önök kívánságainak',
+  hu: 'Hely az Önök kívánságainak',
   da: 'Plads til jeres ønsker',
   fi: 'Tila toiveillenne',
 };

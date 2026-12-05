@@ -63,7 +63,7 @@ export const ODJEZD_KANAL_OTAZKA: LText = {
   'zh-Hant': '核准後要以什麼方式通知您？',
   sv: 'Hur ska vi skriva till er när vi har godkänt det?',
   es: '¿Cómo les escribimos cuando lo confirmemos?',
-  hu: 'Hogyan írjunk önöknek, ha jóváhagytuk?',
+  hu: 'Hogyan írjunk Önöknek, ha jóváhagytuk?',
   da: 'Hvordan skal vi skrive til jer, når vi har godkendt det?',
   fi: 'Miten kirjoitamme teille, kun olemme vahvistaneet sen?',
   fr: 'Comment devons-nous vous écrire une fois que nous l’aurons confirmé ?',

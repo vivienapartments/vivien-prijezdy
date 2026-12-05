@@ -355,7 +355,7 @@ const UPOMINKA: Record<JazykZpravy, string> = {
   cs: 'Ve vašem průvodci čekají vstupní PINy do domu a apartmánu. Abyste se k nim dostali, ještě {kroky}. Zabere to minutu.',
   en: 'Your entry PIN codes for the house and the apartment are waiting in your guide. To reach them, you still need to {kroky}. It takes a minute.',
   de: 'In Ihrem Leitfaden warten die Eingangs-PIN-Codes für das Haus und das Apartment. Um zu ihnen zu kommen, müssen Sie noch {kroky}. Das dauert eine Minute.',
-  pl: 'W Waszej instrukcji czekają kody PIN do domu i apartamentu. Żeby do nich dojść, jeszcze {kroky}. Zajmie to minutę.',
+  pl: 'W Waszym przewodniku czekają kody PIN do domu i apartamentu. Żeby do nich dojść, jeszcze {kroky}. Zajmie to minutę.',
   uk: 'У вашому путівнику чекають вхідні PIN-коди до будинку й апартаментів. Щоб дістатися до них, ще {kroky}. Це займе хвилину.',
   'zh-Hant': '您的指南裡有房屋和公寓的入口 PIN 碼。要看到它們，請再 {kroky}。大約一分鐘。',
   sv: 'I er guide väntar PIN-koderna till huset och lägenheten. För att komma till dem behöver ni fortfarande {kroky}. Det tar en minut.',

@@ -25,7 +25,7 @@ const VOLBA: Record<GuideLang, [string, string, string, string]> = {
   sv: ['Andra valet', 'Tredje valet', 'Fjärde valet', 'Femte valet'],
   hu: ['Második választás', 'Harmadik választás', 'Negyedik választás', 'Ötödik választás'],
   da: ['Andet valg', 'Tredje valg', 'Fjerde valg', 'Femte valg'],
-  fi: ['Second choice', 'Third choice', 'Fourth choice', 'Fifth choice'],
+  fi: ['Toinen valinta', 'Kolmas valinta', 'Neljäs valinta', 'Viides valinta'],
 };
 
 const MAPA: Record<GuideLang, Omit<T, 'volba'>> = {
@@ -134,12 +134,12 @@ const MAPA: Record<GuideLang, Omit<T, 'volba'>> = {
     najitTermin: 'Find nærmeste ledige dato ›',
   },
   fi: {
-    uvodPred: 'For your dates we have',
-    uvodPo: 'From your answers, these suit you best:',
-    sediNejvíc: 'Suits you best',
-    sedeloBy: 'Would have suited you best',
-    obsazene: 'Booked for your dates',
-    najitTermin: 'Find the nearest free dates ›',
+    uvodPred: 'Valitsemillanne päivillä meillä on vapaana',
+    uvodPo: 'Vastaustenne perusteella teille sopii parhaiten:',
+    sediNejvíc: 'Sopii teille parhaiten',
+    sedeloBy: 'Olisi sopinut teille parhaiten',
+    obsazene: 'Varattu valitsemillanne päivillä',
+    najitTermin: 'Etsikää lähin vapaa ajankohta ›',
   },
 };
 
@@ -158,7 +158,11 @@ export function uvodVysledkuVolne(lang: GuideLang, pocet: number): string {
   if (lang === 'de') {
     return `${t.uvodPred} ${n}${nbsp}${apt} frei. ${t.uvodPo}`;
   }
-  if (lang === 'en' || lang === 'fi') {
+  if (lang === 'fi') {
+    const sana = n === 1 ? 'asunto' : 'asuntoa';
+    return `${t.uvodPred} ${n}${nbsp}${sana}. ${t.uvodPo}`;
+  }
+  if (lang === 'en') {
     return `${t.uvodPred} ${n}${nbsp}${apt} free. ${t.uvodPo}`;
   }
   if (lang === 'fr') {

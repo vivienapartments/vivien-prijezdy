@@ -158,14 +158,14 @@ const RAW: Record<
     souhrn: '(afrejse om morgenen)',
   },
   fi: {
-    A: 'Tap your arrival day.',
-    B: 'Arrival {d}. Now tap your departure day.',
-    C: 'From {d} we have one apartment free for up to {n} {nights}.',
-    D: 'departure',
-    E: 'Arrival day',
-    F: 'Departure day',
+    A: 'Napauttakaa saapumispäivää.',
+    B: 'Saapuminen {d}. Napauttakaa nyt lähtöpäivää.',
+    C: 'Alkaen {d} yksi asunto on vapaa enintään {n} yötä.',
+    D: 'lähtö',
+    E: 'Saapumispäivä',
+    F: 'Lähtöpäivä',
     G: '',
-    souhrn: '(leaving in the morning)',
+    souhrn: '(lähtö aamulla)',
   },
 };
 
