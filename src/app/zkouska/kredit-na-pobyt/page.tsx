@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { textPotvrditHostovi } from '@/lib/poptavka-vyrizeni';
 import type { PoptavkaZaznam } from '@/lib/poptavka';
 
@@ -35,9 +36,9 @@ export default function KreditNahledPage() {
   return (
     <main lang="cs" style={{ background: '#16130f', color: '#f3ead7', minHeight: '100vh', padding: 16, fontFamily: 'Georgia, serif' }}>
       <p style={{ fontSize: 13 }}>
-        <a href="/poptavka?zkouska=1&kredit=300" style={{ color: '#e6c98a' }}>
+        <Link href="/poptavka?zkouska=1&kredit=300" style={{ color: '#e6c98a' }}>
           Formulář s kreditem
-        </a>
+        </Link>
       </p>
       <section style={{ maxWidth: 375, margin: '12px 0 28px' }}>
         <h1 style={{ fontSize: 22, fontWeight: 500 }}>Jana Nováková</h1>
