@@ -45,6 +45,7 @@ import {
   klubZapocitali,
   vyplnSablonu,
 } from './klub-podekovani-texty';
+import { klubTexty } from './klub-texty';
 import { OSTRA_ADRESA_ZALOHA, opravVerejnyOdkaz } from './verejna-adresa';
 
 /** Volitelný klubový blok pod oddělovací čárou (jen když je klub zapnutý). */
@@ -314,9 +315,17 @@ function radekVyhody(
 </tr>`;
 }
 
+/** Řádek slevy jako na kartičce v klubu. Číslo se nesmí zlomit. */
+function radekSlevyNaKartice(l: GuideLang, klub: PodekovaniKlubEmail): string {
+  const tx = klubTexty(l);
+  const veta = klub.booking ? tx.slevaPrimy : tx.slevaKarticka;
+  const pct = String(Math.max(0, Math.round(Number(klub.slevaPct) || 0)));
+  return `${esc(veta)} <b style="white-space:nowrap;">${pct}&nbsp;%</b>`;
+}
+
 /**
  * Karta z webu (blank PNG stříbrná/zlatá) + text verze 1:
- * jméno, Vaše osobní karta VIVIEN Clubu, Prohlédnout kartu.
+ * jméno, podnadpis, sleva, Prohlédnout kartu.
  * VIVIEN CLUB je už v podkladu.
  */
 function htmlKlasickaKarticka(
@@ -336,6 +345,7 @@ function htmlKlasickaKarticka(
   const w = 340;
   const h = 196;
   const podnadpis = esc(t(klubEmailKartaPodnadpis, l));
+  const sleva = radekSlevyNaKartice(l, klub);
   const prohlednoutKartu = esc(t(klubEmailProhlednoutKartu, l));
   return `<a href="${urlKarta}" style="text-decoration:none;display:block;max-width:${w}px;margin:0 auto;">
   <table role="presentation" width="${w}" cellspacing="0" cellpadding="0" style="width:100%;max-width:${w}px;border-radius:16px;overflow:hidden;box-shadow:0 13px 28px rgba(28,23,18,0.28);">
@@ -345,10 +355,11 @@ function htmlKlasickaKarticka(
       <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="width:100%;height:${h}px;">
         <tr>
           <td width="38%" style="font-size:0;line-height:0;">&nbsp;</td>
-          <td valign="middle" style="padding:28px 18px 18px 8px;text-align:right;color:#1c1712;">
-            <div style="font-family:${serif};font-size:28px;line-height:1.1;font-weight:500;">${esc(klub.jmeno)}</div>
-            <div style="font-family:${serif};font-size:13px;line-height:1.3;margin-top:8px;">${podnadpis}</div>
-            <div style="font-family:${sans};font-size:13px;line-height:1.2;margin-top:22px;text-decoration:underline;">${prohlednoutKartu}</div>
+          <td valign="middle" style="padding:16px 16px 14px 8px;text-align:right;color:#1c1712;">
+            <div style="font-family:${serif};font-size:26px;line-height:1.05;font-weight:500;">${esc(klub.jmeno)}</div>
+            <div style="font-family:${serif};font-size:13px;line-height:1.25;margin-top:6px;">${podnadpis}</div>
+            <div style="font-family:${sans};font-size:12px;line-height:1.3;margin-top:6px;">${sleva}</div>
+            <div style="font-family:${sans};font-size:13px;line-height:1.2;margin-top:12px;text-decoration:underline;">${prohlednoutKartu}</div>
           </td>
         </tr>
       </table>

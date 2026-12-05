@@ -6,6 +6,7 @@ import {
   textPodekovaniEmail,
   tlacitkoPodekovani,
 } from './podekovani-email';
+import { klubTexty } from './klub-texty';
 import { GUIDE_LANGS } from './types';
 
 describe('podekovani-email', () => {
@@ -128,6 +129,9 @@ describe('podekovani-email', () => {
     expect(html).toContain('Anna Šťastná');
     expect(html).toContain('Vaše osobní karta VIVIEN Clubu');
     expect(html).toContain('Prohlédnout kartu');
+    expect(html).toContain('sleva na další přímý pobyt');
+    expect(html).toContain('<b style="white-space:nowrap;">5&nbsp;%</b>');
+    expect(html).not.toContain('sleva na další pobyt <b');
     expect(html).toContain('Zjistit více');
     expect(html).toContain('Pro hosty máme nový VIVIEN Club');
     expect(html).toContain('/klub?k=ukazka-host-po');
@@ -158,5 +162,41 @@ describe('podekovani-email', () => {
     expect(html).toContain('karticka-zlaty-web-blank.png');
     expect(html).toContain('Anna Šťastná');
     expect(html).toContain('Prohlédnout kartu');
+    expect(html).toContain('sleva na další přímý pobyt');
+  });
+
+  it('řádek slevy na kartičce je ve všech jazycích a u přímého pobytu jiný', () => {
+    const zaklad = {
+      odkazKarty: 'https://vivien-prijezdy-six.vercel.app/klub?k=ukazka-host-po',
+      jmeno: 'Anna Šťastná',
+      urovenId: 'staly',
+      urovenNazev: 'Věrný host',
+      kartaReprezentacni: true,
+      navrhKarty: 1 as const,
+    };
+    for (const lang of GUIDE_LANGS) {
+      const tx = klubTexty(lang);
+      const primy = htmlPodekovaniEmail(lang, 'https://vivien-prijezdy-six.vercel.app/abc', undefined, undefined, undefined, undefined, {
+        ...zaklad,
+        slevaPct: 6,
+        booking: false,
+      });
+      const zBookingu = htmlPodekovaniEmail(lang, 'https://vivien-prijezdy-six.vercel.app/abc', undefined, undefined, undefined, undefined, {
+        ...zaklad,
+        slevaPct: 5,
+        booking: true,
+      });
+      expect(primy).toContain(tx.slevaKarticka);
+      expect(primy).toContain('<b style="white-space:nowrap;">6&nbsp;%</b>');
+      expect(zBookingu).toContain(tx.slevaPrimy);
+      expect(zBookingu).toContain('<b style="white-space:nowrap;">5&nbsp;%</b>');
+    }
+    const de = htmlPodekovaniEmail('de', 'https://vivien-prijezdy-six.vercel.app/abc', undefined, undefined, undefined, undefined, {
+      ...zaklad,
+      slevaPct: 6,
+      booking: false,
+    });
+    expect(de).toContain('Rabatt auf den nächsten Aufenthalt');
+    expect(de).not.toContain('Rabatt auf den nächsten Direktaufenthalt');
   });
 });
