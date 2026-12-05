@@ -9,14 +9,14 @@ export const klubZapocitali: LText = {
   cs: 'Váš pobyt jsme započítali.',
   en: 'We have counted your stay.',
   de: 'Wir haben Ihren Aufenthalt angerechnet.',
-  pl: 'Wasze pobyty zaliczyliśmy.',
+  pl: 'Wasz pobyt zaliczyliśmy.',
   uk: 'Ми зарахували ваше перебування.',
   'zh-Hant': '我們已將您的住宿計入。',
   es: 'Hemos contabilizado su estancia.',
   fr: 'Nous avons comptabilisé votre séjour.',
   it: 'Abbiamo conteggiato il vostro soggiorno.',
   pt: 'Contámos a vossa estadia.',
-  sv: 'Vi har räknat er vistelse.',
+  sv: 'Vi har räknat in er vistelse.',
   hu: 'Beszámítottuk a tartózkodásukat.',
   da: 'Vi har medregnet jeres ophold.',
   fi: 'Olemme laskeneet majoituksenne.',
@@ -44,7 +44,7 @@ export const klubVaseUrovenPred: LText = {
   cs: 'Vaše úroveň:',
   en: 'Your level:',
   de: 'Ihre Stufe:',
-  pl: 'Wasza poziom:',
+  pl: 'Wasz poziom:',
   uk: 'Ваш рівень:',
   'zh-Hant': '您的等級：',
   es: 'Su nivel:',
@@ -103,7 +103,7 @@ export const klubNejvyssiUroven: LText = {
   it: 'Avete il livello più alto.',
   pt: 'Têm o nível mais alto.',
   sv: 'Ni har den högsta nivån.',
-  hu: 'Önöknek van a legmagasabb szint.',
+  hu: 'Önök elérték a legmagasabb szintet.',
   da: 'I har det højeste niveau.',
   fi: 'Teillä on korkein taso.',
 };
@@ -205,8 +205,8 @@ export const klubRadek2Pod: LText = {
   fr: 'l’ami a 5 %, vous un crédit séjour',
   it: 'l’amico ha il 5 %, voi credito soggiorno',
   pt: 'o amigo tem 5 %, vocês crédito',
-  sv: 'vännen får 5 %, ni krediter',
-  hu: 'a barát 5 %-ot kap, Ön kreditpontot',
+  sv: 'vännen får 5 %, ni får kredit',
+  hu: 'a barát 5 %-ot kap, Önök kreditet',
   da: 'vennen får 5 %, I får kredit',
   fi: 'ystävä saa 5 %, te majoituskrediitin',
 };
@@ -224,7 +224,7 @@ export const klubRadek3Nadpis: LText = {
   pt: 'Adicionar ao ecrã inicial',
   sv: 'Lägg till på hemskärmen',
   hu: 'Hozzáadás a kezdőképernyőhöz',
-  da: 'Føj til startskærm',
+  da: 'Føj til hjemmeskærm',
   fi: 'Lisää kotinäytölle',
 };
 
@@ -323,12 +323,12 @@ export const klubEmailTextPodKartou: LText = {
   'zh-Hant': '我們為住客準備了新的 VIVIEN Club。點擊卡片即可查看您的優惠。',
   es: 'Para los huéspedes tenemos el nuevo VIVIEN Club. Pulse la tarjeta y verá sus ventajas.',
   fr: 'Pour nos hôtes, voici le nouveau VIVIEN Club. Touchez la carte pour voir vos avantages.',
-  it: 'Per gli ospiti c’è il nuovo VIVIEN Club. Tocca la carta e vedi i vostri vantaggi.',
-  pt: 'Para os hóspedes temos o novo VIVIEN Club. Toque no cartão e vejam as vantagens.',
+  it: 'Per gli ospiti c’è il nuovo VIVIEN Club. Toccate la carta e vedrete i vostri vantaggi.',
+  pt: 'Para os hóspedes temos o novo VIVIEN Club. Toquem no cartão e vejam as vantagens.',
   sv: 'För våra gäster finns nya VIVIEN Club. Tryck på kortet så ser ni era förmåner.',
-  hu: 'Vendégeinknek van az új VIVIEN Club. Koppintson a kártyára, és látja az előnyöket.',
+  hu: 'Vendégeinknek van az új VIVIEN Club. Koppintsanak a kártyára, és meglátják előnyeiket.',
   da: 'Til vores gæster har vi den nye VIVIEN Club. Tryk på kortet og se jeres fordele.',
-  fi: 'Vierailemme varten on uusi VIVIEN Club. Napauta korttia ja näet etunne.',
+  fi: 'Vieraillemme on nyt uusi VIVIEN Club. Napauttakaa korttia, niin näette etunne.',
 };
 
 /** Řádek v e-mailu místo velké kartičky. */
@@ -372,7 +372,7 @@ export const klubATadyKarta: LText = {
   de: 'Und hier ist Ihre VIVIEN-Club-Karte',
   pl: 'A oto Wasza karta VIVIEN Club',
   uk: 'А ось ваша картка VIVIEN Club',
-  'zh-Hant': '這是您的 VIVIEN Club卡片',
+  'zh-Hant': '這是您的 VIVIEN Club 卡片',
   es: 'Y aquí está su tarjeta VIVIEN Club',
   fr: 'Et voici votre carte VIVIEN Club',
   it: 'Ed ecco la vostra carta VIVIEN Club',
@@ -406,7 +406,7 @@ export const klubPruvodcePo: LText = {
   en: 'Stay guide · address, tips, contact',
   de: 'Gäste-Guide · Adresse, Tipps, Kontakt',
   pl: 'Przewodnik pobytu · adres, wskazówki, kontakt',
-  uk: 'Гід перебування · адреса, поради, контакт',
+  uk: 'Путівник перебування · адреса, поради, контакт',
   'zh-Hant': '住宿指南 · 地址、提示、聯絡',
   es: 'Guía de estancia · dirección, consejos, contacto',
   fr: 'Guide du séjour · adresse, conseils, contact',
@@ -414,7 +414,7 @@ export const klubPruvodcePo: LText = {
   pt: 'Guia da estadia · morada, dicas, contacto',
   sv: 'Vistelseguide · adress, tips, kontakt',
   hu: 'Tartózkodási útmutató · cím, tippek, kapcsolat',
-  da: 'Opholdsgarde · adresse, tips, kontakt',
+  da: 'Opholdsguide · adresse, tips, kontakt',
   fi: 'Majoitusopas · osoite, vinkit, yhteystiedot',
 };
 
@@ -431,7 +431,7 @@ export const klubPlochaANadpis: LText = {
   pt: 'Adicionar VIVIEN ao ecrã',
   sv: 'Lägg till VIVIEN på hemskärmen',
   hu: 'VIVIEN a kezdőképernyőre',
-  da: 'Føj VIVIEN til startskærm',
+  da: 'Føj VIVIEN til hjemmeskærm',
   fi: 'Lisää VIVIEN kotinäytölle',
 };
 
@@ -440,7 +440,7 @@ export const klubPlochaAPod: LText = {
   en: 'Next time open the card and guide with one tap.',
   de: 'Öffnen Sie Karte und Gäste-Guide beim nächsten Mal mit einem Tippen.',
   pl: 'Następnym razem kartę i przewodnik otworzycie jednym stuknięciem.',
-  uk: 'Наступного разу картку й гід відкриєте одним дотиком.',
+  uk: 'Наступного разу картку й путівник відкриєте одним дотиком.',
   'zh-Hant': '下次一鍵開啟卡片與指南。',
   es: 'La próxima vez abra la tarjeta y la guía con un toque.',
   fr: 'La prochaine fois, ouvrez la carte et le guide d’un toucher.',
@@ -449,7 +449,7 @@ export const klubPlochaAPod: LText = {
   sv: 'Nästa gång öppnar ni kortet och guiden med ett tryck.',
   hu: 'Legközelebb egy koppintással nyílik a kártya és az útmutató.',
   da: 'Næste gang åbner I kort og guide med ét tryk.',
-  fi: 'Seuraavalla kerralla avaat kortin ja oppaan yhdellä napautuksella.',
+  fi: 'Seuraavalla kerralla avaatte kortin ja oppaan yhdellä napautuksella.',
 };
 
 export const klubPlochaAAkce: LText = {
@@ -499,7 +499,7 @@ export const klubPlochaBPod: LText = {
   pt: '✓ Neste telefone têm VIVIEN no ecrã inicial.',
   sv: '✓ På den här telefonen finns VIVIEN på hemskärmen.',
   hu: '✓ Ezen a telefonon a VIVIEN a kezdőképernyőn van.',
-  da: '✓ På denne telefon har I VIVIEN på startskærmen.',
+  da: '✓ På denne telefon har I VIVIEN på hjemmeskærmen.',
   fi: '✓ Tässä puhelimessa VIVIEN on kotinäytöllä.',
 };
 

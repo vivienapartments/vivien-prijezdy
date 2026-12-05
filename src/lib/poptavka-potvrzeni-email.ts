@@ -294,18 +294,46 @@ export function predmetNejdePoptavky(
   return testMode ? `[TEST] ${p}` : p;
 }
 
+const NADPIS_POTVRZENI: Record<GuideLang, string> = {
+  cs: 'Potvrzení termínu',
+  en: 'Booking confirmed',
+  de: 'Buchung bestätigt',
+  pl: 'Rezerwacja potwierdzona',
+  uk: 'Бронювання підтверджено',
+  'zh-Hant': '訂房已確認',
+  es: 'Reserva confirmada',
+  fr: 'Réservation confirmée',
+  it: 'Prenotazione confermata',
+  pt: 'Reserva confirmada',
+  sv: 'Bokningen är bekräftad',
+  hu: 'Foglalás megerősítve',
+  da: 'Booking bekræftet',
+  fi: 'Varaus vahvistettu',
+};
+
+const NADPIS_NEJDE: Record<GuideLang, string> = {
+  cs: 'K vašemu termínu',
+  en: 'About your dates',
+  de: 'Zu Ihrem Termin',
+  pl: 'W sprawie Waszego terminu',
+  uk: 'Щодо вашого терміну',
+  'zh-Hant': '關於您的日期',
+  es: 'Sobre sus fechas',
+  fr: 'Au sujet de vos dates',
+  it: 'Circa le vostre date',
+  pt: 'Sobre as vossas datas',
+  sv: 'Om era datum',
+  hu: 'Az időpontról',
+  da: 'Om jeres datoer',
+  fi: 'Ajankohdasta',
+};
+
 export function nadpisPotvrzeniPoptavky(lang: GuideLang | null = 'cs'): string {
-  const l = jazyk(lang);
-  if (l === 'de') return 'Buchung bestätigt';
-  if (l === 'cs') return 'Potvrzení termínu';
-  return 'Booking confirmed';
+  return NADPIS_POTVRZENI[jazyk(lang)] || NADPIS_POTVRZENI.en;
 }
 
 export function nadpisNejdePoptavky(lang: GuideLang | null = 'cs'): string {
-  const l = jazyk(lang);
-  if (l === 'de') return 'Zu Ihrem Termin';
-  if (l === 'cs') return 'K vašemu termínu';
-  return 'About your dates';
+  return NADPIS_NEJDE[jazyk(lang)] || NADPIS_NEJDE.en;
 }
 
 /**
@@ -313,22 +341,89 @@ export function nadpisNejdePoptavky(lang: GuideLang | null = 'cs'): string {
  * Podpis „Nikol a rodina VIVIEN“ je v patičce šablony, sem ho nedáváme.
  * CS schválil majitel 28. 11. 2026. DE 3. 12. 2026 (PROMPT-NEMCINA-OPRAVY).
  */
+/** Tělo potvrzení podle německé stavby. cs a en beze změny. */
+const TELE_POTVRZENI: Record<Exclude<GuideLang, 'cs' | 'en'>, { pozdrav: string; bez: string; stred: string; konec: string }> = {
+  de: {
+    pozdrav: 'Guten Tag',
+    bez: 'Guten Tag,',
+    stred: 'wir freuen uns, Ihre Buchung bei VIVIEN Apartments zu bestätigen.\n\nVor der Anreise bitten wir Sie noch, den Online-Check-in auszufüllen. Danach senden wir Ihnen automatisch Ihren persönlichen Gäste-Guide mit allen wichtigen Informationen zu Ihrem Aufenthalt.',
+    konec: 'Wir freuen uns auf Sie.',
+  },
+  pl: {
+    pozdrav: 'Dzień dobry',
+    bez: 'Dzień dobry,',
+    stred: 'z przyjemnością potwierdzamy Waszą rezerwację w VIVIEN Apartments.\n\nPrzed przyjazdem prosimy jeszcze o wypełnienie check-inu online. Potem wyślemy Wam automatycznie osobisty przewodnik ze wszystkimi ważnymi informacjami o pobycie.',
+    konec: 'Czekamy na Was.',
+  },
+  uk: {
+    pozdrav: 'Добрий день',
+    bez: 'Добрий день,',
+    stred: 'з радістю підтверджуємо ваше бронювання у VIVIEN Apartments.\n\nПеред приїздом просимо ще заповнити онлайн-реєстрацію. Після цього автоматично надішлемо особистий путівник з усією важливою інформацією про перебування.',
+    konec: 'Чекаємо на вас.',
+  },
+  'zh-Hant': {
+    pozdrav: '您好',
+    bez: '您好，',
+    stred: '我們很高興確認您在 VIVIEN Apartments 的訂房。\n\n入住前請先完成線上報到。完成後，我們會自動寄給您專屬入住指南，裡面有住宿所需的重要資訊。',
+    konec: '期待與您見面。',
+  },
+  es: {
+    pozdrav: 'Buenos días',
+    bez: 'Buenos días,',
+    stred: 'nos complace confirmar su reserva en VIVIEN Apartments.\n\nAntes de la llegada le pedimos que complete el check-in en línea. Después le enviaremos automáticamente su guía personal con toda la información importante de la estancia.',
+    konec: 'Esperamos verle.',
+  },
+  fr: {
+    pozdrav: 'Bonjour',
+    bez: 'Bonjour,',
+    stred: 'nous avons le plaisir de confirmer votre réservation aux VIVIEN Apartments.\n\nAvant l’arrivée, nous vous prions de remplir le check-in en ligne. Ensuite nous vous enverrons automatiquement votre guide personnel avec toutes les informations importantes du séjour.',
+    konec: 'Nous nous réjouissons de vous accueillir.',
+  },
+  it: {
+    pozdrav: 'Buongiorno',
+    bez: 'Buongiorno,',
+    stred: 'siamo lieti di confermare la vostra prenotazione presso VIVIEN Apartments.\n\nPrima dell’arrivo vi chiediamo di completare il check-in online. Poi vi invieremo automaticamente la guida personale con tutte le informazioni importanti del soggiorno.',
+    konec: 'Vi aspettiamo.',
+  },
+  pt: {
+    pozdrav: 'Bom dia',
+    bez: 'Bom dia,',
+    stred: 'temos o prazer de confirmar a vossa reserva nos VIVIEN Apartments.\n\nAntes da chegada pedimos que completem o check-in online. Depois enviamos automaticamente o vosso guia pessoal com toda a informação importante da estadia.',
+    konec: 'Esperamos por vocês.',
+  },
+  sv: {
+    pozdrav: 'Hej',
+    bez: 'Hej,',
+    stred: 'vi bekräftar gärna er bokning på VIVIEN Apartments.\n\nFöre ankomsten ber vi er fylla i onlineincheckningen. Därefter skickar vi automatiskt er personliga guide med all viktig information om vistelsen.',
+    konec: 'Vi ser fram emot att ta emot er.',
+  },
+  hu: {
+    pozdrav: 'Jó napot',
+    bez: 'Jó napot,',
+    stred: 'örömmel megerősítjük foglalásukat a VIVIEN Apartmentsben.\n\nÉrkezés előtt kérjük, töltsék ki az online bejelentkezést. Utána automatikusan elküldjük személyes útmutatójukat a tartózkodás minden fontos információjával.',
+    konec: 'Várjuk Önöket.',
+  },
+  da: {
+    pozdrav: 'Hej',
+    bez: 'Hej,',
+    stred: 'vi bekræfter gerne jeres booking hos VIVIEN Apartments.\n\nFør ankomsten beder vi jer udfylde online-check-in. Derefter sender vi automatisk jeres personlige guide med alle vigtige oplysninger om opholdet.',
+    konec: 'Vi glæder os til at se jer.',
+  },
+  fi: {
+    pozdrav: 'Hyvää päivää',
+    bez: 'Hyvää päivää,',
+    stred: 'vahvistamme mielellämme varauksenne VIVIEN Apartmentsissa.\n\nEnnen saapumista pyydämme teitä täyttämään sisäänkirjautumisen verkossa. Sen jälkeen lähetämme automaattisesti henkilökohtaisen oppaan, jossa on majoituksen tärkeät tiedot.',
+    konec: 'Odotamme teitä.',
+  },
+};
+
 export function textPotvrzeniProEmail(
   krestni: string,
   lang: GuideLang | null = 'cs',
 ): string {
   const l = jazyk(lang);
   const j = krestni.trim();
-  if (l === 'de') {
-    const pozdrav = j ? `Guten Tag, ${j},` : 'Guten Tag,';
-    return (
-      `${pozdrav}\n\n` +
-      `wir freuen uns, Ihre Buchung bei VIVIEN Apartments zu bestätigen.\n\n` +
-      `Vor der Anreise bitten wir Sie noch, den Online-Check-in auszufüllen. Danach senden wir Ihnen automatisch Ihren persönlichen Gäste-Guide mit allen wichtigen Informationen zu Ihrem Aufenthalt.\n\n` +
-      `Wir freuen uns auf Sie.`
-    );
-  }
-  if (l !== 'cs') {
+  if (l === 'en') {
     const pozdrav = j ? `Hello ${j},` : 'Hello,';
     return (
       `${pozdrav}\n\n` +
@@ -337,14 +432,75 @@ export function textPotvrzeniProEmail(
       `We look forward to seeing you.`
     );
   }
-  const jm = j || 'hosté';
-  return (
-    `Dobrý den, ${jm},\n\n` +
-    `s radostí potvrzujeme Vaši rezervaci ve VIVIEN Apartments.\n\n` +
-    `Před příjezdem Vás ještě poprosíme o dokončení online check-inu. Jakmile jej vyplníte, automaticky Vám zašleme osobního příjezdového průvodce, ve kterém najdete všechny potřebné informace k pobytu.\n\n` +
-    `Těšíme se na setkání s Vámi.`
-  );
+  if (l === 'cs') {
+    const jm = j || 'hosté';
+    return (
+      `Dobrý den, ${jm},\n\n` +
+      `s radostí potvrzujeme Vaši rezervaci ve VIVIEN Apartments.\n\n` +
+      `Před příjezdem Vás ještě poprosíme o dokončení online check-inu. Jakmile jej vyplníte, automaticky Vám zašleme osobního příjezdového průvodce, ve kterém najdete všechny potřebné informace k pobytu.\n\n` +
+      `Těšíme se na setkání s Vámi.`
+    );
+  }
+  const t = TELE_POTVRZENI[l];
+  const pozdrav = j ? `${t.pozdrav}, ${j},` : t.bez;
+  return `${pozdrav}\n\n${t.stred}\n\n${t.konec}`;
 }
+
+/** Tečka věty se za datum nedává, když už datum tečkou končí („12.–14. 12.“). */
+function datumVeVete(n: string, konec: '.' | '。' = '.'): string {
+  return /[.。]$/.test(n) ? n : `${n}${konec}`;
+}
+
+const TELE_NEJDE: Record<Exclude<GuideLang, 'cs' | 'en'>, { s: (n: string) => string; bez: string }> = {
+  de: {
+    s: (n) => `vielen Dank für Ihre Anfrage. Dieser Termin ist leider nicht mehr frei. Wir können Ihnen ${n} anbieten. Schreiben Sie uns gern, ob Ihnen das passt.`,
+    bez: 'vielen Dank für Ihre Anfrage. Dieser Termin ist leider schon belegt. Gerne finden wir einen anderen. Schreiben Sie uns einfach, wann es Ihnen passen würde.',
+  },
+  pl: {
+    s: (n) => `dziękujemy za zapytanie. Ten termin niestety nie jest już wolny. Możemy zaproponować ${datumVeVete(n)} Napiszcie, czy Wam to odpowiada.`,
+    bez: 'dziękujemy za zapytanie. Ten termin jest niestety już zajęty. Chętnie znajdziemy inny. Napiszcie, kiedy by Wam pasowało.',
+  },
+  uk: {
+    s: (n) => `дякуємо за запит. Цей термін, на жаль, уже не вільний. Можемо запропонувати ${datumVeVete(n)} Напишіть, чи вам це підходить.`,
+    bez: 'дякуємо за запит. Цей термін, на жаль, уже зайнятий. Залюбки знайдемо інший. Напишіть, коли вам було б зручно.',
+  },
+  'zh-Hant': {
+    s: (n) => `謝謝您的詢問。這個日期已經沒有空房。我們可以改為 ${datumVeVete(n, '。')}請告訴我們是否適合。`,
+    bez: '謝謝您的詢問。這個日期已經訂滿。我們很樂意再找別的日期。請寫下什麼時候方便。',
+  },
+  es: {
+    s: (n) => `gracias por su solicitud. Estas fechas ya no están libres. Podemos ofrecerle ${datumVeVete(n)} Escríbanos si le conviene.`,
+    bez: 'gracias por su solicitud. Estas fechas ya están ocupadas. Con gusto buscamos otras. Escríbanos cuándo le vendría bien.',
+  },
+  fr: {
+    s: (n) => `merci pour votre demande. Ces dates ne sont plus libres. Nous pouvons vous proposer ${datumVeVete(n)} Écrivez-nous si cela vous convient.`,
+    bez: 'merci pour votre demande. Ces dates sont déjà prises. Nous trouverons volontiers d’autres dates. Écrivez-nous simplement quand cela vous conviendrait.',
+  },
+  it: {
+    s: (n) => `grazie per la richiesta. Queste date non sono più libere. Possiamo proporvi ${datumVeVete(n)} Scriveteci se vi va bene.`,
+    bez: 'grazie per la richiesta. Queste date sono già occupate. Troviamo volentieri altre date. Scriveteci quando vi farebbe comodo.',
+  },
+  pt: {
+    s: (n) => `obrigado pelo pedido. Estas datas já não estão livres. Podemos propor ${datumVeVete(n)} Escrevam se vos serve.`,
+    bez: 'obrigado pelo pedido. Estas datas já estão ocupadas. Encontramos outras com gosto. Escrevam quando vos convém.',
+  },
+  sv: {
+    s: (n) => `tack för er förfrågan. Dessa datum är inte längre lediga. Vi kan erbjuda ${datumVeVete(n)} Skriv om det passar er.`,
+    bez: 'tack för er förfrågan. Dessa datum är redan bokade. Vi hittar gärna andra. Skriv bara när det skulle passa er.',
+  },
+  hu: {
+    s: (n) => `köszönjük a megkeresést. Ez az időpont sajnos már nem szabad. Ezt tudjuk ajánlani: ${datumVeVete(n)} Írják meg, megfelel-e.`,
+    bez: 'köszönjük a megkeresést. Ez az időpont sajnos már foglalt. Szívesen keresünk másikat. Írják meg, mikor lenne alkalmas.',
+  },
+  da: {
+    s: (n) => `tak for jeres forespørgsel. Denne dato er desværre ikke længere ledig. Vi kan tilbyde ${datumVeVete(n)} Skriv gerne, om det passer jer.`,
+    bez: 'tak for jeres forespørgsel. Denne dato er desværre allerede optaget. Vi finder gerne en anden. Skriv bare, hvornår det ville passe jer.',
+  },
+  fi: {
+    s: (n) => `kiitos tiedustelustanne. Tämä ajankohta ei valitettavasti ole enää vapaa. Voimme tarjota ${datumVeVete(n)} Kirjoittakaa, sopiiko se teille.`,
+    bez: 'kiitos tiedustelustanne. Tämä ajankohta on valitettavasti jo varattu. Etsimme mielellämme toisen. Kirjoittakaa, milloin teille sopisi.',
+  },
+};
 
 export function textNejdeProEmail(
   krestni: string,
@@ -354,25 +510,24 @@ export function textNejdeProEmail(
   const l = jazyk(lang);
   const j = krestni.trim();
   const n = navrh.trim();
-  if (l === 'de') {
-    const pozdrav = j ? `Guten Tag, ${j},` : 'Guten Tag,';
-    if (n) {
-      return `${pozdrav}\n\nvielen Dank für Ihre Anfrage. Dieser Termin ist leider nicht mehr frei. Wir können Ihnen ${n} anbieten. Schreiben Sie uns gern, ob Ihnen das passt.`;
-    }
-    return `${pozdrav}\n\nvielen Dank für Ihre Anfrage. Dieser Termin ist leider schon belegt. Gerne finden wir einen anderen. Schreiben Sie uns einfach, wann es Ihnen passen würde.`;
-  }
-  if (l !== 'cs') {
+  if (l === 'en') {
     const pozdrav = j ? `Hello ${j},` : 'Hello,';
     if (n) {
-      return `${pozdrav}\n\nthank you for your enquiry. These dates are no longer free. We can offer ${n}. Please write if that would work for you.`;
+      return `${pozdrav}\n\nthank you for your enquiry. These dates are no longer free. We can offer ${datumVeVete(n)} Please write if that would work for you.`;
     }
     return `${pozdrav}\n\nthank you for your enquiry. These dates are already taken. We will gladly find another – just write when would suit you.`;
   }
-  const pozdrav = j ? `Dobrý den, ${j},` : 'Dobrý den,';
-  if (n) {
-    return `${pozdrav}\n\nděkujeme za poptávku. Tento termín už bohužel nemáme volný. Můžeme nabídnout ${n}. Napište nám, jestli by vám to vyhovovalo.`;
+  if (l === 'cs') {
+    const pozdrav = j ? `Dobrý den, ${j},` : 'Dobrý den,';
+    if (n) {
+      return `${pozdrav}\n\nděkujeme za poptávku. Tento termín už bohužel nemáme volný. Můžeme nabídnout ${datumVeVete(n)} Napište nám, jestli by vám to vyhovovalo.`;
+    }
+    return `${pozdrav}\n\nděkujeme za poptávku. Tento termín je bohužel už obsazený. Rádi najdeme jiný, stačí napsat, kdy by se vám hodilo.`;
   }
-  return `${pozdrav}\n\nděkujeme za poptávku. Tento termín je bohužel už obsazený. Rádi najdeme jiný, stačí napsat, kdy by se vám hodilo.`;
+  const t = TELE_NEJDE[l];
+  const h = TELE_POTVRZENI[l];
+  const pozdrav = j ? `${h.pozdrav}, ${j},` : h.bez;
+  return `${pozdrav}\n\n${n ? t.s(n) : t.bez}`;
 }
 
 export function novyPotvrzeniToken(): string {

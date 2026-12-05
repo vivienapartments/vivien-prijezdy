@@ -16,7 +16,7 @@ export const vyhodyUvod: LText = {
   sv: 'Som tack har vi förberett 3\u00a0förmåner för er:',
   hu: 'Köszönetképpen 3\u00a0előnyt készítettünk Önöknek:',
   da: 'Som tak har vi forberedt 3\u00a0fordele til jer:',
-  fi: 'Kiitoksena olemme valmistaneet teille 3\\u00a0etua:',
+  fi: 'Kiitoksena olemme valmistaneet teille 3\u00a0etua:',
 };
 
 /** Režim další (návrat z plochy). Bez tečky. */
@@ -41,7 +41,7 @@ export const dalsiVeta: LText = {
   cs: 'Těšíme se na váš další pobyt.',
   en: 'We look forward to your next stay.',
   de: 'Wir freuen uns auf Ihren nächsten Aufenthalt.',
-  pl: 'Cieszymy się na Wasz kolejny pobyt.',
+  pl: 'Czekamy na Wasz kolejny pobyt.',
   uk: 'Чекаємо на ваше наступне перебування.',
   'zh-Hant': '期待您的下一次住宿。',
   es: 'Esperamos su próxima estancia.',
@@ -308,7 +308,7 @@ export const blizciPrikladRadek2: LText = {
   pt: 'Pela primeira estadia dele recebem 190\u00a0Kč como crédito para a vossa próxima estadia connosco.',
   sv: 'För hens första vistelse får ni 190\u00a0Kč som kredit till er nästa vistelse hos oss.',
   hu: 'Az első tartózkodásáért 190\u00a0Kč kreditet kapnak a következő nálunk töltött tartózkodásra.',
-  da: 'For det første ophold får I 190\u00a0Kč som kredit til jeres næste ophold hos os.',
+  da: 'For vennens første ophold får I 190\u00a0Kč som kredit til jeres næste ophold hos os.',
   fi: 'Hänen ensimmäisestä majoituksestaan saatte 190\u00a0Kč krediittiä seuraavaan majoitukseenne meillä.',
 };
 
@@ -321,12 +321,12 @@ export const blizciPrikladRadek3: LText = {
   uk: 'А якщо друг повернеться? З його подальших прямих перебувань отримуватимете 2\u00a0% кредиту протягом 24 місяців.',
   'zh-Hant': '若親友再來？其後續直接入住，您可在 24 個月內獲得 2\u00a0% 點數。',
   es: '¿Y si el amigo vuelve? De sus siguientes estancias directas obtienen un 2\u00a0% de crédito durante 24 meses.',
-  fr: 'Et s’il revient? Sur ses séjours directs suivants vous obtenez 2\u00a0% de crédit pendant 24 mois.',
+  fr: 'Et s’il revient ? Sur ses séjours directs suivants vous obtenez 2\u00a0% de crédit pendant 24 mois.',
   it: 'E se l’amico torna? Dai suoi successivi soggiorni diretti ottenete il 2\u00a0% di credito per 24 mesi.',
   pt: 'E se o amigo voltar? Das estadias diretas seguintes recebem 2\u00a0% de crédito durante 24 meses.',
   sv: 'Och om vännen kommer tillbaka? Från hens vidare direkta vistelser får ni 2\u00a0% kredit i 24 månader.',
-  hu: 'És ha az ismerős visszatér? További közvetlen tartózkodásaiból 24 hónapig 2\u00a0% kreditet kaptok.',
-  da: 'Og hvis venner kommer igen? Fra yderligere direkte ophold får I 2\u00a0% kredit i 24 måneder.',
+  hu: 'És ha az ismerős visszatér? További közvetlen tartózkodásaiból 24 hónapig 2\u00a0% kreditet kapnak.',
+  da: 'Og hvis vennen kommer igen? Fra vennens yderligere direkte ophold får I 2\u00a0% kredit i 24 måneder.',
   fi: 'Entä jos ystävä palaa? Hänen myöhemmistä suorista majoituksistaan saatte 2\u00a0% krediittiä 24 kuukauden ajan.',
 };
 
@@ -335,7 +335,7 @@ export const blizciPrikladRadek4: LText = {
   cs: 'Výhody se počítají z ceny ubytování bez městského poplatku z pobytu.',
   en: 'Benefits are calculated from the stay price without the city stay tax.',
   de: 'Vorteile werden vom Unterkunftspreis ohne die städtische Kurtaxe berechnet.',
-  pl: 'Korzyści liczymy od ceny pobytu bez miejskiej opłaty lokalowej.',
+  pl: 'Korzyści liczymy od ceny pobytu bez opłaty miejscowej.',
   uk: 'Переваги рахуємо від ціни проживання без міського туристичного збору.',
   'zh-Hant': '優惠依住宿價格計算，不含城市住宿稅。',
   es: 'Las ventajas se calculan sobre el precio del alojamiento sin la tasa turística municipal.',
@@ -381,7 +381,7 @@ export const blizciPoznamka: LText = {
   sv: 'Till nästa vistelse har ni då 5\u00a0% rabatt och ytterligare 200\u00a0Kč.',
   hu: 'A következő tartózkodásra így 5\u00a0% kedvezményük van, és további 200\u00a0Kč.',
   da: 'Til jeres næste ophold har I så 5\u00a0% rabat og yderligere 200\u00a0Kč.',
-  fi: 'Seuraavaan majoitukseenne saatte siis 5\\u00a0% alennuksen ja lisäksi 200\\u00a0Kč:n alennuksen.',
+  fi: 'Seuraavaan majoitukseenne saatte siis 5\u00a0% alennuksen ja lisäksi 200\u00a0Kč:n alennuksen.',
 };
 
 export const blizciEmail: LText = {
@@ -566,7 +566,7 @@ export const tipLimit: LText = {
   it: 'Oggi non si possono inviare altri consigli. Riprovate domani.',
   pt: 'Hoje já não podem enviar mais dicas. Tentem amanhã.',
   sv: 'Ni kan inte skicka fler tips i dag. Försök i morgon.',
-  hu: 'Ma már nem küldhetők több tippek. Próbálják holnap.',
+  hu: 'Ma már nem küldhetnek több tippet. Próbálják holnap.',
   da: 'I kan ikke sende flere tip i dag. Prøv i morgen.',
   fi: 'Tänään ei voi lähettää enempää vinkkejä. Kokeilkaa huomenna.',
 };
@@ -580,9 +580,9 @@ export function tipZpravaWhatsapp(lang: GuideLang): string {
     pl: 'Cześć, mam tip na nocleg w centrum Czeskich Budziejowic: apartamenty VIVIEN, każdy z własnym klimatem i pięknym ogrodem. Z tym linkiem masz na pierwszy pobyt zniżkę 5 %:',
     uk: 'Привіт, надсилаю пораду щодо житла в центрі Чеських Будейовиць: апартаменти VIVIEN, кожні зі своєю атмосферою та гарним садом. За цим посиланням маєш на перше перебування знижку 5 %:',
     'zh-Hant': '你好，推薦捷克布傑約維采市中心的住宿：VIVIEN 公寓，各有風格與美麗花園。透過這個連結，首次入住可享 5% 折扣：',
-    es: 'Hola, te mando un tip de alojamiento en el centro de České Budějovice: apartamentos VIVIEN, cada uno con su ambiente y un jardín bonito. Con este enlace tienes un 5 % de descuento en la primera estancia:',
-    fr: 'Salut, je t’envoie un tip d’hébergement au centre de České Budějovice : les appartements VIVIEN, chacun avec son ambiance et un beau jardin. Avec ce lien tu as 5 % de réduction sur le premier séjour :',
-    it: 'Ciao, ti mando un tip per un alloggio nel centro di České Budějovice: gli appartamenti VIVIEN, ognuno con la sua atmosfera e un bel giardino. Con questo link hai lo sconto del 5 % sul primo soggiorno:',
+    es: 'Hola, te paso una recomendación de alojamiento en el centro de České Budějovice: apartamentos VIVIEN, cada uno con su ambiente y un jardín bonito. Con este enlace tienes un 5 % de descuento en la primera estancia:',
+    fr: 'Salut, je t’envoie un bon plan d’hébergement au centre de České Budějovice : les appartements VIVIEN, chacun avec son ambiance et un beau jardin. Avec ce lien tu as 5 % de réduction sur le premier séjour :',
+    it: 'Ciao, ti mando un consiglio per un alloggio nel centro di České Budějovice: gli appartamenti VIVIEN, ognuno con la sua atmosfera e un bel giardino. Con questo link hai lo sconto del 5 % sul primo soggiorno:',
     pt: 'Olá, mando-te uma dica de alojamento no centro de České Budějovice: apartamentos VIVIEN, cada um com a sua atmosfera e um jardim bonito. Com esta ligação tens 5 % de desconto na primeira estadia:',
     sv: 'Hej, här är ett tips på boende i centrum av České Budějovice: VIVIEN-lägenheter, var och en med egen känsla och en fin trädgård. Med den här länken får du 5 % rabatt på första vistelsen:',
     hu: 'Szia, tippet küldök szállásra České Budějovice belvárosában: a VIVIEN apartmanok, mindegyik saját hangulattal és szép kerttel. Ezzel a linkkel az első tartózkodásra 5 % kedvezményt kapsz:',

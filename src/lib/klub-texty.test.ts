@@ -39,7 +39,9 @@ describe('klub-texty', () => {
     expect(de.kdoAKolik).toBe('wer und wie viel');
     expect(de.doporucenyPritel).toBe('empfohlener Freund');
     expect(de.doporuceniPratele).toBe('empfohlene Freunde');
-    expect(klubTexty('pl').doporuceniAKredit).toBe('Recommendations and credit');
+    expect(klubTexty('pl').doporuceniAKredit).toBe('Polecenia i kredyt');
+    expect(klubTexty('fi').doporuceniAKredit).toBe('Suositukset ja hyvitys');
+    expect(klubTexty('da').poslatWa).toBe('Send på WhatsApp');
   });
 
   it('česky vyká a bez pomlček ve větách', () => {

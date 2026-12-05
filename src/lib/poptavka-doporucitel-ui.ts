@@ -115,11 +115,11 @@ const MAPA: Record<GuideLang, DoporucitelUiTexty> = {
     nazevJazyka: 'Dansk',
   },
   fi: {
-    poptavkaVeta: 'Five original apartments, each with its own mood. Choose yours.',
-    poptavkaSleva: 'On your first stay with us you get 5 % off.',
-    poptavkaNapoveda: 'Choose your dates and you will see the price right away.',
-    zpravaDoporuceni: '(referral, 5 % discount)',
-    vyberteJazyk: 'Choose language',
+    poptavkaVeta: 'Viisi omaleimaista asuntoa, jokaisella oma tunnelmansa. Valitkaa omannne.',
+    poptavkaSleva: 'Ensimmäisestä majoituksesta meillä saatte 5 % alennuksen.',
+    poptavkaNapoveda: 'Valitkaa ajankohta, niin näette hinnan heti.',
+    zpravaDoporuceni: '(suositus, 5 % alennus)',
+    vyberteJazyk: 'Valitkaa kieli',
     nazevJazyka: 'Suomi',
   },
 };

@@ -3,6 +3,7 @@ import {
   htmlZpravaPoptavkyHostovi,
   odkazPotvrzeniPoptavky,
   predmetPotvrzeniPoptavky,
+  textNejdeProEmail,
   textPotvrzeniProEmail,
   textPotvrditSOdkazemNaStranku,
 } from './poptavka-potvrzeni-email';
@@ -67,6 +68,20 @@ describe('poptavka-potvrzeni-email', () => {
     const url = odkazPotvrzeniPoptavky('abcToken12', 'https://example.test');
     expect(url).toBe('https://example.test/poptavka/potvrzeni/abcToken12');
     expect(textPotvrditSOdkazemNaStranku('Ahoj.', url)).toContain(url);
+  });
+
+  it('návrh termínu s tečkou nedostane druhou tečku', () => {
+    const cs = textNejdeProEmail('Jano', '12.–14. 12.', 'cs');
+    const de = textNejdeProEmail('Jano', '12.–14. 12.', 'de');
+    const pl = textNejdeProEmail('Jano', '12.–14. 12.', 'pl');
+    expect(cs).toContain('12.–14. 12.');
+    expect(cs).not.toContain('12..');
+    expect(de).toContain('12.–14. 12. anbieten');
+    expect(de).not.toContain('12..');
+    expect(pl).toContain('12.–14. 12.');
+    expect(pl).not.toContain('12..');
+    expect(textNejdeProEmail('Jano', '15. 3.', 'en')).toContain('15. 3.');
+    expect(textNejdeProEmail('Jano', '15. 3.', 'en')).not.toContain('3..');
   });
 
   it('stránka potvrzení je před odkazem na recenze', () => {

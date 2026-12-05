@@ -148,12 +148,12 @@ export const ODHLASENI_EMAIL: Record<GuideLang, string> = {
   de: 'Möchten Sie keine weiteren E-Mails von uns? Antworten Sie einfach mit NEIN.',
   pl: 'Nie chcecie od nas więcej e-maili? Wystarczy odpowiedzieć NIE.',
   uk: 'Не бажаєте більше листів від нас? Достатньо відповісти НІ.',
-  'zh-Hant': '不想再收到我們的電子郵件？回覆「NE」即可。',
+  'zh-Hant': '不想再收到我們的電子郵件？回覆「不要」即可。',
   es: '¿No quiere más correos nuestros? Basta con responder NO.',
   fr: 'Vous ne souhaitez plus de nos e-mails ? Répondez simplement NON.',
   it: 'Non volete più e-mail da noi? Basta rispondere NO.',
   pt: 'Não querem mais e-mails nossos? Basta responder NÃO.',
-  sv: 'Vill ni inte ha fler e-post från oss? Svara bara NEJ.',
+  sv: 'Vill ni inte ha fler mejl från oss? Svara bara NEJ.',
   hu: 'Nem szeretne tőlünk több e-mailt? Egyszerűen válaszoljon NEM.',
   da: 'Vil I ikke have flere e-mails fra os? Svar blot NEJ.',
   fi: 'Ettekö halua enää sähköposteja meiltä? Vastatkaa vain EI.',
@@ -256,8 +256,8 @@ export function textPodekovaniEmail(
     );
   }
   radky.push(
-    `${t(expiredZavolat, l)}: ${NIKOL_PHONE}`,
-    `${t(expiredZaloha, l)}: ${PARKING_OWNER_PHONE}`,
+    `${t(expiredZavolat, l)}${l === 'fr' ? ' : ' : ': '}${NIKOL_PHONE}`,
+    `${t(expiredZaloha, l)}${l === 'fr' ? ' : ' : ': '}${PARKING_OWNER_PHONE}`,
     '',
     textOdhlaseniEmail(l),
   );

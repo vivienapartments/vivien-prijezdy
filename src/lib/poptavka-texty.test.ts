@@ -108,6 +108,29 @@ describe('poptavkaTexty', () => {
     );
   });
 
+  it('firma má všech 14 jazyků a drží starý obsah', () => {
+    expect(poptavkaTexty('cs', 'firma').nadpis).toBe('Další pobyt u nás');
+    expect(poptavkaTexty('cs', 'firma').uvod).toBe(
+      'Do hodiny ověříme volno a ozveme se s cenou se slevou 5 %.',
+    );
+    expect(poptavkaTexty('cs', 'firma').firmaRadek).toBe('Poptávka pro {firma}');
+    expect(poptavkaTexty('en', 'firma').nadpis).toBe('Your next stay with us');
+    expect(poptavkaTexty('en', 'firma').firmaRadek).toBe('Request for {firma}');
+    expect(poptavkaTexty('de', 'firma').firmaRadek).toBe('Anfrage für {firma}');
+    for (const lang of GUIDE_LANGS) {
+      const t = poptavkaTexty(lang, 'firma');
+      expect(t.firmaRadek, lang).toContain('{firma}');
+      expect(t.sleva, lang).toMatch(/5/);
+      expect(t.uvod, lang).not.toMatch(/hned|right away|držíme/i);
+      expect(t.dekujeme, lang).not.toMatch(/hned|right away|držíme/i);
+      expect(t.nadpisZpusob, lang).toBe('');
+      if (lang !== 'cs' && lang !== 'en') {
+        expect(t.nadpis, lang).not.toBe(poptavkaTexty('en', 'firma').nadpis);
+        expect(t.uvod, lang).not.toBe(poptavkaTexty('en', 'firma').uvod);
+      }
+    }
+  });
+
   it('formátuje datum podle jazyka', () => {
     expect(formatDatumPoptavky('2026-12-12', 'cs')).toMatch(/12/);
     expect(formatDatumPoptavky('2026-12-12', 'cs')).toContain('2026');
