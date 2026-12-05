@@ -23,7 +23,7 @@ export type Osoba = {
   rucneSpojeno: string[];
 };
 
-export type DoporuceniStav = 'poptano' | 'sparovano' | 'zamitnuto' | 'predano' | 'kredit';
+export type DoporuceniStav = 'poptano' | 'sparovano' | 'zamitnuto' | 'predano' | 'kredit' | 'storno';
 
 export type DoporuceniHistorie = { cas: string; co: string };
 
@@ -124,7 +124,8 @@ function asDoporuceni(raw: unknown): Doporuceni | null {
     r.stav === 'sparovano' ||
     r.stav === 'zamitnuto' ||
     r.stav === 'predano' ||
-    r.stav === 'kredit'
+    r.stav === 'kredit' ||
+    r.stav === 'storno'
       ? r.stav
       : 'poptano';
   return {
@@ -678,10 +679,38 @@ export async function privedlHosty(
   for (const id of ids) {
     const d = await nactiDoporuceni(store, id);
     if (!d || d.doporucitelOsobaId !== osobaId) continue;
-    if (d.stav === 'poptano' || d.stav === 'zamitnuto') continue;
+    if (d.stav === 'poptano' || d.stav === 'zamitnuto' || d.stav === 'storno') continue;
     jmena.push(d.jmeno || d.rezervace || id);
   }
   return { jmena, pocet: jmena.length };
+}
+
+/**
+ * Storno rezervace: spárované doporučení už nepočítáme jako přivedeného hosta.
+ * Připsaný kredit (predano, kredit) necháme.
+ */
+export async function stornujOsobniDoporuceniRezervace(
+  store: ProcessStore,
+  rezervaceId: string,
+): Promise<number> {
+  const ids = await seznamDoporuceniIds(store);
+  const now = new Date().toISOString();
+  let pocet = 0;
+  for (const id of ids) {
+    const d = await nactiDoporuceni(store, id);
+    if (!d || d.rezervace !== rezervaceId) continue;
+    if (d.stav === 'predano' || d.stav === 'kredit' || d.stav === 'zamitnuto' || d.stav === 'storno') {
+      continue;
+    }
+    const dalsi: Doporuceni = {
+      ...d,
+      stav: 'storno',
+      historie: [...d.historie, { cas: now, co: `Storno rezervace ${rezervaceId}` }].slice(-40),
+    };
+    await setJson(store, `doporuceni:${d.id}`, dalsi);
+    pocet += 1;
+  }
+  return pocet;
 }
 
 export function textTelegramSparovani(host: string, doporucitel: string): string {

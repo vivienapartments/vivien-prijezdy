@@ -688,6 +688,38 @@ export async function aktualizujStavDoporuceniPodlePoptavky(
   }
 }
 
+/**
+ * Storno rezervace: doporučení navázané na poptávku nebo na číslo rezervace
+ * jde do storna a čekající odměna se odečte. Připsané a vyplacené se nemění.
+ */
+export async function stornujDoporuceniNavazanaNaRezervaci(
+  store: ProcessStore,
+  rezervaceId: string,
+  poptavkaId: string | null,
+): Promise<void> {
+  if (poptavkaId) {
+    await aktualizujStavDoporuceniPodlePoptavky(store, poptavkaId, 'storno');
+  }
+  const list = (await getJson<string[]>(store, 'dop-seznam')) || [];
+  for (const kod of list) {
+    const karta = await nactiKartuPodleKodu(store, kod);
+    if (!karta) continue;
+    let zmena = false;
+    for (const d of karta.doporuceni) {
+      if (d.rezervaceId !== rezervaceId) continue;
+      if (d.stav === 'pripsano' || d.stav === 'vyplaceno' || d.stav === 'nesplnuje' || d.stav === 'storno') {
+        continue;
+      }
+      if (d.odmena > 0) {
+        karta.penize.ceka = Math.max(0, karta.penize.ceka - d.odmena);
+      }
+      d.stav = 'storno';
+      zmena = true;
+    }
+    if (zmena) await ulozKartu(store, karta);
+  }
+}
+
 /** Po smazaných poptávkách: storno řádků, jejichž poptávka už v seznamu není. Přepočte ceka. */
 export async function stornujDoporuceniBezPoptavky(
   store: ProcessStore,

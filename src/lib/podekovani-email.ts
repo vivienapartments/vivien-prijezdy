@@ -211,12 +211,11 @@ export function textPodekovaniEmail(
   if (klub) {
     if (klub.booking) {
       radky.push(t(klubBookingPodekovani5, l), '');
-    } else {
+    } else if (klub.urovenNova) {
       radky.push(t(klubZapocitali, l));
-      const urovenRadek = klub.urovenNova
-        ? `${t(klubTimtoUrovniPred, l)} ${klub.urovenNazev}.`
-        : `${t(klubVaseUrovenPred, l)} ${klub.urovenNazev}.`;
-      radky.push(urovenRadek, '', klub.jmeno, '');
+      radky.push(`${t(klubTimtoUrovniPred, l)} ${klub.urovenNazev}.`, '', klub.jmeno, '');
+    } else {
+      radky.push(`${t(klubVaseUrovenPred, l)} ${klub.urovenNazev}.`, '', klub.jmeno, '');
     }
     if (klub.dalsiNazev && klub.chybiKc != null && klub.dalsiPct != null) {
       radky.push(
@@ -392,7 +391,8 @@ function klubHtmlBlok(
     const zlaty = klub.urovenNova
       ? `${esc(t(klubTimtoUrovniPred, l))} ${esc(klub.urovenNazev)}.`
       : `${esc(t(klubVaseUrovenPred, l))} ${esc(klub.urovenNazev)}.`;
-    urovenHtml = `<p style="margin:0;font-family:${sans};font-size:15px;line-height:1.45;color:#e8dfc8;text-align:center;">${esc(t(klubZapocitali, l))}<br><span style="color:#c9a84c;font-weight:700;">${zlaty}</span></p>`;
+    const zapocet = klub.urovenNova ? `${esc(t(klubZapocitali, l))}<br>` : '';
+    urovenHtml = `<p style="margin:0;font-family:${sans};font-size:15px;line-height:1.45;color:#e8dfc8;text-align:center;">${zapocet}<span style="color:#c9a84c;font-weight:700;">${zlaty}</span></p>`;
   }
   const pod1 = `${t(klubRadek1PodPred, l)} ${klub.slevaPct} ${t(klubRadek1PodZa, l)}`;
 

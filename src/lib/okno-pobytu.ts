@@ -12,6 +12,7 @@ import {
   PRIPRAVENO_PRED_MIN,
   UKLID_MIN,
 } from './constants';
+import { priplatekProCas } from './priplatek-prijezd';
 import { maRucni } from './rucni-pole';
 import type { RezervaceRecord, ZadostOkna } from './store';
 import { GUIDE_LANGS, type GuideLang } from './types';
@@ -1362,6 +1363,115 @@ export function zadostOdjezdu(
     now,
   );
   return { rec: dalsi, push: textPusheOdjezdu(popisHostaKratce(rec), cas, kc) };
+}
+
+function prijezdSeVejde(rec: RezervaceRecord, zaznamy: RezervaceRecord[], cas: string): boolean {
+  const odchod = odjizdiTenDen(hosteZ(zaznamy), hostZ(rec));
+  const povoleno = casyDrive(
+    nejdrivePoOdjezdu(odchod ? casOdjezduProSouseda(odchod) : null, Boolean(odchod)),
+  );
+  return povoleno.includes(cas);
+}
+
+function odjezdSeVejde(rec: RezervaceRecord, zaznamy: RezervaceRecord[], cas: string): boolean {
+  const dalsiHost = prijizdiTenDen(hosteZ(zaznamy), hostZ(rec));
+  const nejpozdeji = nejpozdejiPredPrijezdem(
+    dalsiHost ? casPrijezduProSouseda(dalsiHost) : null,
+    Boolean(dalsiHost),
+  );
+  const minCas = minutyCasu(cas);
+  const minMax = minutyCasu(nejpozdeji);
+  if (minCas == null || minMax == null || minCas > minMax) return false;
+  return cenaPozde(cas) != null;
+}
+
+function pozdniPrijezdPlati(cas: string): boolean {
+  if (priplatekProCas(cas) != null) return true;
+  const m = minutyCasu(cas);
+  const std = PRIJEZD_STANDARD;
+  return m != null && m > std;
+}
+
+/**
+ * Posun data z Better Hotelu: potvrzený čas patří ke starému dni.
+ * Žádost se vrátí do čeká, nebo do nelze, když se s novým sousedem nevejde.
+ * Zaplacené příplatky (platby) se nemažou. Ruční čas majitele zůstane.
+ */
+export function poPosunuTerminu(
+  rec: RezervaceRecord,
+  predchozi: { prijezd: string | null; odjezd: string | null },
+  zaznamy: RezervaceRecord[],
+  now: Date,
+): { rec: RezervaceRecord; vety: string[] } {
+  const hoste = zaznamy.some((z) => z.rezervace === rec.rezervace)
+    ? zaznamy.map((z) => (z.rezervace === rec.rezervace ? rec : z))
+    : [...zaznamy, rec];
+  let dalsi = rec;
+  const vety: string[] = [];
+  const prijezdJinak = Boolean(predchozi.prijezd && rec.prijezd && predchozi.prijezd !== rec.prijezd);
+  const odjezdJinak = Boolean(predchozi.odjezd && rec.odjezd && predchozi.odjezd !== rec.odjezd);
+
+  if (prijezdJinak) {
+    const z = dalsi.zadostPrijezd;
+    if (z && (z.stav === 'ceka' || z.stav === 'potvrzeno')) {
+      const vejde = prijezdSeVejde(dalsi, hoste, z.cas);
+      const rucni = maRucni(dalsi, 'casPrijezdu');
+      const veta = vejde
+        ? `Termín příjezdu se posunul. Dřívější příjezd ve ${zobrazCas(z.cas)} znovu čeká na potvrzení.`
+        : `Termín příjezdu se posunul. Dřívější příjezd ve ${zobrazCas(z.cas)} se s novým dnem nevejde.`;
+      vety.push(veta);
+      dalsi = poznamka(
+        dalsi,
+        veta,
+        {
+          zadostPrijezd: { ...z, stav: vejde ? 'ceka' : 'nelze', kdy: now.toISOString(), drziPotvrzeni: null },
+          ...(!rucni && dalsi.casPrijezdu === z.cas ? { casPrijezdu: '14:00' } : {}),
+        },
+        now,
+      );
+    }
+    const p = dalsi.zadostPozdniPrijezd;
+    if (p && (p.stav === 'ceka' || p.stav === 'potvrzeno')) {
+      const plati = pozdniPrijezdPlati(p.cas);
+      const rucni = maRucni(dalsi, 'casPrijezdu');
+      const veta = plati
+        ? `Termín příjezdu se posunul. Pozdní příjezd v ${zobrazCas(p.cas)} znovu čeká na potvrzení.`
+        : `Termín příjezdu se posunul. Pozdní příjezd v ${zobrazCas(p.cas)} se s novým dnem nevejde.`;
+      vety.push(veta);
+      dalsi = poznamka(
+        dalsi,
+        veta,
+        {
+          zadostPozdniPrijezd: { ...p, stav: plati ? 'ceka' : 'nelze', kdy: now.toISOString(), drziPotvrzeni: null },
+          ...(!rucni && dalsi.casPrijezdu === p.cas ? { casPrijezdu: '14:00' } : {}),
+        },
+        now,
+      );
+    }
+  }
+
+  if (odjezdJinak) {
+    const z = dalsi.zadostOdjezd;
+    if (z && (z.stav === 'ceka' || z.stav === 'potvrzeno')) {
+      const vejde = odjezdSeVejde(dalsi, hoste, z.cas);
+      const rucni = maRucni(dalsi, 'casOdjezdu');
+      const veta = vejde
+        ? `Termín odjezdu se posunul. Pozdější odjezd ve ${zobrazCas(z.cas)} znovu čeká na potvrzení.`
+        : `Termín odjezdu se posunul. Pozdější odjezd ve ${zobrazCas(z.cas)} se s novým dnem nevejde.`;
+      vety.push(veta);
+      dalsi = poznamka(
+        dalsi,
+        veta,
+        {
+          zadostOdjezd: { ...z, stav: vejde ? 'ceka' : 'nelze', kdy: now.toISOString(), drziPotvrzeni: null },
+          ...(!rucni && dalsi.casOdjezdu === z.cas ? { casOdjezdu: '10:00' } : {}),
+        },
+        now,
+      );
+    }
+  }
+
+  return { rec: dalsi, vety };
 }
 
 export function zrusitZadost(rec: RezervaceRecord, druh: 'prijezd' | 'odjezd', now: Date): RezervaceRecord | null {

@@ -27,7 +27,9 @@ import {
 import { posliPruvodce } from './posli-pruvodce';
 import { upozorniPoOdeslaniPruvodce } from './pruvodce-wa';
 import { maRucni, vynechRucni } from './rucni-pole';
-import { poNoveRezervaci } from './doporuceni';
+import { poNoveRezervaci, stornujOsobniDoporuceniRezervace } from './doporuceni';
+import { stornujDoporuceniNavazanaNaRezervaci } from './doporucitel-karta';
+import { poPosunuTerminu } from './okno-pobytu';
 import { doplnRezervaci, type DoplnekRezervace } from './rezervace-rucne';
 import { doplnUdajeZMinulehoPobytu } from './staly-host';
 import { doplnKontaktZPoptavky } from './kontakt-z-poptavky';
@@ -1045,9 +1047,46 @@ async function zpracujInterni(mail: InboxMail, store: ProcessStore, now: string)
     const minula = popt?.rezervace ? await store.getRezervace(popt.rezervace) : null;
     rec = doplnKontaktZPoptavky(rec, popt, minula, now).rec;
   }
+
+  let vetyTerminu: string[] = [];
+  if (prev && u.druh === 'zmena') {
+    try {
+      const vsechny = (await store.listRezervace()).map((e) => e.record);
+      const posun = poPosunuTerminu(
+        rec,
+        { prijezd: prev.prijezd, odjezd: prev.odjezd },
+        vsechny,
+        new Date(now),
+      );
+      rec = posun.rec;
+      vetyTerminu = posun.vety;
+    } catch {
+      /* posun termínu nesmí shodit zápis rezervace */
+    }
+  }
+
   await store.setRezervace(id, rec);
   await zkusDoporuceniPoNove(store, prev, id);
   await zkusKlientKartuPoRezervaci(store, id);
+
+  if (vetyTerminu.length) {
+    try {
+      await upozorniMajitele(store, `Rezervace #${id}: ${vetyTerminu.join(' ')}`, `/prehled#${id}`, {
+        telegram: 'zadost',
+      });
+    } catch {
+      /* neblokuj */
+    }
+  }
+
+  if (u.druh === 'zruseni') {
+    try {
+      await stornujOsobniDoporuceniRezervace(store, id);
+      await stornujDoporuceniNavazanaNaRezervaci(store, id, rec.poptavkaId);
+    } catch {
+      /* storno doporučení nesmí shodit zrušení */
+    }
+  }
 
   const zmeniloSe =
     !!prev &&

@@ -19,6 +19,9 @@ import {
   vytvorDoporuceni,
   nactiDoporucenoOdRezervace,
   nactiOsobaIdRezervace,
+  nactiDoporuceni,
+  privedlHosty,
+  stornujOsobniDoporuceniRezervace,
   zkusSparovatRezervaci,
 } from './doporuceni';
 import { jeRelayEmail } from './staly-host';
@@ -274,5 +277,63 @@ describe('osoba a párování', () => {
   it('jistyTelefon odmítne nejisté', () => {
     expect(jistyTelefon('+420604692573')).toBe('+420604692573');
     expect(jistyTelefon('123')).toBeNull();
+  });
+
+  it('storno rezervace přestane počítat přivedeného hosta a kredit nechá', async () => {
+    const store = storeTmp();
+    const dop = await najdiNeboVytvorOsobu(store, {
+      rezervaceId: '610',
+      telefon: '+420777999111',
+      jmeno: 'D',
+    });
+    await vytvorDoporuceni(store, {
+      kod: dop.kod,
+      poptavkaId: 'p-storno',
+      jmeno: 'Host',
+      telefon: '+420604777111',
+      prijezd: '2026-12-01',
+      odjezd: '2026-12-02',
+    });
+    const rec = prazdnaRezervace('611', new Date().toISOString());
+    rec.telefon = '+420604777111';
+    rec.jmeno = 'Host';
+    await store.setRezervace('611', rec);
+    const ok = await zkusSparovatRezervaci(store, rec);
+    expect(ok.ok).toBe(true);
+    expect((await privedlHosty(store, dop.id)).pocet).toBe(1);
+
+    await stornujOsobniDoporuceniRezervace(store, '611');
+    const ulozena = ok.ok ? await nactiDoporuceni(store, ok.doporuceni.id) : null;
+    expect(ulozena?.stav).toBe('storno');
+    expect((await privedlHosty(store, dop.id)).pocet).toBe(0);
+
+    const store2 = storeTmp();
+    const dop2 = await najdiNeboVytvorOsobu(store2, {
+      rezervaceId: '620',
+      telefon: '+420777999222',
+      jmeno: 'E',
+    });
+    await vytvorDoporuceni(store2, {
+      kod: dop2.kod,
+      poptavkaId: 'p-kredit',
+      jmeno: 'Kredit',
+      telefon: '+420604777222',
+      prijezd: '2026-12-01',
+      odjezd: '2026-12-02',
+    });
+    const rec2 = prazdnaRezervace('621', new Date().toISOString());
+    rec2.telefon = '+420604777222';
+    rec2.jmeno = 'Kredit';
+    await store2.setRezervace('621', rec2);
+    const spar = await zkusSparovatRezervaci(store2, rec2);
+    expect(spar.ok).toBe(true);
+    if (!spar.ok) return;
+    await store2.setKv(
+      doporuceniKlic(`doporuceni:${spar.doporuceni.id}`),
+      JSON.stringify({ ...spar.doporuceni, stav: 'kredit' }),
+    );
+    expect(await stornujOsobniDoporuceniRezervace(store2, '621')).toBe(0);
+    expect((await nactiDoporuceni(store2, spar.doporuceni.id))?.stav).toBe('kredit');
+    expect((await privedlHosty(store2, dop2.id)).pocet).toBe(1);
   });
 });

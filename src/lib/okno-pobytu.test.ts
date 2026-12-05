@@ -3,6 +3,7 @@ import { buildGuestEmail } from '@/lib/email-host';
 import { kodyProHosta } from '@/lib/kody-pruvodce';
 import {
   aplikujPotvrzeni,
+  poPosunuTerminu,
   textKolizePotvrzeni,
   casyDrive,
   casyPozde,
@@ -438,5 +439,106 @@ describe('okno pobytu', () => {
     expect(aplikujPotvrzeni(prijezd, 'prijezd', [uklizeno, prijezd], new Date(), true)?.zadostPrijezd?.stav).toBe(
       'potvrzeno',
     );
+  });
+
+  it('posun data vrátí potvrzený čas k novému sousedovi a platbu nechá', () => {
+    const now = new Date('2026-12-01T08:00:00.000Z');
+    const platba = { druh: 'drive' as const, kc: 450, jak: 'hotove' as const, kdo: 'pravoslav' as const, kdy: '2026-12-01' };
+    const zadost = (cas: string, kc: number) => ({
+      cas,
+      kc,
+      stav: 'potvrzeno' as const,
+      kdy: '',
+      od: 'pruvodce' as const,
+      hned: false,
+      upozorneno: false,
+    });
+    const soused = zaklad('S', {
+      apartman: 'V1',
+      jmeno: 'Petr Novák',
+      prijezd: '2026-12-07',
+      odjezd: '2026-12-09',
+      casOdjezdu: '12:00',
+    });
+    const host = zaklad('H', {
+      apartman: 'V1',
+      jmeno: 'Anna Malá',
+      prijezd: '2026-12-09',
+      odjezd: '2026-12-12',
+      casPrijezdu: '11:00',
+      zadostPrijezd: zadost('11:00', 450),
+      platby: [platba],
+    });
+    const nevejde = poPosunuTerminu(host, { prijezd: '2026-12-05', odjezd: '2026-12-08' }, [soused, host], now);
+    expect(nevejde.rec.zadostPrijezd?.stav).toBe('nelze');
+    expect(nevejde.rec.casPrijezdu).toBe('14:00');
+    expect(nevejde.rec.platby).toEqual([platba]);
+    expect(nevejde.vety.join(' ')).toMatch(/nevejde/);
+
+    const volno = poPosunuTerminu(host, { prijezd: '2026-12-05', odjezd: '2026-12-08' }, [host], now);
+    expect(volno.rec.zadostPrijezd?.stav).toBe('ceka');
+    expect(volno.rec.casPrijezdu).toBe('14:00');
+    expect(volno.rec.platby).toEqual([platba]);
+
+    const rucni = poPosunuTerminu(
+      { ...host, rucniZnacky: [{ pole: 'casPrijezdu', cas: '2026-12-01T08:00:00.000Z' }] },
+      { prijezd: '2026-12-05', odjezd: '2026-12-08' },
+      [host],
+      now,
+    );
+    expect(rucni.rec.casPrijezdu).toBe('11:00');
+    expect(rucni.rec.zadostPrijezd?.stav).toBe('ceka');
+
+    const pozdni = poPosunuTerminu(
+      {
+        ...host,
+        casPrijezdu: '20:30',
+        zadostPrijezd: null,
+        zadostPozdniPrijezd: { cas: '20:30', kc: 100, stav: 'potvrzeno', kdy: '' },
+      },
+      { prijezd: '2026-12-05', odjezd: '2026-12-08' },
+      [host],
+      now,
+    );
+    expect(pozdni.rec.zadostPozdniPrijezd?.stav).toBe('ceka');
+    expect(pozdni.rec.casPrijezdu).toBe('14:00');
+
+    const bezPriplatku = poPosunuTerminu(
+      {
+        ...host,
+        casPrijezdu: '15:00',
+        zadostPrijezd: null,
+        zadostPozdniPrijezd: { cas: '15:00', kc: 0, stav: 'potvrzeno', kdy: '' },
+      },
+      { prijezd: '2026-12-05', odjezd: '2026-12-08' },
+      [host],
+      now,
+    );
+    expect(priplatekProCas('15:00')).toBeNull();
+    expect(bezPriplatku.rec.zadostPozdniPrijezd?.stav).toBe('ceka');
+    expect(bezPriplatku.rec.casPrijezdu).toBe('14:00');
+
+    const dalsi = zaklad('D', {
+      apartman: 'V1',
+      jmeno: 'Eva Malá',
+      prijezd: '2026-12-14',
+      odjezd: '2026-12-16',
+      casPrijezdu: '11:00',
+    });
+    const odjezd = poPosunuTerminu(
+      zaklad('O', {
+        apartman: 'V1',
+        jmeno: 'Petr Novák',
+        prijezd: '2026-12-10',
+        odjezd: '2026-12-14',
+        casOdjezdu: '12:00',
+        zadostOdjezd: zadost('12:00', 300),
+      }),
+      { prijezd: '2026-12-05', odjezd: '2026-12-09' },
+      [dalsi],
+      now,
+    );
+    expect(odjezd.rec.zadostOdjezd?.stav).toBe('nelze');
+    expect(odjezd.rec.casOdjezdu).toBe('10:00');
   });
 });

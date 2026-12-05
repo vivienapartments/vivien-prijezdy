@@ -101,6 +101,42 @@ describe('podekovani-email', () => {
     expect(html).toContain('Věrný host');
     expect(html).toContain('Váš pobyt jsme započítali');
     expect(html).toContain('Tímto pobytem máte úroveň');
+    const bezUtraty = htmlPodekovaniEmail(
+      'cs',
+      'https://vivien-prijezdy-six.vercel.app/abc',
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      {
+        odkazKarty: 'https://vivien-prijezdy-six.vercel.app/klub?k=ukazka-host-po',
+        jmeno: 'Jana Nováková',
+        urovenId: 'staly',
+        urovenNazev: 'Věrný host',
+        slevaPct: 6,
+        urovenNova: false,
+      },
+    );
+    expect(bezUtraty).not.toContain('Váš pobyt jsme započítali');
+    expect(bezUtraty).not.toContain('Tímto pobytem máte úroveň');
+    expect(bezUtraty).toContain('Vaše úroveň:');
+    const textBez = textPodekovaniEmail(
+      'cs',
+      'https://vivien-prijezdy-six.vercel.app/abc',
+      undefined,
+      undefined,
+      undefined,
+      {
+        odkazKarty: 'https://vivien-prijezdy-six.vercel.app/klub?k=ukazka-host-po',
+        jmeno: 'Jana Nováková',
+        urovenId: 'staly',
+        urovenNazev: 'Věrný host',
+        slevaPct: 6,
+        urovenNova: false,
+      },
+    );
+    expect(textBez).not.toContain('Váš pobyt jsme započítali');
+    expect(textBez).toContain('Vaše úroveň:');
     expect(html).toContain('/klub?k=ukazka-host-po');
     expect(html).not.toContain('Jako poděkování jsme pro vás připravili 3');
   });

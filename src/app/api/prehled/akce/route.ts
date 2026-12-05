@@ -1950,6 +1950,10 @@ export async function POST(request: Request): Promise<NextResponse> {
           const booking = /booking|airbnb|expedia/i.test(
             `${rec.zdroj || ''} ${rec.emailHosta || ''}`,
           );
+          const rezId = rec.rezervace || id;
+          const pobytNaKarte = (k.utrataRucne || []).some((polozka) =>
+            String(polozka.poznamka || '').includes(`rez:${rezId}`),
+          );
           klubEmail = {
             odkazKarty,
             jmeno:
@@ -1960,7 +1964,7 @@ export async function POST(request: Request): Promise<NextResponse> {
             urovenNazev: nazevUrovne(u.id, lang || 'cs', jeFirma),
             slevaPct: booking ? 5 : u.slevaPct,
             jeFirma,
-            urovenNova: true,
+            urovenNova: pobytNaKarte,
             booking,
             dalsiNazev: dalsiU ? nazevUrovne(dalsiU.id, lang || 'cs', jeFirma) : null,
             dalsiPct: pokrok.dalsiPct,
