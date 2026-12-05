@@ -3,6 +3,7 @@ import { buildGuestEmail } from '@/lib/email-host';
 import { kodyProHosta } from '@/lib/kody-pruvodce';
 import {
   aplikujPotvrzeni,
+  textKolizePotvrzeni,
   casyDrive,
   casyPozde,
   cenaDrive,
@@ -384,5 +385,58 @@ describe('okno pobytu', () => {
       expect(odjezdVlastniChyba[lang]).not.toContain('14:00');
       expect(odjezdNejpozdejiDalsiHost[lang].replaceAll('{cas}', '12:00')).not.toContain('{cas}');
     }
+  });
+
+  it('čekající dřívější příjezd a pozdější odjezd se navzájem blokují', () => {
+    const den = '2026-12-05';
+    const zadost = (cas: string, kc: number) => ({
+      cas,
+      kc,
+      stav: 'ceka' as const,
+      kdy: '',
+      od: 'pruvodce' as const,
+      hned: false,
+      upozorneno: false,
+    });
+    const odjezd = zaklad('A', {
+      apartman: 'V1',
+      jmeno: 'Petr Novák',
+      odjezd: den,
+      casOdjezdu: null,
+      zadostOdjezd: zadost('12:00', 300),
+    });
+    const prijezd = zaklad('B', {
+      apartman: 'V1',
+      jmeno: 'Anna Malá',
+      prijezd: den,
+      casPrijezdu: '14:00',
+      zadostPrijezd: zadost('11:00', 450),
+    });
+    const odjezdBezZadosti = { ...odjezd, zadostOdjezd: null };
+    const prijezdBezZadosti = { ...prijezd, zadostPrijezd: null };
+
+    expect(zadostPrijezdu(prijezdBezZadosti, [odjezdBezZadosti, prijezdBezZadosti], '11:00', 'pruvodce', new Date())).not.toBeNull();
+    expect(zadostOdjezdu(odjezdBezZadosti, [odjezdBezZadosti, prijezd], '12:00', 'pruvodce', new Date())).toBeNull();
+    expect(zadostPrijezdu(prijezdBezZadosti, [odjezd, prijezdBezZadosti], '11:00', 'pruvodce', new Date())).toBeNull();
+
+    const odmitnuto = { ...odjezd, zadostOdjezd: { ...zadost('12:00', 300), stav: 'nelze' as const } };
+    expect(zadostPrijezdu(prijezdBezZadosti, [odmitnuto, prijezdBezZadosti], '11:00', 'pruvodce', new Date())).not.toBeNull();
+
+    expect(aplikujPotvrzeni(odjezd, 'odjezd', [odjezd, prijezd], new Date())).toBeNull();
+    expect(textKolizePotvrzeni(odjezd, 'odjezd', [odjezd, prijezd])).toBe(
+      'Host Malá (V1) přijíždí už v 11:00. Přesto potvrdit odjezd ve 12:00?',
+    );
+    const potvrzenyOdjezd = aplikujPotvrzeni(odjezd, 'odjezd', [odjezd, prijezd], new Date(), true);
+    expect(potvrzenyOdjezd?.casOdjezdu).toBe('12:00');
+    expect(potvrzenyOdjezd?.zadostOdjezd?.stav).toBe('potvrzeno');
+
+    const uklizeno = { ...potvrzenyOdjezd!, uklizenoKdy: '2026-12-05T08:00:00.000Z' };
+    expect(aplikujPotvrzeni(prijezd, 'prijezd', [uklizeno, prijezd], new Date())).toBeNull();
+    expect(textKolizePotvrzeni(prijezd, 'prijezd', [uklizeno, prijezd])).toBe(
+      'Host Novák (V1) odjíždí až ve 12:00. Přesto potvrdit příjezd v 11:00?',
+    );
+    expect(aplikujPotvrzeni(prijezd, 'prijezd', [uklizeno, prijezd], new Date(), true)?.zadostPrijezd?.stav).toBe(
+      'potvrzeno',
+    );
   });
 });

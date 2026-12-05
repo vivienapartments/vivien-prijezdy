@@ -772,6 +772,12 @@ export function PrehledClient({
   const [dotazOdjezd, setDotazOdjezd] = useState<string | null>(null);
   const [dotazPohoda, setDotazPohoda] = useState<string | null>(null);
   const [dotazPrestoPrijezd, setDotazPrestoPrijezd] = useState<string | null>(null);
+  const [textPrestoPrijezd, setTextPrestoPrijezd] = useState('Apartmán ještě není uklizený. Přesto potvrdit?');
+  const [dotazPrestoOdjezd, setDotazPrestoOdjezd] = useState<{
+    rezervace: string;
+    text: string;
+    rozlouceni: 'osobne' | 'telefon';
+  } | null>(null);
   /** Okno „Ubytováno – poslat kartu“ (PROMPT 5b). Příjezd, ne odjezd. */
   const [oknoKarty, setOknoKarty] = useState<{
     rezervace: string;
@@ -2762,6 +2768,7 @@ export function PrehledClient({
       const ted = new Date().toISOString();
       setOknoHotovo((stav) => ({ ...stav, [klic]: true }));
       setDotazPrestoPrijezd(null);
+      setDotazPrestoOdjezd(null);
       if (akce === 'potvrdit-odjezd') {
         const casZadost = row.zadostOdjezd?.cas || casOdjezduRadku(row);
         setRadky((prev) =>
@@ -2811,8 +2818,21 @@ export function PrehledClient({
       }),
     });
     setCekam(null);
-    if (res.status === 409 && akce === 'potvrdit-prijezd') {
-      setDotazPrestoPrijezd(row.rezervace);
+    if (res.status === 409 && (akce === 'potvrdit-prijezd' || akce === 'potvrdit-odjezd')) {
+      const json = (await res.json().catch(() => null)) as { error?: string } | null;
+      const text = json?.error || 'Přesto potvrdit?';
+      if (akce === 'potvrdit-prijezd') {
+        setTextPrestoPrijezd(text);
+        setDotazPrestoPrijezd(row.rezervace);
+        setDotazPrestoOdjezd(null);
+      } else {
+        setDotazPrestoOdjezd({
+          rezervace: row.rezervace,
+          text,
+          rozlouceni: rozlouceni || 'osobne',
+        });
+        setDotazPrestoPrijezd(null);
+      }
       return;
     }
     if (!res.ok) {
@@ -2821,6 +2841,7 @@ export function PrehledClient({
       return;
     }
     setDotazPrestoPrijezd(null);
+    setDotazPrestoOdjezd(null);
     if (akce === 'potvrdit-odjezd') {
       const json = (await res.json().catch(() => null)) as {
         odjezdSchvaleno?: {
@@ -5841,7 +5862,7 @@ export function PrehledClient({
             </button>
             {dotazPrestoPrijezd === row.rezervace ? (
               <div className="ph-predano-dotaz">
-                <p>Apartmán ještě není uklizený. Přesto potvrdit?</p>
+                <p>{textPrestoPrijezd}</p>
                 <button type="button" disabled={cekam !== null} onClick={() => void oknoAkce(row, 'potvrdit-prijezd', true)}>
                   Ano, potvrdit
                 </button>
@@ -5877,6 +5898,21 @@ export function PrehledClient({
                 Nelze
               </button>
             </div>
+            {dotazPrestoOdjezd?.rezervace === row.rezervace ? (
+              <div className="ph-predano-dotaz">
+                <p>{dotazPrestoOdjezd.text}</p>
+                <button
+                  type="button"
+                  disabled={cekam !== null}
+                  onClick={() => void oknoAkce(row, 'potvrdit-odjezd', true, dotazPrestoOdjezd.rozlouceni)}
+                >
+                  Ano, potvrdit
+                </button>
+                <button type="button" onClick={() => setDotazPrestoOdjezd(null)}>
+                  Zrušit
+                </button>
+              </div>
+            ) : null}
           </div>
         ) : null}
         {row.zadostPozdniPrijezd?.stav === 'ceka' &&

@@ -42,6 +42,7 @@ import {
   aplikujNelze,
   aplikujPotvrzeni,
   cenaPozde,
+  textKolizePotvrzeni,
   oznacUpozorneno,
   poUklidu,
   poZmeneCasuOdjezdu,
@@ -985,8 +986,12 @@ export async function POST(request: Request): Promise<NextResponse> {
       ? aplikujPotvrzeni(rec, druh, vse, new Date(), presto)
       : aplikujNelze(rec, druh, new Date());
     if (!dalsi) {
-      if (akce === 'potvrdit-prijezd' && !presto) {
-        return chyba(409, 'Apartmán ještě není uklizený. Přesto potvrdit?');
+      if (!presto) {
+        const kolize = textKolizePotvrzeni(rec, druh, vse);
+        if (kolize) return chyba(409, kolize);
+        if (akce === 'potvrdit-prijezd') {
+          return chyba(409, 'Apartmán ještě není uklizený. Přesto potvrdit?');
+        }
       }
       return chyba(400, 'Teď to nejde potvrdit.');
     }

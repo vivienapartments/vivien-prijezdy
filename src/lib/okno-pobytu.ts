@@ -901,6 +901,41 @@ export function hranicePozdnihoOdjezdu(rec: RezervaceRecord, zaznamy: RezervaceR
   return nejpozdejiPredPrijezdem(casPrijezduProHranici(dalsi), Boolean(dalsi));
 }
 
+function prijezdSeVeidePoOdjezdu(casPrijezdu: string, casOdjezdu: string): boolean {
+  const nejdrive = minutyCasu(nejdrivePoOdjezdu(casOdjezdu, true));
+  const prijezd = minutyCasu(casPrijezdu);
+  return nejdrive != null && prijezd != null && prijezd >= nejdrive;
+}
+
+function prijmeniHosta(jmeno: string | null): string {
+  const casti = (jmeno || '').trim().split(/\s+/).filter(Boolean);
+  return casti.length ? casti[casti.length - 1] : 'host';
+}
+
+/** Věta k tlačítku Přesto, když se časy sousedů srazí. Jinak null. */
+export function textKolizePotvrzeni(
+  rec: RezervaceRecord,
+  druh: 'prijezd' | 'odjezd',
+  zaznamy: RezervaceRecord[],
+): string | null {
+  const zadost = druh === 'prijezd' ? rec.zadostPrijezd : rec.zadostOdjezd;
+  if (!zadost || zadost.stav !== 'ceka') return null;
+  const hoste = hosteZ(zaznamy);
+  const ja = hostZ(rec);
+  if (druh === 'prijezd') {
+    const odchod = odjizdiTenDen(hoste, ja);
+    const jejich = odchod ? casOdjezduProMezeru(odchod) : null;
+    if (!odchod || !jejich || prijezdSeVeidePoOdjezdu(zadost.cas, jejich)) return null;
+    const kdo = `${prijmeniHosta(odchod.jmeno)}${odchod.apartman ? ` (${odchod.apartman})` : ''}`;
+    return `Host ${kdo} odjíždí až ve ${zobrazCas(jejich)}. Přesto potvrdit příjezd v ${zobrazCas(zadost.cas)}?`;
+  }
+  const dalsi = prijizdiTenDen(hoste, ja);
+  const jejich = dalsi ? casPrijezduProHranici(dalsi) : null;
+  if (!dalsi || !jejich || prijezdSeVeidePoOdjezdu(jejich, zadost.cas)) return null;
+  const kdo = `${prijmeniHosta(dalsi.jmeno)}${dalsi.apartman ? ` (${dalsi.apartman})` : ''}`;
+  return `Host ${kdo} přijíždí už v ${zobrazCas(jejich)}. Přesto potvrdit odjezd ve ${zobrazCas(zadost.cas)}?`;
+}
+
 export function hosteZ(zaznamy: RezervaceRecord[]): HostOkna[] {
   return zaznamy.map(hostZ);
 }
@@ -1353,7 +1388,10 @@ export function aplikujPotvrzeni(
   if (!zadost || zadost.stav !== 'ceka') return null;
   if (druh === 'prijezd') {
     const odchod = odjizdiTenDen(hosteZ(zaznamy), hostZ(rec));
-    if (!presto && !smiPotvrditPrijezd(Boolean(odchod), Boolean(odchod?.uklizenoKdy))) return null;
+    const jejichOdjezd = odchod ? casOdjezduProMezeru(odchod) : null;
+    const kolize = Boolean(odchod && jejichOdjezd && !prijezdSeVeidePoOdjezdu(zadost.cas, jejichOdjezd));
+    const uklid = !smiPotvrditPrijezd(Boolean(odchod), Boolean(odchod?.uklizenoKdy));
+    if (!presto && (kolize || uklid)) return null;
     const rucni = maRucni(rec, 'casPrijezdu');
     return poznamka(
       rec,
@@ -1365,6 +1403,11 @@ export function aplikujPotvrzeni(
       },
       now,
     );
+  }
+  const dalsiHost = prijizdiTenDen(hosteZ(zaznamy), hostZ(rec));
+  const jejichPrijezd = dalsiHost ? casPrijezduProHranici(dalsiHost) : null;
+  if (!presto && dalsiHost && jejichPrijezd && !prijezdSeVeidePoOdjezdu(jejichPrijezd, zadost.cas)) {
+    return null;
   }
   const rucni = maRucni(rec, 'casOdjezdu');
   const novyCas = rucni ? rec.casOdjezdu : zadost.cas;
