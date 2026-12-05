@@ -264,6 +264,23 @@ describe('odjezd', () => {
     expect(rec?.predano).toBeNull();
   });
 
+  it('odjezd za příjezdem dalšího hosta vrátí hranici', async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'odjezd-hranice-'));
+    const store = new FileProcessStore(path.join(dir, 'store.json'));
+    const den = '2026-12-06';
+    await store.setRezervace(
+      '1',
+      host({ rezervace: '1', apartman: 'V5', prijezd: '2026-12-04', odjezd: den, stav: 'odeslano' }),
+    );
+    await store.setRezervace(
+      '2',
+      host({ rezervace: '2', apartman: 'V5', prijezd: den, odjezd: '2026-12-08', casPrijezdu: '14:00', stav: 'odeslano' }),
+    );
+    const token = createToken({ r: '1', a: 'V5', p: '2026-12-04', d: den, l: 'cs' }, SECRET);
+    const vysledek = await ulozVstupHosta(store, token, { akce: 'odjezd', cas: '12:30', kanal: 'whatsapp' });
+    expect(vysledek).toMatchObject({ ok: false, duvod: 'dalsi-host', nejpozdeji: '12:00' });
+  });
+
   it('věta o nedoplatku je ve zprávě jen když dluh je', () => {
     const bez = rovne(zpravaOdjezdu('cs', [], 'https://example.com/pruvodce#pozdejsi'));
     expect(bez).not.toContain('vyrovnáme');

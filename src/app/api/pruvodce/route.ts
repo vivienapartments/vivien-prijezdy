@@ -42,7 +42,14 @@ export async function POST(request: Request): Promise<NextResponse> {
   });
   if (!vysledek.ok) {
     const status = vysledek.duvod === 'token' ? 401 : vysledek.duvod === 'limit' ? 429 : 400;
-    return NextResponse.json({ ok: false, duvod: vysledek.duvod }, { status, headers: noStore });
+    return NextResponse.json(
+      {
+        ok: false,
+        duvod: vysledek.duvod,
+        ...(vysledek.duvod === 'dalsi-host' ? { nejpozdeji: vysledek.nejpozdeji } : {}),
+      },
+      { status, headers: noStore },
+    );
   }
   return NextResponse.json(
     {

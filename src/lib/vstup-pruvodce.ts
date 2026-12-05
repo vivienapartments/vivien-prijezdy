@@ -180,4 +180,9 @@ export type VysledekUlozeni =
   | {
       ok: false;
       duvod: 'token' | 'cas' | 'telefon' | 'spz' | 'zpusob' | 'souhlas' | 'limit' | 'chybi' | 'kanal';
+    }
+  | {
+      ok: false;
+      duvod: 'dalsi-host';
+      nejpozdeji: string;
     };

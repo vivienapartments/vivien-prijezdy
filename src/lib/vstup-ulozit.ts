@@ -1,6 +1,8 @@
 import {
+  hranicePozdnihoOdjezdu,
   jeCasDrive,
   jeCasPozde,
+  minutyCasu,
   poZmeneCasuOdjezdu,
   poZmeneCasuPrijezdu,
   zadostOdjezdu,
@@ -137,6 +139,17 @@ export async function ulozVstupHosta(
 
   const vsechny = async () => (await store.listRezervace()).map((e) => e.record);
 
+  const odmitniPozdniOdjezd = async (cas: string) => {
+    await spalit();
+    const nejpozdeji = hranicePozdnihoOdjezdu(rec, await vsechny());
+    const minCas = minutyCasu(cas);
+    const minMax = minutyCasu(nejpozdeji);
+    if (minCas != null && minMax != null && minCas > minMax) {
+      return { ok: false as const, duvod: 'dalsi-host' as const, nejpozdeji };
+    }
+    return { ok: false as const, duvod: 'cas' as const };
+  };
+
   /** Host si zvolil jazyk (když jsme ho nevěděli). */
   if (telo.akce === 'jazyk') {
     const jazyk = (telo.jazyk || '').trim();
@@ -177,10 +190,7 @@ export async function ulozVstupHosta(
     }
     if (telo.casOdjezd) {
       const v = zadostOdjezdu(pracovni, vse, telo.casOdjezd, 'pruvodce', now);
-      if (!v) {
-        await spalit();
-        return { ok: false, duvod: 'cas' };
-      }
+      if (!v) return odmitniPozdniOdjezd(telo.casOdjezd);
       if (!v.bezeZmeny) {
         pracovni = v.rec;
         if (v.push) pushe.push(v.push);
@@ -207,10 +217,7 @@ export async function ulozVstupHosta(
         return { ok: false, duvod: 'kanal' };
       }
       const v = zadostOdjezdu(rec, await vsechny(), cas, 'pruvodce', new Date(), kanal);
-      if (!v) {
-        await spalit();
-        return { ok: false, duvod: 'cas' };
-      }
+      if (!v) return odmitniPozdniOdjezd(cas);
       if (v.bezeZmeny) {
         return { ok: true, cas: rec.zadostOdjezd?.cas || cas, uroven: urovenZRezervace(rec) };
       }

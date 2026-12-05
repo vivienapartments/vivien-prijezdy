@@ -20,14 +20,16 @@ import {
   nahledObjednavky,
   poZmeneCasuOdjezdu,
   poZmeneCasuPrijezdu,
+  casOdjezduProMezeru,
   zadostOdjezdu,
   zadostPrijezdu,
   zapisPokus,
 } from '@/lib/okno-pobytu';
 import { jeCasOdjezduPovoleny, jeSlotOdjezdu, polozkyZRezervace } from '@/lib/odjezd';
+import { GUIDE_LANGS } from '@/lib/types';
+import { odjezdNejpozdejiDalsiHost, odjezdVlastniChyba } from '@/lib/vstup-texty';
 import { priplatekProCas } from '@/lib/priplatek-prijezd';
 import { prazdnaRezervace, type RezervaceRecord } from '@/lib/store';
-import { GUIDE_LANGS } from '@/lib/types';
 
 function zaklad(id: string, patch: Partial<RezervaceRecord> = {}): RezervaceRecord {
   return { ...prazdnaRezervace(id, '2026-10-01T08:00:00.000Z'), apartman: 'V3', jmeno: 'Jan Novák', stav: 'odeslano', ...patch };
@@ -70,13 +72,9 @@ describe('okno pobytu', () => {
     expect(casyPozde('13:00')).toContain('13:00');
     expect(casyPozde('13:00')).toContain('12:45');
     expect(casyPozde('13:00')).not.toContain('13:30');
-    expect(nejpozdejiPredPrijezdem(null, true)).toBe('11:00');
-    expect(casyPozde(nejpozdejiPredPrijezdem(null, true))).toEqual([
-      '10:15',
-      '10:30',
-      '10:45',
-      '11:00',
-    ]);
+    expect(nejpozdejiPredPrijezdem(null, true)).toBe('13:00');
+    expect(casyPozde(nejpozdejiPredPrijezdem(null, true))).toContain('11:30');
+    expect(casyPozde(nejpozdejiPredPrijezdem(null, true))).toContain('13:00');
     expect(casyPozde(nejpozdejiPredPrijezdem(null, false))).toContain('13:00');
     expect(casyPozde(nejpozdejiPredPrijezdem(null, false))).not.toContain('14:00');
   });
@@ -342,5 +340,49 @@ describe('okno pobytu', () => {
     const n = nahledObjednavky(host, [host], 'V3');
     expect(n.muzeMenitPrijezd).toBe(true);
     expect(n.muzeMenitOdjezd).toBe(true);
+  });
+
+  it('kdo se zeptá dřív, má přednost', () => {
+    const ted = new Date('2026-12-05T08:00:00.000Z');
+    const odjezd = zaklad('1', { apartman: 'V5', odjezd: '2026-12-06', casOdjezdu: '10:00' });
+    const bezCasu = zaklad('2', { apartman: 'V5', prijezd: '2026-12-06', casPrijezdu: null });
+    expect(zadostOdjezdu(odjezd, [odjezd, bezCasu], '11:30', 'pruvodce', ted)?.rec.zadostOdjezd?.cas).toBe('11:30');
+    expect(zadostOdjezdu(odjezd, [odjezd, bezCasu], '13:00', 'pruvodce', ted)?.rec.zadostOdjezd?.cas).toBe('13:00');
+
+    const sCasem = zaklad('2', { apartman: 'V5', prijezd: '2026-12-06', casPrijezdu: '14:00' });
+    expect(zadostOdjezdu(odjezd, [odjezd, sCasem], '12:00', 'pruvodce', ted)?.rec.zadostOdjezd?.cas).toBe('12:00');
+    expect(zadostOdjezdu(odjezd, [odjezd, sCasem], '12:30', 'pruvodce', ted)).toBeNull();
+
+    const ceka = zaklad('1', {
+      apartman: 'V5',
+      odjezd: '2026-12-06',
+      casOdjezdu: '10:00',
+      zadostOdjezd: {
+        cas: '11:30',
+        kc: 225,
+        stav: 'ceka',
+        kdy: ted.toISOString(),
+        od: 'pruvodce',
+        hned: true,
+        upozorneno: false,
+        kanal: 'whatsapp',
+      },
+    });
+    const prijezd = zaklad('3', { apartman: 'V5', prijezd: '2026-12-06' });
+    const nejdrive = nejdrivePoOdjezdu(casOdjezduProMezeru(ceka), true);
+    expect(nejdrive).toBe(nejdrivePoOdjezdu('11:30', true));
+    expect(zadostPrijezdu(prijezd, [ceka, prijezd], '12:00', 'pruvodce', ted)).toBeNull();
+    expect(zadostPrijezdu(prijezd, [ceka, prijezd], nejdrive, 'pruvodce', ted)?.rec.zadostPrijezd?.cas).toBe(nejdrive);
+
+    expect(odjezdVlastniChyba.cs).toContain('{max}');
+    expect(odjezdVlastniChyba.cs).not.toContain('14:00');
+    const veta = odjezdNejpozdejiDalsiHost.cs.replaceAll('{cas}', '12:00');
+    expect(veta).toContain('12:00');
+    expect(veta).not.toContain('6:00');
+    for (const lang of GUIDE_LANGS) {
+      expect(odjezdVlastniChyba[lang]).toContain('{max}');
+      expect(odjezdVlastniChyba[lang]).not.toContain('14:00');
+      expect(odjezdNejpozdejiDalsiHost[lang].replaceAll('{cas}', '12:00')).not.toContain('{cas}');
+    }
   });
 });

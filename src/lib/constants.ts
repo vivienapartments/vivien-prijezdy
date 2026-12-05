@@ -61,7 +61,6 @@ export const UKLID_CEKAT_MIN = 15;
 export const MEZERA_PO_ODJEZDU_MIN = 30;
 /** Před dalším příjezdem (u 15:00 tedy odjezd nejvýš ve 13:00). */
 export const MEZERA_PRED_PRIJEZDEM_MIN = 120;
-export const ODJEZD_KDYZ_CAS_NEZNAMY = 11 * 60;
 export const PRIPRAVENO_PRED_MIN = 30;
 export const OBJEDNAT_POKUSU = 5;
 

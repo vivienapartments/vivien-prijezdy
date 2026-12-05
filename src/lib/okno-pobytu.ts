@@ -3,7 +3,6 @@ import {
   MEZERA_PO_ODJEZDU_MIN,
   MEZERA_PRED_PRIJEZDEM_MIN,
   OBJEDNAT_POKUSU,
-  ODJEZD_KDYZ_CAS_NEZNAMY,
   ODJEZD_NEJPOZDEJI,
   ODJEZD_STANDARD,
   OKNO_KC,
@@ -32,6 +31,7 @@ export type HostOkna = {
   predano: string | null;
   jmeno: string | null;
   zadostPrijezd: ZadostOkna | null;
+  zadostOdjezd: ZadostOkna | null;
 };
 
 type Vety = {
@@ -760,11 +760,11 @@ export function nejdrivePoOdjezdu(casOdjezdu: string | null, nekdoOdjizdi: boole
   return casZMinut(Math.max(PRIJEZD_NEJDRIV, zaokr));
 }
 
-/** Nejpozději 2 hodiny před známým příjezdem (strop ODJEZD_NEJPOZDEJI = 13:00). Neznámý čas nejvýš do 11:00. */
+/** Nejpozději 2 hodiny před známým příjezdem (strop 13:00). Bez času dalšího hosta taky 13:00. */
 export function nejpozdejiPredPrijezdem(casPrijezdu: string | null, nekdoPrijizdi: boolean): string {
   if (!nekdoPrijizdi) return casZMinut(ODJEZD_NEJPOZDEJI);
   const min = minutyCasu(casPrijezdu);
-  if (min == null) return casZMinut(ODJEZD_KDYZ_CAS_NEZNAMY);
+  if (min == null) return casZMinut(ODJEZD_NEJPOZDEJI);
   const zaokr = Math.floor((min - MEZERA_PRED_PRIJEZDEM_MIN) / CAS_SLOT_MIN) * CAS_SLOT_MIN;
   return casZMinut(Math.min(ODJEZD_NEJPOZDEJI, Math.max(ODJEZD_STANDARD, zaokr)));
 }
@@ -861,7 +861,44 @@ function hostZ(rec: RezervaceRecord): HostOkna {
     predano: rec.predano,
     jmeno: rec.jmeno,
     zadostPrijezd: rec.zadostPrijezd,
+    zadostOdjezd: rec.zadostOdjezd,
   };
+}
+
+function casZadosti(z: ZadostOkna | null | undefined): string | null {
+  if (!z || (z.stav !== 'ceka' && z.stav !== 'potvrzeno')) return null;
+  return minutyCasu(z.cas) == null ? null : z.cas;
+}
+
+/** Známý příjezd: zapsaný čas, nebo čekající či potvrzená žádost. Když jsou oba, ten dřívější. */
+export function casPrijezduProHranici(
+  h: Pick<HostOkna, 'casPrijezdu' | 'zadostPrijezd'> | null | undefined,
+): string | null {
+  if (!h) return null;
+  const zeZadosti = casZadosti(h.zadostPrijezd);
+  const zapsany = minutyCasu(h.casPrijezdu) == null ? null : h.casPrijezdu;
+  if (zeZadosti && zapsany) {
+    return (minutyCasu(zeZadosti) as number) <= (minutyCasu(zapsany) as number) ? zeZadosti : zapsany;
+  }
+  return zeZadosti || zapsany;
+}
+
+/** Známý odjezd pro mezeru před dalším příjezdem. Žádost o pozdější odjezd bere pozdější čas. */
+export function casOdjezduProMezeru(
+  h: Pick<HostOkna, 'casOdjezdu' | 'zadostOdjezd'> | null | undefined,
+): string | null {
+  if (!h) return null;
+  const zeZadosti = casZadosti(h.zadostOdjezd);
+  const zapsany = minutyCasu(h.casOdjezdu) == null ? null : h.casOdjezdu;
+  if (zeZadosti && zapsany) {
+    return (minutyCasu(zeZadosti) as number) >= (minutyCasu(zapsany) as number) ? zeZadosti : zapsany;
+  }
+  return zeZadosti || zapsany;
+}
+
+export function hranicePozdnihoOdjezdu(rec: RezervaceRecord, zaznamy: RezervaceRecord[]): string {
+  const dalsi = prijizdiTenDen(hosteZ(zaznamy), hostZ(rec));
+  return nejpozdejiPredPrijezdem(casPrijezduProHranici(dalsi), Boolean(dalsi));
 }
 
 export function hosteZ(zaznamy: RezervaceRecord[]): HostOkna[] {
@@ -1010,8 +1047,8 @@ export function oknoProHosta(rec: RezervaceRecord, zaznamy: RezervaceRecord[], n
   const { den, hodina } = praha(now);
   const odchod = odjizdiTenDen(hoste, ja);
   const dalsi = prijizdiTenDen(hoste, ja);
-  const nejdrive = nejdrivePoOdjezdu(odchod?.casOdjezdu ?? null, Boolean(odchod));
-  const nejpozdeji = nejpozdejiPredPrijezdem(dalsi?.casPrijezdu ?? null, Boolean(dalsi));
+  const nejdrive = nejdrivePoOdjezdu(casOdjezduProMezeru(odchod), Boolean(odchod));
+  const nejpozdeji = nejpozdejiPredPrijezdem(casPrijezduProHranici(dalsi), Boolean(dalsi));
   const cas = rec.casPrijezdu;
   const poStandardu = minutyCasu(cas) == null || (minutyCasu(cas) as number) > PRIJEZD_STANDARD;
   const zeleny = Boolean(odchod?.uklizenoKdy) && rec.prijezd === den && !rec.predano && poStandardu;
@@ -1130,7 +1167,7 @@ export function zadostPrijezdu(
   const kc = cenaDrive(cas);
   if (!kc) return null;
   const odchod = odjizdiTenDen(hosteZ(zaznamy), hostZ(rec));
-  const povoleno = casyDrive(nejdrivePoOdjezdu(odchod?.casOdjezdu ?? null, Boolean(odchod)));
+  const povoleno = casyDrive(nejdrivePoOdjezdu(casOdjezduProMezeru(odchod), Boolean(odchod)));
   if (!povoleno.includes(cas)) return null;
   const hned = !odchod;
 
@@ -1251,7 +1288,7 @@ export function zadostOdjezdu(
   const kc = cenaPozde(cas);
   if (!kc) return null;
   const dalsiHost = prijizdiTenDen(hosteZ(zaznamy), hostZ(rec));
-  const nejpozdeji = nejpozdejiPredPrijezdem(dalsiHost?.casPrijezdu ?? null, Boolean(dalsiHost));
+  const nejpozdeji = nejpozdejiPredPrijezdem(casPrijezduProHranici(dalsiHost), Boolean(dalsiHost));
   const minCas = minutyCasu(cas);
   const minMax = minutyCasu(nejpozdeji);
   if (minCas == null || minMax == null || minCas > minMax) return null;

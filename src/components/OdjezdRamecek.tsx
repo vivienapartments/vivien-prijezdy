@@ -7,6 +7,7 @@ import { t } from '@/lib/i18n';
 import {
   casyPozde,
   jeCasPozde,
+  minutyCasu,
   optionPozde,
   posunDen,
   skupinaOdjezd,
@@ -97,7 +98,7 @@ export function OdjezdRamecek({
   cteni,
   ubytovan = false,
   odemceno = false,
-  nejpozdeji = '14:00',
+  nejpozdeji = '13:00',
   zadostOdjezd = null,
   onZpravaOdjezdu,
   onZadostOdjezdu,
@@ -215,6 +216,7 @@ export function OdjezdRamecek({
     const json = (await res.json().catch(() => null)) as {
       ok?: boolean;
       duvod?: string;
+      nejpozdeji?: string;
       cas?: string;
       zadostCeka?: boolean;
       kanal?: OdjezdKanal;
@@ -222,12 +224,15 @@ export function OdjezdRamecek({
     } | null;
     setCekam(false);
     if (!res.ok || !json?.ok) {
+      const hranice = json?.nejpozdeji || nejpozdeji;
       const hlaska =
         json?.duvod === 'limit' || res.status === 429
           ? tt(PRANI_LIMIT)
-          : jeVlastni
-            ? tt(VT.odjezdVlastniChyba)
-            : text.poznamka;
+          : json?.duvod === 'dalsi-host'
+            ? tt(VT.odjezdNejpozdejiDalsiHost).replaceAll('{cas}', hranice)
+            : jeVlastni
+              ? tt(VT.odjezdVlastniChyba).replaceAll('{max}', nejpozdeji)
+              : text.poznamka;
       setChyba(hlaska);
       return;
     }
@@ -267,13 +272,19 @@ export function OdjezdRamecek({
 
   async function ulozit() {
     const casUlozit = jeVlastni ? vlastni.trim() : vyber;
+    const minVlastni = minutyCasu(casUlozit);
+    const minMax = minutyCasu(nejpozdeji);
+    if (jeVlastni && minVlastni != null && minMax != null && minVlastni > minMax) {
+      setChyba(tt(VT.odjezdNejpozdejiDalsiHost).replaceAll('{cas}', nejpozdeji));
+      return;
+    }
     if (!jeCasOdjezduPovoleny(casUlozit) && !jeCasPozde(casUlozit)) {
-      setChyba(tt(VT.odjezdVlastniChyba));
+      setChyba(tt(VT.odjezdVlastniChyba).replaceAll('{max}', nejpozdeji));
       return;
     }
     if (jeCasPozde(casUlozit)) {
       if (!jeCasOdjezduPovoleny(casUlozit) && !rozpisPozde(casUlozit)) {
-        setChyba(tt(VT.odjezdVlastniChyba));
+        setChyba(tt(VT.odjezdVlastniChyba).replaceAll('{max}', nejpozdeji));
         return;
       }
       setSouhlasCas(casUlozit);
@@ -282,7 +293,7 @@ export function OdjezdRamecek({
       return;
     }
     if (!jeCasOdjezduPovoleny(casUlozit)) {
-      setChyba(tt(VT.odjezdVlastniChyba));
+      setChyba(tt(VT.odjezdVlastniChyba).replaceAll('{max}', nejpozdeji));
       return;
     }
     await ulozitHotovy(casUlozit, null);
@@ -400,7 +411,7 @@ export function OdjezdRamecek({
                 <input
                   type="time"
                   min="06:00"
-                  max="14:00"
+                  max={nejpozdeji}
                   step={900}
                   value={vlastni}
                   onChange={(e) => {
