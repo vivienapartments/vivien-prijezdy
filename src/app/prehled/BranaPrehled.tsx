@@ -14,19 +14,23 @@ import {
   type BranaSlot,
   type NahledBrany,
 } from '@/lib/brana';
+import { sediHledaniBrany } from '@/lib/brana-hledani';
 import { aptRecord } from '@/lib/guide-data';
 import type { PrehledRadek } from '@/lib/prehled';
 import { textTelefonu } from '@/lib/telefon';
 import type { AptId } from '@/lib/types';
 
-function normalizujSpz(text: string): string {
-  return text.replace(/\s+/g, '').toUpperCase();
-}
-
 function formatSpz(text: string): string {
   const ciste = text.replace(/\s+/g, '').toUpperCase();
   if (ciste.length > 4) return `${ciste.slice(0, -4)} ${ciste.slice(-4)}`;
   return ciste;
+}
+
+/** Posun YYYY-MM-DD o dny (kalendářní, bez časové zóny). */
+function denPosun(ymd: string, dny: number): string {
+  const [y, m, d] = ymd.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d + dny));
+  return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`;
 }
 
 function staniApartmanu(apartman: string | null): number | null {
@@ -61,6 +65,31 @@ function stejnyTelefon(a: string | null | undefined, b: string | null | undefine
   return textTelefonu(a) === textTelefonu(b);
 }
 
+function radekSpzZHosta(
+  row: PrehledRadek,
+  slot: BranaSlot | null,
+): AktualniSpzRadek {
+  return {
+    rezervace: row.rezervace,
+    jmeno: row.jmeno || row.rezervace,
+    apartman: row.apartman || (slot ? apartmanPozice(slot.pozice) : null) || '—',
+    stani: staniApartmanu(row.apartman),
+    spz: textSpzHosta(row),
+    telefon: (slot?.telefon || row.telefonBrana || '').trim(),
+    pozice: slot?.pozice ?? null,
+    konec: slot?.konec ?? null,
+  };
+}
+
+function seradSpzRadky(out: AktualniSpzRadek[]): AktualniSpzRadek[] {
+  return out.sort((a, b) => {
+    if (a.pozice == null && b.pozice == null) return a.jmeno.localeCompare(b.jmeno, 'cs');
+    if (a.pozice == null) return 1;
+    if (b.pozice == null) return -1;
+    return a.pozice - b.pozice;
+  });
+}
+
 /**
  * Hosté s Brána OK, co teď bydlí nebo mají aktivní pozici.
  * SPZ bere z karty hosta (ne z pozice brány).
@@ -82,46 +111,68 @@ function aktualniBranaOk(sloty: BranaSlot[], radky: PrehledRadek[], now: Date): 
     );
     if (!bydli && !slotyHosta.length) continue;
 
-    const spz = textSpzHosta(row);
     if (slotyHosta.length) {
       for (const slot of slotyHosta) {
         const klic = `${row.rezervace}:${slot.pozice}`;
         if (uz.has(klic)) continue;
         uz.add(klic);
-        out.push({
-          rezervace: row.rezervace,
-          jmeno: row.jmeno || row.rezervace,
-          apartman: row.apartman || apartmanPozice(slot.pozice) || '—',
-          stani: staniApartmanu(row.apartman),
-          spz,
-          telefon: slot.telefon || row.telefonBrana || '',
-          pozice: slot.pozice,
-          konec: slot.konec,
-        });
+        out.push(radekSpzZHosta(row, slot));
       }
     } else {
       const klic = `${row.rezervace}:0`;
       if (uz.has(klic)) continue;
       uz.add(klic);
-      out.push({
-        rezervace: row.rezervace,
-        jmeno: row.jmeno || row.rezervace,
-        apartman: row.apartman || '—',
-        stani: staniApartmanu(row.apartman),
-        spz,
-        telefon: row.telefonBrana || '',
-        pozice: null,
-        konec: null,
-      });
+      out.push(radekSpzZHosta(row, null));
     }
   }
 
-  return out.sort((a, b) => {
-    if (a.pozice == null && b.pozice == null) return a.jmeno.localeCompare(b.jmeno, 'cs');
-    if (a.pozice == null) return 1;
-    if (b.pozice == null) return -1;
-    return a.pozice - b.pozice;
-  });
+  return seradSpzRadky(out);
+}
+
+/**
+ * Hosté se SPZ na kartě (i bez Brána OK): teď bydlí, přijedou do 7 dnů, nebo mají aktivní pozici.
+ * Pro hledání u parkoviště, když auto stojí u brány.
+ */
+function hosteSeSpzProHledani(sloty: BranaSlot[], radky: PrehledRadek[], now: Date): AktualniSpzRadek[] {
+  const dnesDen = denPraha(now);
+  const hranice = denPosun(dnesDen, 7);
+  const out: AktualniSpzRadek[] = [];
+  const uz = new Set<string>();
+
+  for (const row of radky) {
+    if (row.stav === 'zruseno') continue;
+    const maSpz = Boolean((row.spz || '').trim()) || row.spzPujcene;
+    if (!maSpz) continue;
+    const bydli =
+      Boolean(row.prijezd && row.odjezd) && row.prijezd! <= dnesDen && dnesDen < row.odjezd!;
+    const brzy =
+      Boolean(row.prijezd) &&
+      row.prijezd! >= dnesDen &&
+      row.prijezd! <= hranice &&
+      (!row.odjezd || dnesDen < row.odjezd);
+    const slotyHosta = sloty.filter(
+      (s) =>
+        !jeVolna(s, now) &&
+        (s.rezervace === row.rezervace || stejnyTelefon(s.telefon, row.telefonBrana)),
+    );
+    if (!bydli && !brzy && !slotyHosta.length) continue;
+
+    if (slotyHosta.length) {
+      for (const slot of slotyHosta) {
+        const klic = `${row.rezervace}:${slot.pozice}`;
+        if (uz.has(klic)) continue;
+        uz.add(klic);
+        out.push(radekSpzZHosta(row, slot));
+      }
+    } else {
+      const klic = `${row.rezervace}:0`;
+      if (uz.has(klic)) continue;
+      uz.add(klic);
+      out.push(radekSpzZHosta(row, null));
+    }
+  }
+
+  return seradSpzRadky(out);
 }
 
 type RadkaProps = {
@@ -528,17 +579,42 @@ export function BranaTabulka({ sloty, radky, ukazka, potvrzena, onPotvrzeno, onS
   const obsazeno = sloty.filter((s) => !jeVolna(s, now)).length;
   const cekaReg = sloty.filter((s) => s.stav === 'ceka').length;
   const aktualni = useMemo(() => aktualniBranaOk(sloty, radky, new Date()), [sloty, radky]);
-  const hledany = normalizujSpz(hledaniSpz);
-  const aktualniFiltrovane = !hledany
+  const kandidatiHledani = useMemo(
+    () => hosteSeSpzProHledani(sloty, radky, new Date()),
+    [sloty, radky],
+  );
+  const hledaSe = Boolean(hledaniSpz.trim());
+  const aktualniFiltrovane = !hledaSe
     ? aktualni
-    : aktualni.filter(
-        (a) =>
-          normalizujSpz(a.spz).includes(hledany) ||
-          a.jmeno.toLowerCase().includes(hledaniSpz.trim().toLowerCase()) ||
-          a.apartman.toLowerCase().includes(hledaniSpz.trim().toLowerCase()) ||
-          String(a.pozice).includes(hledany) ||
-          (a.stani != null && String(a.stani).includes(hledany)),
-      );
+    : (() => {
+        const zAktualni = aktualni.filter((a) => sediHledaniBrany(hledaniSpz, a));
+        const uz = new Set(zAktualni.map((a) => `${a.rezervace}:${a.pozice ?? 0}`));
+        const doplnek = kandidatiHledani.filter((a) => {
+          const klic = `${a.rezervace}:${a.pozice ?? 0}`;
+          if (uz.has(klic)) return false;
+          return sediHledaniBrany(hledaniSpz, a);
+        });
+        return seradSpzRadky([...zAktualni, ...doplnek]);
+      })();
+  const slotyFiltrovane = (() => {
+    const zaklad = sloty.filter((slot) => {
+      if (ukazPrazdnePozice) return true;
+      if (slot.telefon || slot.rezervace) return true;
+      return !jeVolna(slot, now);
+    });
+    if (!hledaSe) return zaklad;
+    return zaklad.filter((slot) => {
+      const row = slot.rezervace ? radky.find((r) => r.rezervace === slot.rezervace) : null;
+      return sediHledaniBrany(hledaniSpz, {
+        spz: row ? textSpzHosta(row) : '',
+        jmeno: row?.jmeno || jmenoNaPozici(slot, radky),
+        apartman: row?.apartman || apartmanPozice(slot.pozice) || '',
+        pozice: slot.pozice,
+        stani: staniApartmanu(row?.apartman || null),
+        telefon: slot.telefon || row?.telefonBrana || '',
+      });
+    });
+  })();
   const souhrn = !potvrzena
     ? '🅿 Brána parkoviště · čeká na potvrzení stavu'
     : `🅿 Brána parkoviště · obsazeno ${obsazeno} / ${sloty.length}${
@@ -635,24 +711,36 @@ export function BranaTabulka({ sloty, radky, ukazka, potvrzena, onPotvrzeno, onS
       <div className="ph-brana-aktualni">
         <div className="ph-brana-aktualni__hlava">
           <label className="ph-brana-aktualni__hledat">
-            Hledat SPZ
+            Hledat SPZ nebo číslo stání
             <input
               value={hledaniSpz}
               onChange={(e) => {
-                setHledaniSpz(e.target.value);
-                if (e.target.value.trim()) setUkazAktualniSpz(true);
+                const v = e.target.value;
+                setHledaniSpz(v);
+                if (v.trim()) {
+                  setUkazAktualniSpz(true);
+                  setUkazPrazdnePozice(false);
+                }
               }}
-              placeholder="1C2 3456"
+              placeholder="1C2 3456 · stání 4"
               autoComplete="off"
               inputMode="text"
+              enterKeyHint="search"
             />
           </label>
+          {hledaSe ? (
+            <button type="button" onClick={() => setHledaniSpz('')}>
+              Vymazat
+            </button>
+          ) : null}
           <button
             type="button"
             className={ukazAktualniSpz ? 'is-on' : undefined}
             onClick={() => setUkazAktualniSpz((v) => !v)}
           >
-            Aktuální SPZ{aktualni.length ? ` (${aktualni.length})` : ''}
+            {hledaSe
+              ? `Nalezené${aktualniFiltrovane.length ? ` (${aktualniFiltrovane.length})` : ''}`
+              : `Aktuální SPZ${aktualni.length ? ` (${aktualni.length})` : ''}`}
           </button>
         </div>
         {ukazAktualniSpz ? (
@@ -679,8 +767,8 @@ export function BranaTabulka({ sloty, radky, ukazka, potvrzena, onPotvrzeno, onS
             </ul>
           ) : (
             <p className="ph-brana-aktualni__prazdne">
-              {hledany
-                ? 'Nic s touhle SPZ teď není (Brána OK + pobyt / aktivní pozice).'
+              {hledaSe
+                ? 'Nic se nenašlo. Zkus SPZ, jméno, apartmán, stání, pozici nebo telefon.'
                 : 'Teď nikdo s Brána OK (a SPZ na kartě) v aktivním pobytu není.'}
             </p>
           )
@@ -693,15 +781,16 @@ export function BranaTabulka({ sloty, radky, ukazka, potvrzena, onPotvrzeno, onS
           className="ph-brana-tabulka__prepni"
           onClick={() => setUkazPrazdnePozice((v) => !v)}
         >
-          {ukazPrazdnePozice ? 'Skrýt prázdné pozice' : 'Ukázat všechny pozice brány'}
+          {ukazPrazdnePozice
+            ? 'Skrýt prázdné pozice'
+            : hledaSe
+              ? `Pozice podle hledání (${slotyFiltrovane.length})`
+              : 'Ukázat všechny pozice brány'}
         </button>
-        {sloty
-          .filter((slot) => {
-            if (ukazPrazdnePozice) return true;
-            if (slot.telefon || slot.rezervace) return true;
-            return !jeVolna(slot, now);
-          })
-          .map((slot) => {
+        {hledaSe && !slotyFiltrovane.length ? (
+          <p className="ph-brana-aktualni__prazdne">Žádná pozice brány k tomuhle hledání.</p>
+        ) : null}
+        {slotyFiltrovane.map((slot) => {
           const stav = stavRadku(slot);
           const apt = radky.find((r) => r.rezervace === slot.rezervace)?.apartman || apartmanPozice(slot.pozice);
           const rowSpz = slot.rezervace
