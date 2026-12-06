@@ -183,7 +183,6 @@ export function sestavUklidDen(
     const kdo = (r.uklizenoKdo || odjezd?.uklizenoKdo || null) as KdoUklidil | null;
     const ix = aktivniIndexy.get(r.rezervace);
     const email = emailStav(uklizeno, dalsi, den);
-    const prevzato = Boolean(r.prevzato || odjezd?.prevzatoKdy);
     const casUklidu = r.uklizenoKdy ? casPrahaKratky(r.uklizenoKdy) : '';
     return {
       apartman: r.apartman,
@@ -201,7 +200,7 @@ export function sestavUklidDen(
             ? `Uklizeno ${casUklidu} · ${jmenoUklidu(kdo)}`
             : `Uklizeno · ${jmenoUklidu(kdo)}`
           : null,
-      muzeUklidit: !uklizeno && prevzato,
+      muzeUklidit: !uklizeno,
       dalsiRezervace: r.dalsiRezervace,
       emailHostovi: email,
     };

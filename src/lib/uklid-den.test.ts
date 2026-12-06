@@ -56,11 +56,11 @@ describe('uklid den', () => {
     expect(v2?.muzeUklidit).toBe(true);
     expect(v2?.odjezdText).toMatch(/převzato/);
     const v5 = uklid.karty.find((k) => k.apartman === 'V5');
-    expect(v5?.muzeUklidit).toBe(false);
+    expect(v5?.muzeUklidit).toBe(true);
     expect(v5?.odjezdText).toMatch(/ještě nepřevzato/);
   });
 
-  it('zamkne Uklizeno před převzetím', () => {
+  it('Uklizeno jde i když ještě není převzato zpět', () => {
     const den = '2026-10-31';
     const odjezd = host('1', {
       apartman: 'V1',
@@ -69,7 +69,7 @@ describe('uklid den', () => {
       casOdjezdu: '09:00',
     });
     const uklid = sestavUklidDen([odjezd], den, new Date('2026-10-31T08:00:00.000Z'));
-    expect(uklid.karty[0].muzeUklidit).toBe(false);
+    expect(uklid.karty[0].muzeUklidit).toBe(true);
   });
 
   it('pozná odeslaný e-mail připraveno', () => {

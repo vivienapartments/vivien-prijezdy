@@ -309,10 +309,6 @@ export function UklidClient() {
                   </>
                 )}
               </div>
-              {!k.uklizeno && dnesni && !k.muzeUklidit ? (
-                <p className="uk-mdl">Uklizeno půjde po převzetí</p>
-              ) : null}
-
               {zavadyId === k.rezervace ? (
                 <div className="uk-zavady">
                   <textarea

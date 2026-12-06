@@ -65,9 +65,6 @@ export async function POST(request: Request): Promise<NextResponse> {
 
   if (akce === 'uklid') {
     if (rec.odjezd !== dnes) return chyba(400, 'Uklizeno jde jen pro dnešek.');
-    if (!rec.prevzatoKdy) {
-      return chyba(400, 'Uklizeno půjde po převzetí.');
-    }
     const dalsi = oznacUklid(rec, 'miluska');
     await store.setRezervace(id, dalsi);
 
