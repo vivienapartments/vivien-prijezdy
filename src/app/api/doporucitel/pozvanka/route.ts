@@ -9,6 +9,7 @@ import {
   zalozPozvanku,
   type UdajeDoporucitele,
 } from '@/lib/doporucitel-karta';
+import { oznacFirmuCekaSchvaleni } from '@/lib/firmy';
 import { jeZkusebniProstredi } from '@/lib/klub-klic';
 import { createProcessStore } from '@/lib/store';
 import { posliTelegram } from '@/lib/telegram';
@@ -61,7 +62,10 @@ export async function GET(req: Request) {
   }
   const poz = await nactiPozvanku(store, p);
   if (!poz) return chyba(404, 'odkaz');
-  return NextResponse.json({ ok: true, stav: poz.stav }, { headers: noStore });
+  return NextResponse.json(
+    { ok: true, stav: poz.stav, navrh: poz.navrh || null },
+    { headers: noStore },
+  );
 }
 
 export async function POST(req: Request) {
@@ -99,6 +103,10 @@ export async function POST(req: Request) {
 
   const vyplnena = await vyplnPozvanku(store, p, udaje);
   if (!vyplnena) return chyba(409, 'vyplneno');
+  const poznamka = poz.poznamka || '';
+  if (poznamka.startsWith('firma:')) {
+    await oznacFirmuCekaSchvaleni(store, poznamka.slice('firma:'.length));
+  }
 
   const jmeno = `${udaje.jmeno} ${udaje.prijmeni}`.trim();
   await posliTelegram(`Doporučitel ke schválení: ${jmeno}`, 'automat', '/prehled/doporucitele');

@@ -10,6 +10,8 @@ const KLUB_PREFIXY = [
   'klient-kod:',
   'klient-seznam',
   'klub:',
+  'firma:',
+  'firma-seznam',
 ] as const;
 
 /** Preview nebo lokální vývoj (ne ostrá produkce). */

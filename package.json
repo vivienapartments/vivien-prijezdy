@@ -13,6 +13,7 @@
     "zpracuj:test": "tsx scripts/zpracuj-test.ts"
   },
   "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "dotenv": "^17.2.3",
     "imapflow": "^2.3.0",
     "libphonenumber-js": "^1.13.17",

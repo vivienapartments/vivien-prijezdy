@@ -4552,3 +4552,89 @@
   font-size: 0.82rem;
   line-height: 1.45;
 }
+
+.ph-firma-karta {
+  margin: 0.7rem 0;
+  padding: 0.8rem 0.85rem;
+  border: 1px solid #3d342a;
+  border-radius: 12px;
+  background: #1c1712;
+}
+
+.ph-firma-stitky {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.4rem;
+}
+
+.ph-firma-stitek {
+  padding: 0.15rem 0.45rem;
+  border-radius: 8px;
+  background: rgba(201, 168, 76, 0.15);
+  color: #e6dccb;
+  font-size: 0.82rem;
+}
+
+.ph-firma-pole {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0.45rem 0;
+  color: #b7aa98;
+  font-size: 0.9rem;
+}
+
+.ph-firma-pole input,
+.ph-firma-pole textarea,
+.ph-firma-pole select {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 2.4rem;
+  padding: 0.4rem 0.55rem;
+  border: 1px solid #3d342a;
+  border-radius: 8px;
+  background: #15110e;
+  color: #e8dfc8;
+  font: inherit;
+}
+
+.ph-firma-akce {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.55rem;
+}
+
+.ph-firma-akce .ph-btn,
+.ph-firma-akce label.ph-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.4rem;
+  padding: 0.4rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid rgba(201, 168, 76, 0.5);
+  background: rgba(201, 168, 76, 0.15);
+  color: #e6dccb;
+  font: inherit;
+  cursor: pointer;
+}
+
+.ph-firma-akce .ph-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.ph-firma-check {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0.2rem 0;
+  color: #e8dfc8;
+}
+
+.ph-firma-tel {
+  white-space: nowrap;
+}

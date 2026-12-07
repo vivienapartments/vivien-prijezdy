@@ -132,6 +132,18 @@ export default async function PoptavkaPage({ searchParams }: Props) {
     zdroj = 'firma';
     firmaKod = firma.kod;
     firmaNazev = firma.nazev;
+  } else if (q.f && !suchyBeh && zdroj === 'obecna') {
+    try {
+      const { najdiFirmuPodleKodu } = await import('@/lib/firmy');
+      const zTabulky = await najdiFirmuPodleKodu(createProcessStore(), q.f);
+      if (zTabulky) {
+        zdroj = 'firma';
+        firmaKod = zTabulky.kodDoporuceni || q.f;
+        firmaNazev = zTabulky.nazev;
+      }
+    } catch {
+      /* kód firmy zůstane prázdný */
+    }
   }
 
   /** Nejdřív odkaz doporučení, ať ?zkouska=1 nesmaže cestu doporučeného. */

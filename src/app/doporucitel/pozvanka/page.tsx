@@ -54,6 +54,7 @@ export default function PozvankaDoporucitelePage() {
     }
     if (z && !p) {
       setStav('ceka');
+      vyplnZAdresy(q);
       return;
     }
     if (!p) {
@@ -64,11 +65,36 @@ export default function PozvankaDoporucitelePage() {
     (async () => {
       try {
         const res = await fetch(`/api/doporucitel/pozvanka?p=${encodeURIComponent(p)}`);
-        const json = (await res.json()) as { ok?: boolean; stav?: 'ceka' | 'vyplnena' | 'ke_schvaleni' };
+        const json = (await res.json()) as {
+          ok?: boolean;
+          stav?: 'ceka' | 'vyplnena' | 'ke_schvaleni';
+          navrh?: {
+            typ?: 'osoba' | 'firma';
+            jmeno?: string;
+            prijmeni?: string;
+            email?: string;
+            telefon?: string;
+            firmaNazev?: string;
+            firmaIco?: string;
+            firmaSidlo?: string;
+          } | null;
+        };
         if (zruseno) return;
         if (!res.ok || !json.ok) setStav('neplatny');
         else if (json.stav === 'vyplnena' || json.stav === 'ke_schvaleni') setStav(json.stav);
-        else setStav('ceka');
+        else {
+          setStav('ceka');
+          if (json.navrh) {
+            if (json.navrh.typ === 'firma') setTyp('firma');
+            if (json.navrh.jmeno) setJmeno(json.navrh.jmeno);
+            if (json.navrh.prijmeni) setPrijmeni(json.navrh.prijmeni);
+            if (json.navrh.email) setEmail(json.navrh.email);
+            if (json.navrh.telefon) setTelefon(json.navrh.telefon);
+            if (json.navrh.firmaNazev) setFirmaNazev(json.navrh.firmaNazev);
+            if (json.navrh.firmaIco) setFirmaIco(json.navrh.firmaIco);
+            if (json.navrh.firmaSidlo) setFirmaSidlo(json.navrh.firmaSidlo);
+          }
+        }
       } catch {
         if (!zruseno) setStav('neplatny');
       }
@@ -77,6 +103,23 @@ export default function PozvankaDoporucitelePage() {
       zruseno = true;
     };
   }, []);
+
+  function vyplnZAdresy(q: URLSearchParams) {
+    const osoba = (q.get('osoba') || '').trim();
+    const casti = osoba.split(/\s+/).filter(Boolean);
+    if (casti.length) {
+      setJmeno(casti[0]);
+      setPrijmeni(casti.slice(1).join(' '));
+    }
+    if (q.get('nazev')) {
+      setTyp('firma');
+      setFirmaNazev(q.get('nazev') || '');
+    }
+    if (q.get('email')) setEmail(q.get('email') || '');
+    if (q.get('telefon')) setTelefon(q.get('telefon') || '');
+    if (q.get('ico')) setFirmaIco(q.get('ico') || '');
+    if (q.get('misto')) setFirmaSidlo(q.get('misto') || '');
+  }
 
   async function nactiAres() {
     setAresHlaska(null);

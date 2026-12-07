@@ -8,6 +8,10 @@ import type { GuideLang } from './types';
 
 const ZAKLAD = 'https://www.vivienapartments.cz';
 
+/** Česká úvodní stránka webu. V mailu se ukáže jako vivienapartments.cz. */
+export const ODKAZ_WEB = `${ZAKLAD}/cs`;
+export const TEXT_WEB = 'vivienapartments.cz';
+
 export type RecenzeHlas = 'vivien' | 'tip';
 
 /** Locale na webu: cs / en / de, jinak en. */
@@ -104,6 +108,15 @@ export function htmlRadekRecenze(
     .replaceAll('"', '&quot;');
   return `<tr><td style="padding:${padding};font-family:${sans};font-size:${fontSize};line-height:1.45;text-align:center;">
     <a href="${url}" style="color:#c9a84c;text-decoration:underline;">${pop}</a>
+  </td></tr>`;
+}
+
+/** Odkaz na web, bez tlačítka. */
+export function htmlRadekWeb(opts?: { sans?: string; padding?: string }): string {
+  const sans = opts?.sans || 'Arial,Helvetica,sans-serif';
+  const padding = opts?.padding || '4px 24px 18px';
+  return `<tr><td style="padding:${padding};font-family:${sans};font-size:14px;line-height:1.4;text-align:center;">
+    <a href="${ODKAZ_WEB}" style="color:#c9a84c;text-decoration:underline;">${TEXT_WEB}</a>
   </td></tr>`;
 }
 

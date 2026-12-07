@@ -333,6 +333,47 @@ export async function zalozKlientKartu(
   return karta;
 }
 
+/** Smaže jen tuto kartu a její rejstříky. Ostatní karty nechá. */
+export async function smazKlientKartu(store: ProcessStore, id: string): Promise<boolean> {
+  const karta = await nactiKlientPodleId(store, id);
+  if (!karta) return false;
+  await store.delKv(klubKlic(`klient:${karta.id}`));
+  if (karta.tajnyKlic) await store.delKv(klubKlic(`klient-klic:${karta.tajnyKlic}`));
+  const kod = normalizujKlientKod(karta.kod);
+  if (kod) {
+    const map = await getJson<{ id?: string }>(store, `klient-kod:${kod}`);
+    if (!map?.id || map.id === karta.id) await store.delKv(klubKlic(`klient-kod:${kod}`));
+  }
+  const tel = telefonOk(karta.telefon);
+  if (tel) {
+    const map = await getJson<{ id?: string }>(store, `klient-index:tel:${tel}`);
+    if (!map?.id || map.id === karta.id) await store.delKv(klubKlic(`klient-index:tel:${tel}`));
+  }
+  const em = emailOk(karta.email);
+  if (em) {
+    const map = await getJson<{ id?: string }>(store, `klient-index:email:${em}`);
+    if (!map?.id || map.id === karta.id) await store.delKv(klubKlic(`klient-index:email:${em}`));
+  }
+  const ico = (karta.firma?.ico || '').replace(/\D/g, '');
+  if (ico) {
+    const map = await getJson<{ id?: string }>(store, `klient-index:ico:${ico}`);
+    if (!map?.id || map.id === karta.id) await store.delKv(klubKlic(`klient-index:ico:${ico}`));
+  }
+  for (const rez of karta.rezervace || []) {
+    const rid = String(rez || '').trim();
+    if (!rid) continue;
+    const map = await getJson<{ id?: string }>(store, `klient-index:rez:${rid}`);
+    if (!map?.id || map.id === karta.id) await store.delKv(klubKlic(`klient-index:rez:${rid}`));
+  }
+  const list = (await getJson<string[]>(store, 'klient-seznam')) || [];
+  await setJson(
+    store,
+    'klient-seznam',
+    list.filter((x) => x !== karta.id),
+  );
+  return true;
+}
+
 export async function nactiKlientPodleTajnehoKlice(
   store: ProcessStore,
   tajny: string,

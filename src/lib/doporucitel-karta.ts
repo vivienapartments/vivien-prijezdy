@@ -134,6 +134,17 @@ export type PozvankaDoporucitele = {
   kod: string | null;
   /** Údaje z formuláře, dokud neschválíte. */
   udaje?: UdajeDoporucitele;
+  /** Předvyplnění z řádku firmy. Člověk je jen zkontroluje. */
+  navrh?: {
+    typ: 'osoba' | 'firma';
+    jmeno: string;
+    prijmeni: string;
+    email: string;
+    telefon: string;
+    firmaNazev: string;
+    firmaIco: string;
+    firmaSidlo: string;
+  };
 };
 
 export type DoporucitelPravidla = {
@@ -558,6 +569,18 @@ export async function overAkcniToken(
   if (!token || token.length > 80) return false;
   const akce = await nactiAkcniOdkaz(store);
   return Boolean(akce && akce.aktivni && akce.klic === token);
+}
+
+export async function ulozNavrhPozvanky(
+  store: ProcessStore,
+  klicRaw: string,
+  navrh: NonNullable<PozvankaDoporucitele['navrh']>,
+): Promise<PozvankaDoporucitele | null> {
+  const poz = await nactiPozvanku(store, klicRaw);
+  if (!poz || poz.stav !== 'ceka') return null;
+  const dalsi: PozvankaDoporucitele = { ...poz, navrh };
+  await setJson(store, `dop-pozvanka:${poz.klic}`, dalsi);
+  return dalsi;
 }
 
 export async function nactiPozvanku(
