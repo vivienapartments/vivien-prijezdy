@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import type { FirmaZaznam } from '@/lib/firmy';
+import { prehledPrihlasen } from '@/lib/prehled-session';
 import {
   htmlEmailFirmy,
   htmlKartyPoSchvaleni,
@@ -42,8 +43,16 @@ function prazdna(cast: Partial<FirmaZaznam>): FirmaZaznam {
   };
 }
 
+/** Na ostrém Vercelu je náhled jen pro přihlášený přehled. Lokálně a na Preview zůstává otevřený. */
+function nahledEmailFirmyJenProPrihlasene(): boolean {
+  return process.env.VERCEL_ENV === 'production';
+}
+
 /** Náhled tří mailů. ?druh=objednatel | doporucitel | karta. Vymyšlené firmy. */
-export function GET(req: Request) {
+export async function GET(req: Request) {
+  if (nahledEmailFirmyJenProPrihlasene() && !(await prehledPrihlasen())) {
+    return new NextResponse(null, { status: 404, headers: { 'Cache-Control': 'no-store' } });
+  }
   const u = new URL(req.url);
   const druh = u.searchParams.get('druh') || 'objednatel';
   const base = u.origin;

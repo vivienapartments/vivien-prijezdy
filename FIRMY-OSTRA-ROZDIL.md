@@ -27,7 +27,8 @@ Zkušební firmy se při otevření tabulky nezakládají. Funkce z `418e074` tu
 - `src/app/api/prehled/firmy/route.ts`
 - `src/app/prehled/firmy/FirmyClient.tsx`
 - `src/app/prehled/firmy/page.tsx`
-- `src/app/zkouska/email-firma/route.ts`
+- `src/app/zkouska/email-firma/route.ts` na ostré jen po přihlášení do přehledu, jinak 404. Lokálně a na Preview zůstává otevřený
+- `src/app/zkouska/email-firma/route.test.ts`
 - `src/lib/firmy.ts`
 - `src/lib/firmy.test.ts`
 - `src/lib/firmy-email.ts`
