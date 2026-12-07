@@ -198,6 +198,25 @@ async function upozorniJednou(rec: RezervaceRecord): Promise<RezervaceRecord> {
   return { ...rec, upozorneneKody: [...rec.upozorneneKody, ...nove.map((d) => d.kod)] };
 }
 
+/** Krátce pro majitele. Bez e-mailu hosta a bez PINu. */
+function hlaseniNedoveryhodne(rec: RezervaceRecord, mail: InboxMail, reason: string): string {
+  const od = (mail.from || '').replace(/\s+/g, ' ').trim().slice(0, 80) || 'neznámý';
+  const predmet = (mail.subject || '').replace(/\s+/g, ' ').trim().slice(0, 80) || 'bez předmětu';
+  const kdo = (rec.jmeno || '').trim() || 'bez jména';
+  const apt = (rec.apartman || '').trim();
+  const kde = apt ? `${kdo}, ${apt}` : kdo;
+  const proc = (reason || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+  return [
+    `Přišel e-mail, kterému nevěřím. Karta #${rec.rezervace}, ${kde}.`,
+    `Odesílatel: ${od}`,
+    `Předmět: ${predmet}`,
+    proc,
+    'Podívej se, co to je.',
+  ]
+    .filter(Boolean)
+    .join('\n');
+}
+
 function sloucit(
   id: string,
   prev: RezervaceRecord | null,
@@ -512,6 +531,7 @@ export async function processOneMail(
       const prev = await store.getRezervace(ins.rezervace);
       const uzOdeslano = prev?.stav === 'odeslano' || prev?.stav === 'odeslano_s_vyhradou';
       if (!uzOdeslano) {
+        const poprve = !prev?.upozorneneKody.includes('nedoveryhodny_odesilatel');
         const duvody = [duvod('nedoveryhodny_odesilatel'), ...duvodyMailu(ins)];
         let rec = sloucit(ins.rezervace, prev, {
           ...udajeZMailu(ins, prev),
@@ -520,6 +540,18 @@ export async function processOneMail(
         }, now, 'E-mail odmítnut, odesílatel není důvěryhodný');
         rec = await upozorniJednou(rec);
         await store.setRezervace(ins.rezervace, rec);
+        if (poprve) {
+          try {
+            await upozorniMajitele(
+              store,
+              hlaseniNedoveryhodne(rec, mail, origin.reason),
+              `/prehled#${ins.rezervace}`,
+              { telegram: 'automat' },
+            );
+          } catch {
+            /* Upozornění nesmí shodit zpracování mailu. */
+          }
+        }
       }
     }
     await store.markMessage({

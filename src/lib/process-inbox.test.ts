@@ -9,9 +9,14 @@ const BH_KLIC = 'test-bh-key-24chars!!ok';
 const MAJITEL = 'info@vivienapartments.cz';
 
 const sendGuestEmail = vi.fn().mockResolvedValue({ to: MAJITEL, messageId: '<x>' });
+const upozorniMajitele = vi.fn().mockResolvedValue('telegram');
 
 vi.mock('./email-host', () => ({
   sendGuestEmail: (...args: unknown[]) => sendGuestEmail(...args),
+}));
+
+vi.mock('./upozorneni', () => ({
+  upozorniMajitele: (...args: unknown[]) => upozorniMajitele(...args),
 }));
 
 function tmpStore(): FileProcessStore {
@@ -80,6 +85,7 @@ KONEC
 describe('processOneMail', () => {
   beforeEach(() => {
     sendGuestEmail.mockClear();
+    upozorniMajitele.mockClear();
     vi.stubEnv('BH_KLIC', BH_KLIC);
     vi.stubEnv('MAJITEL_PREPOSILA_Z', MAJITEL);
     vi.stubEnv('PRUVODCE_TOKEN_SECRET', 'x'.repeat(40));
@@ -151,6 +157,67 @@ describe('processOneMail', () => {
     expect(item.status).toBe('rejected');
     expect(await store.isMessageProcessed('msg-3@test')).toBe(true);
     expect(sendGuestEmail).not.toHaveBeenCalled();
+  });
+
+  it('neznámý odesílatel založí kartu a jednou napíše do Telegramu', async () => {
+    const { processOneMail } = await import('./process-inbox');
+    const store = tmpStore();
+    const item = await processOneMail(
+      mail({
+        messageId: 'msg-cizi@test',
+        from: 'utocnik@example.com',
+        subject: 'Rezervace 120260530',
+        text: BLOCK,
+      }),
+      store,
+    );
+    expect(item.status).toBe('rejected');
+    expect((await store.getRezervace('120260530'))?.stav).toBe('neodeslano');
+    expect(upozorniMajitele).toHaveBeenCalledOnce();
+    const text = upozorniMajitele.mock.calls[0][1] as string;
+    expect(text).toContain('#120260530');
+    expect(text).toContain('utocnik@example.com');
+    expect(text).toContain('Rezervace 120260530');
+    expect(text).not.toContain('1234');
+    expect(text).not.toContain('host@example.com');
+    expect(upozorniMajitele).toHaveBeenCalledWith(
+      store,
+      text,
+      '/prehled#120260530',
+      { telegram: 'automat' },
+    );
+
+    await processOneMail(
+      mail({
+        messageId: 'msg-cizi-2@test',
+        from: 'utocnik@example.com',
+        subject: 'Rezervace 120260530 znovu',
+        text: BLOCK,
+      }),
+      store,
+    );
+    expect(upozorniMajitele).toHaveBeenCalledOnce();
+  });
+
+  it('u už odeslané karty cizí e-mail kartu nemění a nehlásí', async () => {
+    const { processOneMail } = await import('./process-inbox');
+    const store = tmpStore();
+    const hotovo = prazdnaRezervace('120260530', new Date().toISOString());
+    hotovo.stav = 'odeslano';
+    hotovo.jmeno = 'Jan Novák';
+    await store.setRezervace('120260530', hotovo);
+    const item = await processOneMail(
+      mail({
+        messageId: 'msg-cizi-hotovo@test',
+        from: 'utocnik@example.com',
+        text: BLOCK,
+      }),
+      store,
+    );
+    expect(item.status).toBe('rejected');
+    expect((await store.getRezervace('120260530'))?.jmeno).toBe('Jan Novák');
+    expect((await store.getRezervace('120260530'))?.stav).toBe('odeslano');
+    expect(upozorniMajitele).not.toHaveBeenCalled();
   });
 
   it('přeposlání majitelem (cesta 2) projde bez KLIC', async () => {
