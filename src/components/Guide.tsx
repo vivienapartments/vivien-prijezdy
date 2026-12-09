@@ -1295,6 +1295,17 @@ export function Guide({
                             ) : rule.text ? (
                               <p>{tt(rule.text)}</p>
                             ) : null}
+                            {rule.vic ? (
+                              <details className="pv-rule__vic">
+                                <summary>
+                                  <span>{tt(rule.vic.nadpis)}</span>
+                                  <span className="pv-rule__sipka" aria-hidden="true">
+                                    ▾
+                                  </span>
+                                </summary>
+                                <p>{tt(rule.vic.text)}</p>
+                              </details>
+                            ) : null}
                           </article>
                         ))}
                       </>

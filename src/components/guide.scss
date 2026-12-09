@@ -3194,3 +3194,37 @@ a.pv-phone.pv-phone--zari:focus-visible {
   margin-top: 0.55rem;
   text-align: center;
 }
+
+.pv-rule__vic {
+  margin-top: 0.35rem;
+}
+
+.pv-rule__vic > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.15rem 0;
+  cursor: pointer;
+  list-style: none;
+  color: #8a6a28;
+  font-weight: 650;
+}
+
+.pv-rule__vic > summary::-webkit-details-marker {
+  display: none;
+}
+
+.pv-rule__sipka {
+  flex: none;
+  color: #c9a84c;
+  line-height: 1;
+}
+
+.pv-rule__vic[open] > summary .pv-rule__sipka {
+  transform: rotate(180deg);
+}
+
+.pv-rule__vic > p {
+  margin: 0.35rem 0 0;
+}
