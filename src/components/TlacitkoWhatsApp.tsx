@@ -48,12 +48,9 @@ export function TlacitkoWhatsApp({
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      onClick={(e) => {
+      onClick={() => {
         if (!onPredOtevrenim) return;
-        e.preventDefault();
-        void Promise.resolve(onPredOtevrenim()).then(() => {
-          window.open(href, '_blank', 'noopener,noreferrer');
-        });
+        void Promise.resolve(onPredOtevrenim());
       }}
     >
       <IkonaWhatsApp />

@@ -7248,7 +7248,6 @@ export function PrehledClient({
   const zitraCekaAkce = hosteZitraOdjezd.some(
     (r) => !jeHodina(casOdjezduRadku(r)) && !r.odjezdDotaz,
   );
-  const pohodaCekaAkce = hostePohodaCekaji.length > 0;
   const podekovaniCekaAkce = hostePodekovaniSeznam.some((r) => !r.podekovaniKdy);
   const shrnutiCekaAkce = hosteShrnutiCekaji.length > 0;
   type CasKeSchvaleni = {
@@ -8513,8 +8512,8 @@ export function PrehledClient({
           jen="pozdeji"
         />
       ) : null}
-      {pohledDomu && zalozka === 'prijezdy' && hostePohodaHotove.length && !pohodaCekaAkce ? (
-        <section id="pohoda" className="ph-domu-radek">
+      {pohledDomu && zalozka === 'prijezdy' && hostePohodaHotove.length ? (
+        <section id={hostePohodaCekaji.length ? undefined : 'pohoda'} className="ph-domu-radek">
           <button
             type="button"
             className="ph-domu-radek__souhrn"
