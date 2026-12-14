@@ -1855,7 +1855,7 @@ export async function POST(request: Request): Promise<NextResponse> {
                 podekovaniKdy: ted,
                 podekovaniKanal: kanalShrnuti,
               }
-            : druh === 'shrnuti'
+            : druh === 'shrnuti' && akce !== 'whatsapp' && akce !== 'sms'
               ? {
                   shrnutiKdy: ted,
                   shrnutiKanal: kanalShrnuti,
@@ -1881,7 +1881,14 @@ export async function POST(request: Request): Promise<NextResponse> {
       if (!over.ok) {
         return chyba(400, over.duvod || 'Zpráva zablokována (relay).');
       }
-      const prefix = akce === 'sms' ? 'SMS' : 'WhatsApp';
+      const prefix =
+        druh === 'shrnuti'
+          ? akce === 'sms'
+            ? 'SMS otevřena'
+            : 'WhatsApp otevřen'
+          : akce === 'sms'
+            ? 'SMS'
+            : 'WhatsApp';
       await store.setRezervace(id, pridej(sJazykem, `${prefix}: ${zprava.nazev}`, patch));
       return NextResponse.json(
         { ok: true, nazev: zprava.nazev, text: over.text || zprava.text },

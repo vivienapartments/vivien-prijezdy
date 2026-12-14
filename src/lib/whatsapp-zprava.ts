@@ -1,6 +1,6 @@
 import { jeIos, posunDen } from './brana';
 import { odkazPripraveno, textPripraveno } from './okno-pobytu';
-import { jeHodina, ukazatDotazOdjezdu, zpravaOdjezdu, type PolozkaDluhu } from './odjezd';
+import { ukazatDotazOdjezdu, zpravaOdjezdu, type PolozkaDluhu } from './odjezd';
 import { textPohody, ukazatPohodu } from './pohoda';
 import { predvybratPodekovani, textPodekovani, ukazatPodekovani } from './podekovani';
 import { cekaShrnuti, textShrnuti, type ShrnutiVstup } from './shrnuti';
@@ -786,12 +786,9 @@ function vstupShrnutiZMenu(opts: Parameters<typeof zpravyMenu>[0]): ShrnutiVstup
   };
 }
 
-/** V menu Zpráva i bez potvrzené brány a i po odeslání. Čas a způsob už musí být. */
+/** V Napsat zprávu je vždy. Nečeká na bránu, čas ani na to, jestli už odešla. */
 function ukazatShrnutiVMenu(opts: Parameters<typeof zpravyMenu>[0]): boolean {
-  if (opts.stav === 'zruseno' || opts.nedojezdKdy || opts.predano) return false;
-  if (!opts.prijezd || opts.prijezd < opts.dnes) return false;
-  if (!jeHodina(opts.casPrijezdu)) return false;
-  return opts.zpusob === 'auto' || opts.zpusob === 'pesky';
+  return opts.stav !== 'zruseno';
 }
 
 export function zpravyMenu(opts: {

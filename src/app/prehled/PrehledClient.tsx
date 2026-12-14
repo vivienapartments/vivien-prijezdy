@@ -3828,11 +3828,16 @@ export function PrehledClient({
               ...r,
               odjezdDotaz: zprava === 'odjezd' ? ted : r.odjezdDotaz,
               pohodaDotaz: zprava === 'pohoda' ? ted : r.pohodaDotaz,
-              shrnutiKdy: zprava === 'shrnuti' ? ted : r.shrnutiKdy,
-              shrnutiKanal:
-                zprava === 'shrnuti' ? (kanal === 'whatsapp' ? 'whatsapp' : 'sms') : r.shrnutiKanal,
-              shrnutiOtisk: zprava === 'shrnuti' ? otiskShrnuti(r) : r.shrnutiOtisk,
-              historie: [...r.historie, { cas: ted, co: `${prefix}: ${nazev}` }].slice(-40),
+              historie: [
+                ...r.historie,
+                {
+                  cas: ted,
+                  co:
+                    zprava === 'shrnuti'
+                      ? `${prefix} otevřen · ${nazev}`
+                      : `${prefix}: ${nazev}`,
+                },
+              ].slice(-40),
             }
           : r,
       ),
@@ -5580,9 +5585,10 @@ export function PrehledClient({
         {(() => {
           if (nedojezd || odjel) return null;
           const vstupShrnuti = shrnutiVstupRadku(row);
-          if (!cekaShrnuti(vstupShrnuti, dnes)) return null;
+          const textZMenu = zpravyRadku(row).find((z) => z.id === 'shrnuti')?.text;
+          if (!cekaShrnuti(vstupShrnuti, dnes) && !textZMenu) return null;
           const textShrnutiKarty =
-            zpravyRadku(row).find((z) => z.id === 'shrnuti')?.text ||
+            textZMenu ||
             textShrnuti(
               {
                 casPrijezdu: row.casPrijezdu,
@@ -5617,7 +5623,6 @@ export function PrehledClient({
                       wa={waShrnuti}
                       zprava={textShrnutiKarty}
                       userAgent={userAgent}
-                      onPredOtevrenim={() => oznacShrnuti(row, 'whatsapp')}
                     >
                       WhatsApp
                     </TlacitkoWhatsApp>
@@ -5626,7 +5631,6 @@ export function PrehledClient({
                     <a
                       className="ph-wa"
                       href={odkazSmsShrnuti(telefonSmsShrnuti, textShrnutiKarty, jeIos(userAgent))}
-                      onClick={() => void oznacShrnuti(row, 'sms')}
                     >
                       SMS
                     </a>
@@ -7785,7 +7789,6 @@ export function PrehledClient({
                           wa={wa}
                           zprava={text}
                           userAgent={userAgent}
-                          onPredOtevrenim={() => oznacShrnuti(row, 'whatsapp')}
                         >
                           WhatsApp
                         </TlacitkoWhatsApp>
@@ -7794,7 +7797,6 @@ export function PrehledClient({
                         <a
                           className="ph-wa"
                           href={odkazSmsShrnuti(telefonSms, text, jeIos(userAgent))}
-                          onClick={() => void oznacShrnuti(row, 'sms')}
                         >
                           SMS
                         </a>
@@ -7906,7 +7908,6 @@ export function PrehledClient({
                                   wa={wa}
                                   zprava={text}
                                   userAgent={userAgent}
-                                  onPredOtevrenim={() => oznacShrnuti(row, 'whatsapp')}
                                 >
                                   WhatsApp
                                 </TlacitkoWhatsApp>
@@ -7915,7 +7916,6 @@ export function PrehledClient({
                                 <a
                                   className="ph-wa"
                                   href={odkazSmsShrnuti(telefonSms, text, jeIos(userAgent))}
-                                  onClick={() => void oznacShrnuti(row, 'sms')}
                                 >
                                   SMS
                                 </a>
@@ -8628,7 +8628,6 @@ export function PrehledClient({
                           wa={wa}
                           zprava={text}
                           userAgent={userAgent}
-                          onPredOtevrenim={() => oznacShrnuti(row, 'whatsapp')}
                         >
                           WhatsApp
                         </TlacitkoWhatsApp>
@@ -8637,7 +8636,6 @@ export function PrehledClient({
                         <a
                           className="ph-wa"
                           href={odkazSmsShrnuti(telefonSms, text, jeIos(userAgent))}
-                          onClick={() => void oznacShrnuti(row, 'sms')}
                         >
                           SMS
                         </a>

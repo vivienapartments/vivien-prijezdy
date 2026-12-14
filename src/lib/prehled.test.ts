@@ -316,6 +316,7 @@ describe('tlačítka v přehledu', () => {
       'brana',
       'brana2',
       'brana3',
+      'shrnuti',
     ]);
     expect(bez.some((z) => z.id === 'nedojezd')).toBe(false);
     // 2. stupeň bez hrozeb; hrozby jen u 3. stupně.
@@ -348,6 +349,7 @@ describe('tlačítka v přehledu', () => {
       'brana',
       'brana2',
       'brana3',
+      'shrnuti',
     ]);
     expect(sCasem.find((z) => z.vychozi)?.id).not.toBe('nedojezd');
     expect(sCasem.find((z) => z.vychozi)?.id).not.toBe('doklady');
