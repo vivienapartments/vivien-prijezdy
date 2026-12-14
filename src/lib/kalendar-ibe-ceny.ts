@@ -154,18 +154,19 @@ async function volneNoci(
   }
 }
 
-async function cenaNoci(
+/** Cena z IBE včetně městského poplatku. Prázdná nabídka = null. */
+async function sazbaPobytu(
   roomId: number,
-  ymd: string,
+  arrival: string,
+  departure: string,
   guestType: number,
 ): Promise<number | null> {
-  const next = pridejDenYmd(ymd, 1);
   const res = await fetch(`${BH_APP}/base-rates`, {
     method: 'POST',
     headers: ibeHeaders(true),
     body: JSON.stringify({
-      arrival: ymd,
-      departure: next,
+      arrival,
+      departure,
       persons: 2,
       guest_list: [
         { guest_type_id: guestType, food_id: 0 },
@@ -179,9 +180,45 @@ async function cenaNoci(
   const data = (await res.json()) as { price?: number }[];
   if (!Array.isArray(data) || !data[0]) return null;
   const sPoplatkem = Math.round(Number(data[0].price) || 0);
-  if (sPoplatkem <= 0) return null;
-  const bez = sPoplatkem - IBE_POPLATEK_2_OSOBY_KC;
+  return sPoplatkem > 0 ? sPoplatkem : null;
+}
+
+/** Ubytování bez poplatku za 2 osoby. Částka z IBE je i s poplatkem. */
+export function ubytovaniBezPoplatku(sPoplatkem: number): number | null {
+  if (!(sPoplatkem > 0)) return null;
+  const bez = Math.round(sPoplatkem) - IBE_POPLATEK_2_OSOBY_KC;
   return bez > 0 ? bez : null;
+}
+
+/**
+ * Jedna noc z nabídky nejde. Dvě noci mínus den, který nabídka dala.
+ * Obě částky jsou z IBE i s poplatkem. Výsledek je ubytování bez poplatku.
+ */
+export function cenaDneZRozdilu(cenaDvouNoci: number, cenaZnamehoDne: number): number | null {
+  if (!(cenaDvouNoci > 0) || !(cenaZnamehoDne > 0)) return null;
+  if (cenaDvouNoci <= cenaZnamehoDne) return null;
+  return ubytovaniBezPoplatku(cenaDvouNoci - cenaZnamehoDne);
+}
+
+/** O kolik dní dopředu se díváme, když jednu noc nabídka nedá. */
+export const IBE_SKOK_DNU = 5;
+
+/**
+ * Pobyty od dvou nocí, v řadě za sebou. Rozdíl delšího a kratšího je noc na konci.
+ * Částky jsou i s poplatkem. První výsledek je třetí noc pobytu.
+ */
+export function suroveNociNaKonci(delkyOdDvou: (number | null)[]): (number | null)[] {
+  const out: (number | null)[] = [];
+  for (let i = 1; i < delkyOdDvou.length; i += 1) {
+    const kratsi = delkyOdDvou[i - 1];
+    const delsi = delkyOdDvou[i];
+    if (kratsi == null || delsi == null || delsi <= kratsi) {
+      out.push(null);
+      continue;
+    }
+    out.push(Math.round(delsi - kratsi));
+  }
+  return out;
 }
 
 async function mapLimit<T, R>(
@@ -234,7 +271,8 @@ export function porovnejCenyIbe(
 
 /**
  * Stáhne denní ceny z IBE pro rozmezí (včetně).
- * U nocí bez nabídky IBE cenu nepřepisuje (v patch není).
+ * Nejdřív jde dopředu od noci, kterou nabídka dá. Když začátek chybí,
+ * zeptá se na delší pobyt a vrátí se pozpátku. Starou cenu nemaže.
  */
 export async function nactiCenyZIbe(
   od: string,
@@ -264,21 +302,195 @@ export async function nactiCenyZIbe(
     }
   }
 
-  const ceny = await mapLimit(ukoly, 6, async (u) => ({
-    ...u,
-    cena: await cenaNoci(u.roomId, u.ymd, guestType),
-  }));
+  const ceny = await mapLimit(ukoly, 6, async (u) => {
+    const raw = await sazbaPobytu(u.roomId, u.ymd, pridejDenYmd(u.ymd, 1), guestType);
+    return { ...u, raw, cena: raw == null ? null : ubytovaniBezPoplatku(raw) };
+  });
+
+  const rawDne = new Map<string, number>();
+  for (const c of ceny) {
+    if (c.raw) rawDne.set(`${c.apt}|${c.ymd}`, c.raw);
+  }
+  const zRozdilu = new Map<string, number>();
+  const nejde = new Set<string>();
+
+  function klicDne(apt: AptId, ymd: string): string {
+    return `${apt}|${ymd}`;
+  }
+
+  function zapisRozdil(apt: AptId, ymd: string, raw: number): void {
+    const cena = ubytovaniBezPoplatku(raw);
+    if (cena == null) return;
+    rawDne.set(klicDne(apt, ymd), raw);
+    const uz = stavajici[ymd]?.[apt]?.cena;
+    if (!(uz != null && uz > 0)) zRozdilu.set(klicDne(apt, ymd), cena);
+  }
+
+  async function krokVpred(): Promise<void> {
+    for (let kolo = 0; kolo < ceny.length; kolo += 1) {
+      type Krok = {
+        roomId: number;
+        apt: AptId;
+        ymd: string;
+        znamyRaw: number;
+        od: string;
+        doYmd: string;
+      };
+      const kroky: Krok[] = [];
+      for (const c of ceny) {
+        const klic = klicDne(c.apt, c.ymd);
+        if (rawDne.has(klic) || nejde.has(klic)) continue;
+        const predYmd = pridejDenYmd(c.ymd, -1);
+        const znamyRaw = rawDne.get(klicDne(c.apt, predYmd));
+        if (!znamyRaw) continue;
+        kroky.push({
+          roomId: c.roomId,
+          apt: c.apt,
+          ymd: c.ymd,
+          znamyRaw,
+          od: predYmd,
+          doYmd: pridejDenYmd(c.ymd, 1),
+        });
+      }
+      if (!kroky.length) return;
+      const vysl = await mapLimit(kroky, 6, async (d) => {
+        const dve = await sazbaPobytu(d.roomId, d.od, d.doYmd, guestType);
+        const raw = dve != null && dve > d.znamyRaw ? Math.round(dve - d.znamyRaw) : null;
+        return { ...d, raw };
+      });
+      let posun = false;
+      for (const v of vysl) {
+        if (!v.raw) {
+          nejde.add(klicDne(v.apt, v.ymd));
+          continue;
+        }
+        zapisRozdil(v.apt, v.ymd, v.raw);
+        posun = true;
+      }
+      if (!posun) return;
+    }
+  }
+
+  async function krokZpet(): Promise<void> {
+    const podleApt = new Map<AptId, typeof ceny>();
+    for (const c of ceny) {
+      const seznam = podleApt.get(c.apt) || [];
+      seznam.push(c);
+      podleApt.set(c.apt, seznam);
+    }
+    for (const seznam of podleApt.values()) {
+      seznam.sort((a, b) => a.ymd.localeCompare(b.ymd));
+      let i = 0;
+      while (i < seznam.length) {
+        if (rawDne.has(klicDne(seznam[i].apt, seznam[i].ymd))) {
+          i += 1;
+          continue;
+        }
+        const beh = [seznam[i]];
+        let j = i + 1;
+        while (
+          j < seznam.length &&
+          !rawDne.has(klicDne(seznam[j].apt, seznam[j].ymd)) &&
+          seznam[j].ymd === pridejDenYmd(seznam[j - 1].ymd, 1)
+        ) {
+          beh.push(seznam[j]);
+          j += 1;
+        }
+        i = j;
+        if (beh.length < 2) continue;
+        const delky: (number | null)[] = [];
+        const strop = Math.min(beh.length, IBE_SKOK_DNU + 1);
+        for (let noci = 2; noci <= strop; noci += 1) {
+          const pobyt = await sazbaPobytu(
+            beh[0].roomId,
+            beh[0].ymd,
+            pridejDenYmd(beh[0].ymd, noci),
+            guestType,
+          );
+          if (pobyt == null) break;
+          delky.push(pobyt);
+        }
+        const konce = suroveNociNaKonci(delky);
+        for (let k = 0; k < konce.length; k += 1) {
+          const raw = konce[k];
+          const noc = beh[k + 2];
+          if (raw == null || !noc) continue;
+          zapisRozdil(noc.apt, noc.ymd, raw);
+        }
+        let zpet = true;
+        while (zpet) {
+          zpet = false;
+          for (let k = 1; k < beh.length; k += 1) {
+            const noc = beh[k];
+            const pred = beh[k - 1];
+            if (noc.ymd !== pridejDenYmd(pred.ymd, 1)) continue;
+            const znamy = rawDne.get(klicDne(noc.apt, noc.ymd));
+            if (!znamy || rawDne.has(klicDne(pred.apt, pred.ymd))) continue;
+            const dve = await sazbaPobytu(
+              pred.roomId,
+              pred.ymd,
+              pridejDenYmd(pred.ymd, 2),
+              guestType,
+            );
+            if (dve == null || dve <= znamy) continue;
+            zapisRozdil(pred.apt, pred.ymd, Math.round(dve - znamy));
+            zpet = true;
+          }
+        }
+      }
+    }
+  }
+
+  async function krokZpetOdDalsi(): Promise<void> {
+    for (let kolo = 0; kolo < ceny.length; kolo += 1) {
+      type Krok = {
+        roomId: number;
+        apt: AptId;
+        ymd: string;
+        znamyRaw: number;
+      };
+      const kroky: Krok[] = [];
+      for (const c of ceny) {
+        const klic = klicDne(c.apt, c.ymd);
+        if (rawDne.has(klic)) continue;
+        const dalsi = pridejDenYmd(c.ymd, 1);
+        const znamyRaw = rawDne.get(klicDne(c.apt, dalsi));
+        if (!znamyRaw) continue;
+        kroky.push({ roomId: c.roomId, apt: c.apt, ymd: c.ymd, znamyRaw });
+      }
+      if (!kroky.length) return;
+      const vysl = await mapLimit(kroky, 6, async (d) => {
+        const dve = await sazbaPobytu(d.roomId, d.ymd, pridejDenYmd(d.ymd, 2), guestType);
+        const raw = dve != null && dve > d.znamyRaw ? Math.round(dve - d.znamyRaw) : null;
+        return { ...d, raw };
+      });
+      let posun = false;
+      for (const v of vysl) {
+        if (!v.raw) continue;
+        zapisRozdil(v.apt, v.ymd, v.raw);
+        posun = true;
+      }
+      if (!posun) return;
+    }
+  }
+
+  await krokVpred();
+  await krokZpet();
+  await krokZpetOdDalsi();
+  nejde.clear();
+  await krokVpred();
 
   const patch: KalendarDenni = {};
   let nacteno = 0;
   let bezCeny = 0;
   for (const c of ceny) {
-    if (c.cena == null) {
+    const cena = c.cena ?? zRozdilu.get(`${c.apt}|${c.ymd}`) ?? null;
+    if (cena == null) {
       bezCeny += 1;
       continue;
     }
     const den = zajistiDen(patch, c.ymd);
-    den[c.apt] = { ...den[c.apt], cena: c.cena };
+    den[c.apt] = { ...den[c.apt], cena };
     nacteno += 1;
   }
 

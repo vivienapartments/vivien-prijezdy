@@ -1,6 +1,6 @@
 import { denPraha } from './brana';
 import { APT_IDS } from './types';
-import { nactiUlozenyKalendar } from './kalendar-uloziste';
+import { sestavKalendarProHosta } from './kalendar-uloziste';
 import { kalendarKlic } from './kalendar-klic';
 import type { ProcessStore } from './store';
 import { posliTelegram } from './telegram';
@@ -26,7 +26,7 @@ export async function upozorniChybejiciCeny(
   const minule = await store.getKv(klic);
   if (minule === dnes) return 0;
 
-  const { dny } = await nactiUlozenyKalendar(store);
+  const { dny } = await sestavKalendarProHosta(store);
   const ymds = Object.keys(dny)
     .filter((d) => d >= dnes)
     .sort();
