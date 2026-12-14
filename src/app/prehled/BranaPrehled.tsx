@@ -235,6 +235,7 @@ export function ParkovaniRadek({
   const [chybaOdpovedi, setChybaOdpovedi] = useState('');
   const [ukazkaCeka, setUkazkaCeka] = useState(false);
   const [ukazkaHotovo, setUkazkaHotovo] = useState(false);
+  const [porovnavam, setPorovnavam] = useState(false);
   const stav = stavParkovani(hostZ(row), sloty, new Date());
   const minulaVyzva = useRef(0);
 
@@ -298,10 +299,14 @@ export function ParkovaniRadek({
   useEffect(() => {
     if (!vyzvaRegistrace || vyzvaRegistrace === minulaVyzva.current) return;
     minulaVyzva.current = vyzvaRegistrace;
-    if (ukazka || stav.akce === 'registrovat' || stav.akce === 'upravit' || stav.akce === 'brzy') {
+    if (
+      ukazka ||
+      stav.akce === 'registrovat' ||
+      stav.akce === 'upravit' ||
+      stav.akce === 'brzy' ||
+      stav.akce === 'potvrdit'
+    ) {
       void ukazNahled('zapis');
-    } else if (stav.akce === 'potvrdit') {
-      onHlaska('SMS už šla. Vložte odpověď brány dole na kartě.');
     } else {
       onHlaska('Teď bránu zapsat nejde. Zkontrolujte telefon, SPZ a volné stání.');
     }
@@ -408,7 +413,7 @@ export function ParkovaniRadek({
           />
           <button
             type="button"
-            disabled={cekam || !odpoved.trim()}
+            disabled={cekam || porovnavam || !odpoved.trim()}
             onClick={() => {
               if (ukazka) {
                 setUkazkaCeka(false);
@@ -418,19 +423,26 @@ export function ParkovaniRadek({
                 onBranaHotovo?.();
                 return;
               }
-              void zavolej('odpoved', { odpoved }).then((json) => {
-                if (json) {
-                  setOdpoved('');
-                  onBranaHotovo?.();
-                }
-              });
+              setPorovnavam(true);
+              setChybaOdpovedi('');
+              void zavolej('odpoved', { odpoved })
+                .then((json) => {
+                  if (json) {
+                    setOdpoved('');
+                    onBranaHotovo?.();
+                  }
+                })
+                .finally(() => setPorovnavam(false));
             }}
           >
-            Porovnat
+            {porovnavam ? 'Potvrzuji…' : 'Porovnat'}
           </button>
         </span>
         {chybaOdpovedi ? <span className="ph-parkovani__chyba">{chybaOdpovedi}</span> : null}
       </label>
+      <button type="button" disabled={cekam || porovnavam} onClick={() => void ukazNahled('zapis')}>
+        Poslat zprávu znovu
+      </button>
       <button
         type="button"
         className="ph-predano"

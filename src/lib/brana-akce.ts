@@ -22,7 +22,7 @@ import {
 } from './brana';
 import { textTelefonu } from './telefon';
 import { telefonProBranu } from './vstup-pruvodce';
-import type { ProcessStore, RezervaceRecord } from './store';
+import { UpstashProcessStore, type ProcessStore, type RezervaceRecord } from './store';
 
 export type BranaVysledek =
   | { ok: true; pozice: number; odkaz: string; text: string; sloty: BranaSlot[] }
@@ -262,19 +262,17 @@ export async function nahledZneplatneni(
   return { ok: true, nahled, veta: textNahledu(nahled) };
 }
 
-export async function potvrdBranu(
+async function zapisPotvrzeni(
   store: ProcessStore,
   rezervace: string,
   pozice: number,
+  doc: BranaDokument,
+  rec: RezervaceRecord,
 ): Promise<{ ok: true; sloty: BranaSlot[] } | { ok: false; error: string }> {
-  const rec = await store.getRezervace(rezervace);
-  if (!rec) return { ok: false, error: 'Rezervace v přehledu není.' };
-  const sloty = nactiDokument(await store.getBrana()).sloty;
-  const slot = sloty.find((s) => s.pozice === pozice && s.rezervace === rezervace && s.stav === 'ceka');
+  const slot = doc.sloty.find((s) => s.pozice === pozice && s.rezervace === rezervace && s.stav === 'ceka');
   if (!slot) return { ok: false, error: 'Tahle pozice nečeká na potvrzení.' };
   const hotovo: BranaSlot = { ...slot, stav: 'plati', cekaOd: null, predchozi: null };
-  const dalsi = nahrad(sloty, hotovo);
-  await ulozSloty(store, dalsi);
+  const dalsi = nahrad(doc.sloty, hotovo);
   const konecCas = slot.konec ? new Date(slot.konec).getTime() : Number.NaN;
   const zneplatneni = Number.isFinite(konecCas) && konecCas <= Date.now();
   const ted = new Date().toISOString();
@@ -285,8 +283,26 @@ export async function potvrdBranu(
         ? { branaRegistrovano: null, zpravaBranaOdeslana: null, zpravaBranaPrectena: null }
         : { branaRegistrovano: ted, zpravaBranaOdeslana: ted, zpravaBranaPrectena: null };
   const veta = zneplatneni ? `Brána: pozice ${pozice} zneplatněna` : `Brána potvrdila, pozice ${pozice}`;
-  await store.setRezervace(rezervace, poznamenej(rec, veta, patch));
+  const karta = poznamenej(rec, veta, patch);
+  const tabulka = { sloty: dalsi, potvrzeno: doc.potvrzeno };
+  if (store instanceof UpstashProcessStore) {
+    await Promise.all([store.setBrana(tabulka), store.setRezervace(rezervace, karta)]);
+  } else {
+    await store.setBrana(tabulka);
+    await store.setRezervace(rezervace, karta);
+  }
   return { ok: true, sloty: dalsi };
+}
+
+export async function potvrdBranu(
+  store: ProcessStore,
+  rezervace: string,
+  pozice: number,
+): Promise<{ ok: true; sloty: BranaSlot[] } | { ok: false; error: string }> {
+  const rec = await store.getRezervace(rezervace);
+  if (!rec) return { ok: false, error: 'Rezervace v přehledu není.' };
+  const doc = nactiDokument(await store.getBrana());
+  return zapisPotvrzeni(store, rezervace, pozice, doc, rec);
 }
 
 export async function potvrdOdpovedi(
@@ -295,16 +311,14 @@ export async function potvrdOdpovedi(
   pozice: number,
   odpoved: string,
 ): Promise<{ ok: true; sloty: BranaSlot[] } | { ok: false; error: string }> {
-  const sloty = nactiDokument(await store.getBrana()).sloty;
-  const slot = sloty.find((s) => s.pozice === pozice && s.rezervace === rezervace && s.stav === 'ceka');
+  const doc = nactiDokument(await store.getBrana());
+  const slot = doc.sloty.find((s) => s.pozice === pozice && s.rezervace === rezervace && s.stav === 'ceka');
   if (!slot) return { ok: false, error: 'Tahle pozice nečeká na potvrzení.' };
   const duvod = duvodOdpovedi(odpoved, slot);
-  if (duvod) {
-    const rec = await store.getRezervace(rezervace);
-    if (rec) await store.setRezervace(rezervace, poznamenej(rec, `Brána: odpověď nesedí, pozice ${pozice}`));
-    return { ok: false, error: duvod };
-  }
-  return potvrdBranu(store, rezervace, pozice);
+  if (duvod) return { ok: false, error: duvod };
+  const rec = await store.getRezervace(rezervace);
+  if (!rec) return { ok: false, error: 'Rezervace v přehledu není.' };
+  return zapisPotvrzeni(store, rezervace, pozice, doc, rec);
 }
 
 export async function zrusParkovani(
