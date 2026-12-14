@@ -5685,15 +5685,6 @@ export function PrehledClient({
         {panelZpravy[row.rezervace] ? (
           <div className="ph-nova-panel" id={`zprava-${row.rezervace}`}>
             <h3>Napsat zprávu</h3>
-            {zpravyHosta.some((z) => z.id === 'shrnuti') ? (
-              <button
-                type="button"
-                className={`ph-nova-predani${(volba[row.rezervace] ?? '') === 'shrnuti' ? ' is-on' : ''}`}
-                onClick={() => setVolba((prev) => ({ ...prev, [row.rezervace]: 'shrnuti' }))}
-              >
-                Vše připraveno
-              </button>
-            ) : null}
             <div className="ph-nova-kanaly">
               <button
                 type="button"

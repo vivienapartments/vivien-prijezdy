@@ -50,7 +50,7 @@ import {
 } from './whatsapp-zprava';
 
 describe('tlačítka v přehledu', () => {
-  it('odkaz na WhatsApp nese celý text zprávy', () => {
+  it('na Androidu otevře WhatsApp Business, jinde wa.me', () => {
     const zprava = zpravaHostovi(
       'cs',
       'https://vivien-prijezdy-six.vercel.app/ukazka',
@@ -64,14 +64,16 @@ describe('tlačítka v přehledu', () => {
     const web = odkazWhatsApp('420777111222', zprava);
     const odkaz = odkazWhatsAppPrehled('420777111222', zprava, android);
 
-    expect(odkaz).toBe(web);
-    expect(odkaz.startsWith('https://wa.me/420777111222?text=')).toBe(true);
-    const text = odkaz.slice(odkaz.indexOf('text=') + 5);
+    expect(odkaz).toContain('package=com.whatsapp.w4b');
+    expect(odkaz.startsWith('intent://send/?phone=420777111222&text=')).toBe(true);
+    const text = odkaz.slice(odkaz.indexOf('text=') + 5, odkaz.indexOf('#Intent'));
     expect(decodeURIComponent(text)).toBe(zprava);
     expect(zprava).toContain('čas příjezdu');
     expect(zprava).toContain('PINy aktivujeme až při osobním předání');
     expect(zprava).toContain('https://vivien-prijezdy-six.vercel.app/ukazka');
     expect(zprava).toContain('Nikol a rodina VIVIEN');
+    const fallback = odkaz.slice(odkaz.indexOf('S.browser_fallback_url=') + 'S.browser_fallback_url='.length, odkaz.lastIndexOf(';end'));
+    expect(decodeURIComponent(fallback)).toBe(web);
     expect(web.startsWith('https://wa.me/420777111222?text=')).toBe(true);
 
     expect(odkazWhatsAppPrehled('420777111222', zprava, iphone)).toBe(web);

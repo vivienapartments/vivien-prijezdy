@@ -1042,14 +1042,16 @@ export function jeAndroid(userAgent: string): boolean {
 }
 
 /**
- * Vždy wa.me i s textem. Jen tahle adresa zprávu do WhatsAppu předvyplní.
- * whatsapp:// a intent aplikaci otevřou, ale text do ní nedají.
- * Parametr userAgent zůstává kvůli volajícím.
+ * V přehledu na Androidu míří odkaz rovnou na WhatsApp Business.
+ * Jinde zůstane wa.me. Text zprávy se nemění, jen se zakóduje do adresy.
  */
 export function odkazWhatsAppPrehled(wa: string, zprava: string, userAgent: string): string {
-  void userAgent;
+  const web = odkazWhatsApp(wa, zprava);
+  if (!jeAndroid(userAgent)) return web;
   const phone = wa.replace(/\D/g, '');
-  return odkazWhatsApp(phone || wa, zprava);
+  const text = encodeURIComponent(zprava);
+  const fallback = encodeURIComponent(web);
+  return `intent://send/?phone=${phone}&text=${text}#Intent;scheme=whatsapp;package=com.whatsapp.w4b;S.browser_fallback_url=${fallback};end`;
 }
 
 /** Doplnění údajů na fakturu. Jen otevře WhatsApp, nic se neposílá samo. {co} = seznam chybějících údajů. */
