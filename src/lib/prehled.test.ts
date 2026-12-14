@@ -50,7 +50,7 @@ import {
 } from './whatsapp-zprava';
 
 describe('tlačítka v přehledu', () => {
-  it('na telefonu otevře WhatsApp přímo, na počítači wa.me', () => {
+  it('odkaz na WhatsApp nese celý text zprávy', () => {
     const zprava = zpravaHostovi(
       'cs',
       'https://vivien-prijezdy-six.vercel.app/ukazka',
@@ -64,23 +64,17 @@ describe('tlačítka v přehledu', () => {
     const web = odkazWhatsApp('420777111222', zprava);
     const odkaz = odkazWhatsAppPrehled('420777111222', zprava, android);
 
-    expect(odkaz).toContain('package=com.whatsapp.w4b');
-    expect(odkaz.startsWith('intent://send?phone=420777111222&text=')).toBe(true);
-    expect(odkaz.includes('send/?')).toBe(false);
-    const text = odkaz.slice(odkaz.indexOf('text=') + 5, odkaz.indexOf('#Intent'));
+    expect(odkaz).toBe(web);
+    expect(odkaz.startsWith('https://wa.me/420777111222?text=')).toBe(true);
+    const text = odkaz.slice(odkaz.indexOf('text=') + 5);
     expect(decodeURIComponent(text)).toBe(zprava);
     expect(zprava).toContain('čas příjezdu');
     expect(zprava).toContain('PINy aktivujeme až při osobním předání');
     expect(zprava).toContain('https://vivien-prijezdy-six.vercel.app/ukazka');
     expect(zprava).toContain('Nikol a rodina VIVIEN');
-    const fallback = odkaz.slice(odkaz.indexOf('S.browser_fallback_url=') + 'S.browser_fallback_url='.length, odkaz.lastIndexOf(';end'));
-    expect(decodeURIComponent(fallback)).toBe('https://wa.me/420777111222');
-    expect(fallback.includes('text%3D') || fallback.includes('text=')).toBe(false);
     expect(web.startsWith('https://wa.me/420777111222?text=')).toBe(true);
 
-    expect(odkazWhatsAppPrehled('420777111222', zprava, iphone)).toBe(
-      `whatsapp://send?phone=420777111222&text=${encodeURIComponent(zprava)}`,
-    );
+    expect(odkazWhatsAppPrehled('420777111222', zprava, iphone)).toBe(web);
     expect(odkazWhatsAppPrehled('420777111222', zprava, pocitac)).toBe(web);
     expect(odkazWhatsAppPrehled('420777111222', zprava, '')).toBe(web);
   });
@@ -304,6 +298,7 @@ describe('tlačítka v přehledu', () => {
       dnes: '2026-10-11',
     });
     expect(bez.map((z) => z.id)).toEqual([
+      'shrnuti',
       'checkin',
       'checkin2',
       'checkin3',
@@ -316,7 +311,6 @@ describe('tlačítka v přehledu', () => {
       'brana',
       'brana2',
       'brana3',
-      'shrnuti',
     ]);
     expect(bez.some((z) => z.id === 'nedojezd')).toBe(false);
     // 2. stupeň bez hrozeb; hrozby jen u 3. stupně.
@@ -337,6 +331,7 @@ describe('tlačítka v přehledu', () => {
       dnes: '2026-10-11',
     });
     expect(sCasem.map((z) => z.id)).toEqual([
+      'shrnuti',
       'checkin',
       'checkin2',
       'checkin3',
@@ -349,7 +344,6 @@ describe('tlačítka v přehledu', () => {
       'brana',
       'brana2',
       'brana3',
-      'shrnuti',
     ]);
     expect(sCasem.find((z) => z.vychozi)?.id).not.toBe('nedojezd');
     expect(sCasem.find((z) => z.vychozi)?.id).not.toBe('doklady');

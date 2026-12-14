@@ -1,4 +1,4 @@
-import { jeIos, posunDen } from './brana';
+import { posunDen } from './brana';
 import { odkazPripraveno, textPripraveno } from './okno-pobytu';
 import { ukazatDotazOdjezdu, zpravaOdjezdu, type PolozkaDluhu } from './odjezd';
 import { textPohody, ukazatPohodu } from './pohoda';
@@ -483,6 +483,7 @@ export type DruhZpravy =
 export type ZpravaMenu = { id: DruhZpravy; nazev: string; text: string; vychozi: boolean; vystraha: boolean };
 
 const PORADI: DruhZpravy[] = [
+  'shrnuti',
   'checkin',
   'checkin2',
   'checkin3',
@@ -501,7 +502,6 @@ const PORADI: DruhZpravy[] = [
   'odjezd',
   'pohoda',
   'podekovani',
-  'shrnuti',
   'pripraveno',
 ];
 
@@ -1042,22 +1042,13 @@ export function jeAndroid(userAgent: string): boolean {
 }
 
 /**
- * Telefon otevře aplikaci rovnou. Webová stránka wa.me na mobilu WhatsApp
- * otevře, ale zpráva v něm zůstane viset na načítání.
- * Android míří na WhatsApp Business. Text je v adrese jen jednou.
- * Druhá kopie zprávy v záložní adrese text usekne a načítání nikdy neskončí.
- * iPhone jde přes whatsapp://. Počítač zůstane na wa.me.
+ * Vždy wa.me i s textem. Jen tahle adresa zprávu do WhatsAppu předvyplní.
+ * whatsapp:// a intent aplikaci otevřou, ale text do ní nedají.
+ * Parametr userAgent zůstává kvůli volajícím.
  */
 export function odkazWhatsAppPrehled(wa: string, zprava: string, userAgent: string): string {
+  void userAgent;
   const phone = wa.replace(/\D/g, '');
-  const text = encodeURIComponent(zprava);
-  if (jeAndroid(userAgent)) {
-    const fallback = encodeURIComponent(`https://wa.me/${phone}`);
-    return `intent://send?phone=${phone}&text=${text}#Intent;scheme=whatsapp;package=com.whatsapp.w4b;S.browser_fallback_url=${fallback};end`;
-  }
-  if (jeIos(userAgent)) {
-    return `whatsapp://send?phone=${phone}&text=${text}`;
-  }
   return odkazWhatsApp(phone || wa, zprava);
 }
 

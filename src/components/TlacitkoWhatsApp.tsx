@@ -5,8 +5,7 @@ import { odkazWhatsAppPrehled } from '@/lib/whatsapp-zprava';
 
 /**
  * Zelené tlačítko. Jen otevře WhatsApp se zprávou, samo nic neodešle.
- * Na telefonu jde odkaz přímo do aplikace. Nové okno a webová adresa
- * zprávu nechají viset na načítání.
+ * Odkaz je wa.me s textem, ve stejném okně. Nové okno text do WhatsAppu nepředá.
  */
 export function TlacitkoWhatsApp({
   wa,
