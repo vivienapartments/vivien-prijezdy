@@ -33,7 +33,7 @@ import { ukolZUpozorneniUrl, zpravaZUpozorneniUrl, type UkolUpozorneni } from '@
 import { PoptavkaDetail } from './PoptavkaDetail';
 import { cekaWhatsAppPoPruvodci } from '@/lib/pruvodce-wa-stav';
 import { textSchvaleniOdjezduOdeslat } from '@/lib/odjezd-souhlas';
-import { odkazWhatsAppPrehled, zpravyMenu } from '@/lib/whatsapp-zprava';
+import { otevriWhatsApp, zpravyMenu } from '@/lib/whatsapp-zprava';
 import { textKartaPoslana } from '@/lib/klub-karta-predana';
 import { chybejiciKroky } from '@/lib/vstup-pruvodce';
 import {
@@ -1715,7 +1715,7 @@ export function PrehledClient({
       const telZkouska = '420777702272';
       const emailZkouska = 'info@vivienapartments.cz';
       if (kanal === 'whatsapp') {
-        window.open(odkazWhatsAppPrehled(telZkouska, zprava, navigator.userAgent), '_blank');
+        otevriWhatsApp(telZkouska, zprava);
       } else if (kanal === 'sms') {
         window.location.href = smsOdkaz(`+${telZkouska}`, zprava, jeIos(navigator.userAgent));
       } else if (kanal === 'kopie' && odkaz) {
@@ -1768,10 +1768,7 @@ export function PrehledClient({
       return;
     }
     if (kanal === 'whatsapp' && (json.telefonWa || telefonWa)) {
-      window.open(
-        odkazWhatsAppPrehled(json.telefonWa || telefonWa!, json.zprava || zprava, navigator.userAgent),
-        '_blank',
-      );
+      otevriWhatsApp(json.telefonWa || telefonWa!, json.zprava || zprava);
     } else if (kanal === 'sms' && (json.telefonWa || telefonWa)) {
       window.location.href = smsOdkaz(
         `+${json.telefonWa || telefonWa}`,
@@ -2856,7 +2853,7 @@ export function PrehledClient({
       const schv = json?.odjezdSchvaleno;
       if (schv?.kanal === 'whatsapp' && schv.telefonWa) {
         const text = textSchvaleniOdjezduOdeslat(schv.cas, schv.kc, schv.jazyk);
-        window.open(odkazWhatsAppPrehled(schv.telefonWa, text, navigator.userAgent), '_blank');
+        otevriWhatsApp(schv.telefonWa, text);
       } else if (schv?.kanal === 'sms' && schv.telefon) {
         const text = textSchvaleniOdjezduOdeslat(schv.cas, schv.kc, schv.jazyk);
         window.location.href = smsOdkaz(schv.telefon, text, jeIos(navigator.userAgent));
@@ -2887,7 +2884,7 @@ export function PrehledClient({
     const text = (payload?.text || '').trim();
     if (!text) return;
     if (payload?.telefonWa) {
-      window.open(odkazWhatsAppPrehled(payload.telefonWa, text, navigator.userAgent), '_blank');
+      otevriWhatsApp(payload.telefonWa, text);
       return;
     }
     if (payload?.telefon) {
@@ -3379,6 +3376,7 @@ export function PrehledClient({
       const res = await fetch('/api/prehled/akce', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        keepalive: true,
         body: JSON.stringify({ rezervace: row.rezervace, akce: 'pohoda-dotaz' }),
       });
       if (!res.ok) {
@@ -3392,7 +3390,7 @@ export function PrehledClient({
           ? {
               ...r,
               pohodaDotaz: ted,
-              historie: [...r.historie, { cas: ted, co }].slice(-40),
+              historie: [...(r.historie || []), { cas: ted, co }].slice(-40),
             }
           : r,
       ),
@@ -3457,7 +3455,7 @@ export function PrehledClient({
               ...r,
               podekovaniKdy: ted,
               podekovaniKanal: ulozeno,
-              historie: [...r.historie, { cas: ted, co }].slice(-40),
+              historie: [...(r.historie || []), { cas: ted, co }].slice(-40),
             }
           : r,
       ),
@@ -3558,7 +3556,7 @@ export function PrehledClient({
     }
 
     if (volba.wa && row.telefonWa) {
-      window.open(odkazWhatsAppPrehled(row.telefonWa, text, userAgent), '_blank');
+      otevriWhatsApp(row.telefonWa, text);
     }
     if (volba.sms && telefonSms) {
       window.open(odkazSmsPodekovani(telefonSms, text, jeIos(userAgent)), '_blank');
@@ -3693,6 +3691,7 @@ export function PrehledClient({
       const res = await fetch('/api/prehled/akce', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        keepalive: true,
         body: JSON.stringify({
           rezervace: row.rezervace,
           akce,
@@ -3713,7 +3712,7 @@ export function PrehledClient({
               shrnutiKdy: ted,
               shrnutiKanal: kanal === 'rucne' ? null : kanal,
               shrnutiOtisk: otiskShrnuti(r),
-              historie: [...r.historie, { cas: ted, co }].slice(-40),
+              historie: [...(r.historie || []), { cas: ted, co }].slice(-40),
             }
           : r,
       ),
@@ -3754,7 +3753,7 @@ export function PrehledClient({
     druhZpravy?: string,
     telefonCil?: string | null,
   ): { ok: true; text: string } | { ok: false; duvod: string } {
-    const email = row.email.includes('@') ? row.email : '';
+    const email = (row.email || '').includes('@') ? row.email : '';
     const id = druhZpravy ?? volba[row.rezervace] ?? '';
     const checkinTel =
       row.telefonKtery === 'checkin' || row.telefonWa
@@ -3801,6 +3800,7 @@ export function PrehledClient({
       const res = await fetch('/api/prehled/akce', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        keepalive: true,
         body: JSON.stringify({
           rezervace: row.rezervace,
           akce: kanal,
@@ -4481,7 +4481,7 @@ export function PrehledClient({
         />
       </div>
     );
-    const emailHosta = row.email.includes('@') ? row.email : '';
+    const emailHosta = (row.email || '').includes('@') ? row.email : '';
     const zpravyHosta = zpravyRadku(row);
     const maMenuZprav = zpravyHosta.length > 0;
     const muzePoslat = nabidnoutOdeslani(row.stav) && !nedojezd;
@@ -5596,7 +5596,7 @@ export function PrehledClient({
             );
           const waShrnuti = row.telefonWa;
           const telefonSmsShrnuti = row.telefonText || (waShrnuti ? `+${waShrnuti}` : '');
-          const emailShrnuti = row.email.includes('@') ? row.email : '';
+          const emailShrnuti = (row.email || '').includes('@') ? row.email : '';
           const panelOtevren = panelShrnutiKarty === row.rezervace;
           return (
             <div className="ph-karta-shrnuti">
@@ -7673,7 +7673,7 @@ export function PrehledClient({
               {hostePohodaCekaji.map((row) => {
                 const text = textPohody(jazykRadku(row));
                 const wa = row.telefonWa;
-                const email = row.email.includes('@') ? row.email : '';
+                const email = (row.email || '').includes('@') ? row.email : '';
                 return (
                   <li key={row.rezervace}>
                     <button type="button" className="ph-dnesek__odkaz" onClick={() => otevriKartu(row.rezervace)}>
@@ -7766,7 +7766,7 @@ export function PrehledClient({
                   );
                 const wa = row.telefonWa;
                 const telefonSms = row.telefonText || (wa ? `+${wa}` : '');
-                const email = row.email.includes('@') ? row.email : '';
+                const email = (row.email || '').includes('@') ? row.email : '';
                 const prijezdText = row.prijezd
                   ? `${Number(row.prijezd.slice(8, 10))}. ${Number(row.prijezd.slice(5, 7))}.`
                   : '';
@@ -7877,7 +7877,7 @@ export function PrehledClient({
                           );
                         const wa = row.telefonWa;
                         const telefonSms = row.telefonText || (wa ? `+${wa}` : '');
-                        const email = row.email.includes('@') ? row.email : '';
+                        const email = (row.email || '').includes('@') ? row.email : '';
                         const prijezdText = row.prijezd
                           ? `${Number(row.prijezd.slice(8, 10))}. ${Number(row.prijezd.slice(5, 7))}.`
                           : '';
@@ -8528,7 +8528,7 @@ export function PrehledClient({
                 const odeslano = row.pohodaDotaz ? hodinaPraha(row.pohodaDotaz) : '';
                 const text = textPohody(jazykRadku(row));
                 const wa = row.telefonWa;
-                const email = row.email.includes('@') ? row.email : '';
+                const email = (row.email || '').includes('@') ? row.email : '';
                 return (
                   <li key={row.rezervace} className="is-hotovo">
                     <button type="button" className="ph-dnesek__odkaz" onClick={() => otevriKartu(row.rezervace)}>
@@ -8607,7 +8607,7 @@ export function PrehledClient({
                   );
                 const wa = row.telefonWa;
                 const telefonSms = row.telefonText || (wa ? `+${wa}` : '');
-                const email = row.email.includes('@') ? row.email : '';
+                const email = (row.email || '').includes('@') ? row.email : '';
                 return (
                   <li key={row.rezervace} className="is-hotovo">
                     <button type="button" className="ph-dnesek__odkaz" onClick={() => otevriKartu(row.rezervace)}>

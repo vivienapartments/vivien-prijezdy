@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { jeIos, smsOdkaz } from '@/lib/brana';
 import { odkazObecnePoptavky, textPozvankyPoptavky } from '@/lib/poptavka-pozvanka';
-import { odkazWhatsAppPrehled } from '@/lib/whatsapp-zprava';
+import { otevriWhatsApp } from '@/lib/whatsapp-zprava';
 import { PoptavkaDetail } from '../PoptavkaDetail';
 
 type Radek = {
@@ -126,7 +126,7 @@ export function PoptavkyClient() {
       const co: string[] = [];
 
       if (posliWa) {
-        window.open(odkazWhatsAppPrehled(dig, text, ua), '_blank');
+        otevriWhatsApp(dig, text, ua);
         co.push('WhatsApp');
       }
       if (posliSms) {

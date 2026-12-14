@@ -50,7 +50,7 @@ import {
 } from './whatsapp-zprava';
 
 describe('tlačítka v přehledu', () => {
-  it('na Androidu otevře WhatsApp Business, jinde wa.me', () => {
+  it('na telefonu otevře WhatsApp přímo, na počítači wa.me', () => {
     const zprava = zpravaHostovi(
       'cs',
       'https://vivien-prijezdy-six.vercel.app/ukazka',
@@ -65,7 +65,8 @@ describe('tlačítka v přehledu', () => {
     const odkaz = odkazWhatsAppPrehled('420777111222', zprava, android);
 
     expect(odkaz).toContain('package=com.whatsapp.w4b');
-    expect(odkaz.startsWith('intent://send/?phone=420777111222&text=')).toBe(true);
+    expect(odkaz.startsWith('intent://send?phone=420777111222&text=')).toBe(true);
+    expect(odkaz.includes('send/?')).toBe(false);
     const text = odkaz.slice(odkaz.indexOf('text=') + 5, odkaz.indexOf('#Intent'));
     expect(decodeURIComponent(text)).toBe(zprava);
     expect(zprava).toContain('čas příjezdu');
@@ -73,10 +74,13 @@ describe('tlačítka v přehledu', () => {
     expect(zprava).toContain('https://vivien-prijezdy-six.vercel.app/ukazka');
     expect(zprava).toContain('Nikol a rodina VIVIEN');
     const fallback = odkaz.slice(odkaz.indexOf('S.browser_fallback_url=') + 'S.browser_fallback_url='.length, odkaz.lastIndexOf(';end'));
-    expect(decodeURIComponent(fallback)).toBe(web);
+    expect(decodeURIComponent(fallback)).toBe('https://wa.me/420777111222');
+    expect(fallback.includes('text%3D') || fallback.includes('text=')).toBe(false);
     expect(web.startsWith('https://wa.me/420777111222?text=')).toBe(true);
 
-    expect(odkazWhatsAppPrehled('420777111222', zprava, iphone)).toBe(web);
+    expect(odkazWhatsAppPrehled('420777111222', zprava, iphone)).toBe(
+      `whatsapp://send?phone=420777111222&text=${encodeURIComponent(zprava)}`,
+    );
     expect(odkazWhatsAppPrehled('420777111222', zprava, pocitac)).toBe(web);
     expect(odkazWhatsAppPrehled('420777111222', zprava, '')).toBe(web);
   });
@@ -353,6 +357,46 @@ describe('tlačítka v přehledu', () => {
     expect(textSeCasem).not.toContain('4:30');
     expect(textSeCasem.toLowerCase()).not.toContain('cizineck');
     expect(zpravaDneSCasem('en', '16:30', odkaz)).toContain('around 16:30');
+  });
+
+  it('Vše připraveno je v menu, i když brána ještě není potvrzená', () => {
+    const menu = zpravyMenu({
+      stav: 'odeslano',
+      lang: 'cs',
+      pruvodce: 'https://pruvodce.example/host',
+      otevrenoPocet: 2,
+      casPrijezdu: '16:00',
+      zpusob: 'auto',
+      prijezd: '2026-12-14',
+      dnes: '2026-12-14',
+      telefonBrana: '+420777111222',
+      branaRegistrovano: null,
+      souhlas: true,
+      chybi: [],
+    });
+    const polozka = menu.find((z) => z.id === 'shrnuti');
+    expect(polozka?.nazev).toBe('Vše připraveno');
+    expect(polozka?.text).toContain('16:00');
+    expect(polozka?.vychozi).toBe(false);
+
+    const odeslane = zpravyMenu({
+      stav: 'odeslano',
+      lang: 'cs',
+      pruvodce: 'https://pruvodce.example/host',
+      otevrenoPocet: 2,
+      casPrijezdu: '16:00',
+      zpusob: 'auto',
+      prijezd: '2026-12-14',
+      dnes: '2026-12-14',
+      telefonBrana: '+420777111222',
+      branaRegistrovano: '2026-12-14T08:00:00.000Z',
+      souhlas: true,
+      chybi: [],
+      shrnutiKdy: '2026-12-14T08:05:00.000Z',
+      shrnutiOtisk: '16:00|auto|+420777111222',
+    });
+    expect(odeslane.some((z) => z.id === 'shrnuti')).toBe(true);
+    expect(odeslane.find((z) => z.id === 'shrnuti')?.vychozi).toBe(false);
   });
 
   it('poslední výzva průvodce až po 3. stupni, den předem / den příjezdu', () => {

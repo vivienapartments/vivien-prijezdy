@@ -4,7 +4,7 @@ import Link from 'next/link';
 import QRCode from 'qrcode';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { jeIos, smsOdkaz } from '@/lib/brana';
-import { odkazWhatsAppPrehled } from '@/lib/whatsapp-zprava';
+import { otevriWhatsApp } from '@/lib/whatsapp-zprava';
 
 type Karta = {
   kod: string;
@@ -227,7 +227,7 @@ export function DoporuciteleClient() {
           setHlaska('E-mail s fotkou a tlačítkem je odeslaný. Otevře stejnou stránku jako WhatsApp.');
         }
       } else if (kanal === 'whatsapp') {
-        window.open(odkazWhatsAppPrehled(dig, text, ua), '_blank');
+        otevriWhatsApp(dig, text, ua);
         setHlaska('WhatsApp je otevřený. Odkaz vede na stejnou stránku vyplnění jako e-mail.');
       } else {
         window.location.href = smsOdkaz(`+${dig}`, text, jeIos(ua));
@@ -303,7 +303,7 @@ export function DoporuciteleClient() {
       if (kanal === 'whatsapp' && odkaz) {
         const dig = jenCisliceTel(editace.telefon);
         const text = `Dobrý den,\n\nschválili jsme vás jako doporučitele VIVIEN Club. Tady je vaše karta. Můžete si ji přidat na plochu telefonu.\n\n${odkaz}`;
-        window.open(odkazWhatsAppPrehled(dig, text, ua), '_blank');
+        otevriWhatsApp(dig, text, ua);
         setHlaska('Schváleno. WhatsApp je otevřený s odkazem na kartu.');
       } else if (json.emailPoslan && json.testMode && json.odeslanoNa) {
         setHlaska(`Schváleno. TEST: mail šel na ${json.odeslanoNa}.`);
@@ -418,7 +418,7 @@ export function DoporuciteleClient() {
           setHlaska('Chybí telefon. Doplňte ho u doporučitele, nebo pošlete e-mailem.');
           return;
         }
-        window.open(odkazWhatsAppPrehled(dig, text, ua), '_blank');
+        otevriWhatsApp(dig, text, ua);
         setHlaska('WhatsApp je otevřený s odkazem na kartu.');
       } else {
         if (dig.length < 9) {

@@ -1,6 +1,6 @@
-import { posunDen } from './brana';
+import { jeIos, posunDen } from './brana';
 import { odkazPripraveno, textPripraveno } from './okno-pobytu';
-import { ukazatDotazOdjezdu, zpravaOdjezdu, type PolozkaDluhu } from './odjezd';
+import { jeHodina, ukazatDotazOdjezdu, zpravaOdjezdu, type PolozkaDluhu } from './odjezd';
 import { textPohody, ukazatPohodu } from './pohoda';
 import { predvybratPodekovani, textPodekovani, ukazatPodekovani } from './podekovani';
 import { cekaShrnuti, textShrnuti, type ShrnutiVstup } from './shrnuti';
@@ -525,7 +525,7 @@ export const NAZEV: Record<DruhZpravy, string> = {
   odjezd: 'Dotaz na odjezd',
   pohoda: 'Je vše v pořádku?',
   podekovani: 'Poděkování',
-  shrnuti: 'Vše je připravené',
+  shrnuti: 'Vše připraveno',
   pripraveno: 'Apartmán je připravený',
 };
 
@@ -765,6 +765,35 @@ export function hlavniZprava(opts: {
   return 'denCas';
 }
 
+function vstupShrnutiZMenu(opts: Parameters<typeof zpravyMenu>[0]): ShrnutiVstup {
+  return {
+    stav: opts.stav as ShrnutiVstup['stav'],
+    nedojezdKdy: opts.nedojezdKdy || null,
+    predano: opts.predano || null,
+    prijezd: opts.prijezd,
+    checkinNeniPotreba: opts.checkinNeniPotreba === true,
+    casPrijezdu: opts.casPrijezdu,
+    zpusobPrijezdu: opts.zpusob || null,
+    souhlasPravidel: opts.souhlas ? { kdy: 'x', jazyk: 'cs', verze: '1' } : null,
+    zadostPrijezd: opts.zadostPrijezd || null,
+    zadostPozdniPrijezd: opts.zadostPozdniPrijezd || null,
+    telefonBrana: opts.telefonBrana || null,
+    branaRegistrovano: opts.branaRegistrovano || null,
+    apartman: (opts.apartman as ShrnutiVstup['apartman']) || null,
+    shrnutiKdy: opts.shrnutiKdy || null,
+    shrnutiOtisk: opts.shrnutiOtisk || null,
+    jazyk: opts.lang,
+  };
+}
+
+/** V menu Zpráva i bez potvrzené brány a i po odeslání. Čas a způsob už musí být. */
+function ukazatShrnutiVMenu(opts: Parameters<typeof zpravyMenu>[0]): boolean {
+  if (opts.stav === 'zruseno' || opts.nedojezdKdy || opts.predano) return false;
+  if (!opts.prijezd || opts.prijezd < opts.dnes) return false;
+  if (!jeHodina(opts.casPrijezdu)) return false;
+  return opts.zpusob === 'auto' || opts.zpusob === 'pesky';
+}
+
 export function zpravyMenu(opts: {
   stav: string;
   lang: GuideLang | null;
@@ -896,27 +925,7 @@ export function zpravyMenu(opts: {
         dnes: opts.dnes,
       });
     }
-    if (id === 'shrnuti') {
-      const vstup: ShrnutiVstup = {
-        stav: opts.stav as ShrnutiVstup['stav'],
-        nedojezdKdy: opts.nedojezdKdy || null,
-        predano: opts.predano || null,
-        prijezd: opts.prijezd,
-        checkinNeniPotreba: opts.checkinNeniPotreba === true,
-        casPrijezdu: opts.casPrijezdu,
-        zpusobPrijezdu: opts.zpusob || null,
-        souhlasPravidel: opts.souhlas ? { kdy: 'x', jazyk: 'cs', verze: '1' } : null,
-        zadostPrijezd: opts.zadostPrijezd || null,
-        zadostPozdniPrijezd: opts.zadostPozdniPrijezd || null,
-        telefonBrana: opts.telefonBrana || null,
-        branaRegistrovano: opts.branaRegistrovano || null,
-        apartman: (opts.apartman as ShrnutiVstup['apartman']) || null,
-        shrnutiKdy: opts.shrnutiKdy || null,
-        shrnutiOtisk: opts.shrnutiOtisk || null,
-        jazyk: opts.lang,
-      };
-      return cekaShrnuti(vstup, opts.dnes);
-    }
+    if (id === 'shrnuti') return ukazatShrnutiVMenu(opts);
     if (id === 'odjezd') {
       return ukazatDotazOdjezdu({
         stav: opts.stav,
@@ -1001,7 +1010,7 @@ export function vychoziZprava(
     if (videt.includes(id)) return id;
   }
 
-  if (videt.includes('shrnuti')) return 'shrnuti';
+  if (videt.includes('shrnuti') && cekaShrnuti(vstupShrnutiZMenu(opts), opts.dnes)) return 'shrnuti';
 
   if (opts.prijezd && opts.dnes === opts.prijezd && opts.casPrijezdu && videt.includes('denCas')) {
     return 'denCas';
@@ -1023,22 +1032,36 @@ export function odkazWhatsApp(wa: string, zprava: string): string {
   return `https://wa.me/${wa}?text=${encodeURIComponent(zprava)}`;
 }
 
+/** Otevře WhatsApp ve stejném okně, přímo do aplikace. */
+export function otevriWhatsApp(wa: string, zprava: string, userAgent?: string) {
+  if (typeof window === 'undefined') return;
+  const ua = userAgent ?? window.navigator.userAgent;
+  window.location.assign(odkazWhatsAppPrehled(wa, zprava, ua));
+}
+
 /** Android podle User-Agent prohlížeče. iPhone a počítač sem nepatří. */
 export function jeAndroid(userAgent: string): boolean {
   return /Android/i.test(userAgent);
 }
 
 /**
- * V přehledu na Androidu míří odkaz rovnou na WhatsApp Business.
- * Jinde zůstane wa.me. Text zprávy se nemění, jen se zakóduje do adresy.
+ * Telefon otevře aplikaci rovnou. Webová stránka wa.me na mobilu WhatsApp
+ * otevře, ale zpráva v něm zůstane viset na načítání.
+ * Android míří na WhatsApp Business. Text je v adrese jen jednou.
+ * Druhá kopie zprávy v záložní adrese text usekne a načítání nikdy neskončí.
+ * iPhone jde přes whatsapp://. Počítač zůstane na wa.me.
  */
 export function odkazWhatsAppPrehled(wa: string, zprava: string, userAgent: string): string {
-  const web = odkazWhatsApp(wa, zprava);
-  if (!jeAndroid(userAgent)) return web;
   const phone = wa.replace(/\D/g, '');
   const text = encodeURIComponent(zprava);
-  const fallback = encodeURIComponent(web);
-  return `intent://send/?phone=${phone}&text=${text}#Intent;scheme=whatsapp;package=com.whatsapp.w4b;S.browser_fallback_url=${fallback};end`;
+  if (jeAndroid(userAgent)) {
+    const fallback = encodeURIComponent(`https://wa.me/${phone}`);
+    return `intent://send?phone=${phone}&text=${text}#Intent;scheme=whatsapp;package=com.whatsapp.w4b;S.browser_fallback_url=${fallback};end`;
+  }
+  if (jeIos(userAgent)) {
+    return `whatsapp://send?phone=${phone}&text=${text}`;
+  }
+  return odkazWhatsApp(phone || wa, zprava);
 }
 
 /** Doplnění údajů na fakturu. Jen otevře WhatsApp, nic se neposílá samo. {co} = seznam chybějících údajů. */
