@@ -110,6 +110,7 @@ export function svitiPruvodceDoplnit(
     | 'souhlas'
     | 'checkinNeniPotreba'
     | 'historie'
+    | 'apartman'
   >,
   dnes: string,
 ): boolean {

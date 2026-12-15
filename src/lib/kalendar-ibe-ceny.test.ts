@@ -67,6 +67,7 @@ describe('kalendar-ibe-ceny', () => {
         V3: { cena: 2000, obsazeno: false, bezPrijezdu: false },
         V4: { cena: null, obsazeno: false, bezPrijezdu: false },
         V5: { cena: null, obsazeno: false, bezPrijezdu: false },
+        V6: { cena: null, obsazeno: false, bezPrijezdu: false },
       },
     };
     const patch: KalendarDenni = {
@@ -76,6 +77,7 @@ describe('kalendar-ibe-ceny', () => {
         V3: { cena: 2000, obsazeno: false, bezPrijezdu: false },
         V4: { cena: null, obsazeno: false, bezPrijezdu: false },
         V5: { cena: null, obsazeno: false, bezPrijezdu: false },
+        V6: { cena: null, obsazeno: false, bezPrijezdu: false },
       },
     };
     const p = porovnejCenyIbe(stav, patch);
