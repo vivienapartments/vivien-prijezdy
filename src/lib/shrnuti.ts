@@ -58,7 +58,7 @@ export function jeKomplet(rec: ShrnutiVstup, dnes: string): boolean {
   if (rec.zpusobPrijezdu !== 'auto' && rec.zpusobPrijezdu !== 'pesky') return false;
   if (!rec.souhlasPravidel) return false;
   if (rec.zadostPrijezd?.stav === 'ceka' || rec.zadostPozdniPrijezd?.stav === 'ceka') return false;
-  if (rec.zpusobPrijezdu === 'auto') {
+  if (rec.zpusobPrijezdu === 'auto' && rec.apartman !== 'V6') {
     if (!(rec.telefonBrana || '').trim()) return false;
     if (!rec.branaRegistrovano) return false;
   }
@@ -96,7 +96,7 @@ export function textShrnutiZaklad(
   const l = langOk(lang || rec.jazyk);
   const cas = jeHodina(rec.casPrijezdu) ? zobrazCas(rec.casPrijezdu) : '';
   const telo =
-    rec.zpusobPrijezdu === 'auto'
+    rec.zpusobPrijezdu === 'auto' && rec.apartman !== 'V6'
       ? SHRNUTI_AUTO[l]
           .replaceAll('{cas}', cas)
           .replaceAll('{telefon}', rec.telefonBrana ? textTelefonu(rec.telefonBrana) : '')

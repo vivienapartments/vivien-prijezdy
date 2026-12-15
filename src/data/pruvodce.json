@@ -1180,6 +1180,399 @@
       "kroky": []
     },
     {
+      "id": "parkovani-v6",
+      "nadpis": {
+        "cs": "Cesta na parkování",
+        "en": "Route to the parking space",
+        "de": "Weg zum Parkplatz",
+        "pl": "Droga na parking",
+        "uk": "Дорога до паркування",
+        "zh-Hant": "前往停車位",
+        "es": "Camino al aparcamiento",
+        "fr": "Chemin vers le parking",
+        "it": "Percorso al parcheggio",
+        "pt": "Caminho para o estacionamento",
+        "sv": "Vägen till parkeringen",
+        "hu": "Út a parkolóhoz",
+        "da": "Vejen til parkeringen",
+        "fi": "Reitti pysäköintipaikalle"
+      },
+      "apartmany": [
+        "V6"
+      ],
+      "kroky": [
+        {
+          "id": "uvod",
+          "text": {
+            "cs": "Vaše parkovací místo má číslo 151. Projeďte ulicí Volejbalistů kolem domu až na konec cesty za domem. Místo je vyhrazené, je u něj modrá cedule P a stojí hned vedle kontejnerů na tříděný odpad. Parkujte prosím jen na čísle 151.",
+            "en": "Your parking space is number 151. Drive along Volejbalistů past the house to the end of the road behind it. The space is reserved, has a blue P sign and is right next to the recycling bins. Please park only in space 151.",
+            "de": "Ihr Parkplatz hat die Nummer 151. Fahren Sie die Straße Volejbalistů am Haus vorbei bis zum Ende der Straße hinter dem Haus. Der Platz ist reserviert, hat ein blaues P-Schild und liegt direkt neben den Wertstoffcontainern. Bitte parken Sie nur auf Platz 151.",
+            "pl": "Wasze miejsce parkingowe ma numer 151. Jedźcie ulicą Volejbalistů obok domu aż na koniec drogi za domem. Miejsce jest zarezerwowane, ma niebieski znak P i znajduje się tuż obok pojemników na odpady segregowane. Parkujcie proszę tylko na miejscu 151.",
+            "uk": "Ваше паркомісце має номер 151. Проїдьте вулицею Volejbalistů повз будинок до кінця дороги за будинком. Місце зарезервоване, біля нього синій знак P, і воно поруч із контейнерами для сортування сміття. Паркуйтеся, будь ласка, лише на місці 151.",
+            "zh-Hant": "您的車位是 151 號。沿 Volejbalistů 街經過房子，一直開到房子後方道路的盡頭。車位為保留車位，旁邊有藍色 P 標誌，就在資源回收桶旁。請只停在 151 號車位。",
+            "es": "Su plaza de aparcamiento es la número 151. Recorran la calle Volejbalistů pasando junto a la casa hasta el final del camino detrás de ella. La plaza está reservada, tiene una señal azul de P y está justo al lado de los contenedores de reciclaje. Aparquen solo en la plaza 151, por favor.",
+            "fr": "Votre place de parking porte le numéro 151. Longez la rue Volejbalistů en passant devant la maison jusqu’au bout de la rue, derrière la maison. La place est réservée, signalée par un panneau P bleu, juste à côté des conteneurs de tri. Merci de vous garer uniquement sur la place 151.",
+            "it": "Il vostro posto auto è il numero 151. Percorrete via Volejbalistů passando accanto alla casa fino alla fine della strada dietro la casa. Il posto è riservato, ha un cartello blu con la P ed è proprio accanto ai contenitori per la raccolta differenziata. Parcheggiate solo sul posto 151, per favore.",
+            "pt": "O vosso lugar de estacionamento é o número 151. Sigam pela rua Volejbalistů, passando pela casa, até ao fim da rua atrás dela. O lugar é reservado, tem uma placa azul com P e fica mesmo ao lado dos contentores de reciclagem. Estacionem apenas no lugar 151, por favor.",
+            "sv": "Er parkeringsplats har nummer 151. Kör längs Volejbalistů förbi huset till slutet av vägen bakom huset. Platsen är reserverad, har en blå P-skylt och ligger precis bredvid återvinningskärlen. Parkera bara på plats 151.",
+            "hu": "Az Önök parkolóhelyének száma 151. Hajtsanak végig a Volejbalistů utcán a ház mellett egészen az út végéig a ház mögött. A hely fenntartott, kék P tábla jelzi, és közvetlenül a szelektív hulladékgyűjtők mellett van. Kérjük, csak a 151-es helyen parkoljanak.",
+            "da": "Jeres parkeringsplads har nummer 151. Kør ad Volejbalistů forbi huset til enden af vejen bag huset. Pladsen er reserveret, har et blåt P-skilt og ligger lige ved siden af genbrugscontainerne. Parker venligst kun på plads 151.",
+            "fi": "Pysäköintipaikkanne numero on 151. Ajakaa Volejbalistů-katua talon ohi tien päähän talon taakse. Paikka on varattu, siinä on sininen P-kyltti ja se on aivan kierrätysastioiden vieressä. Pysäköikää vain paikalle 151."
+          }
+        },
+        {
+          "id": "navigace",
+          "text": {
+            "cs": "Navigovat na místo č. 151",
+            "en": "Navigate to space 151",
+            "de": "Zu Platz 151 navigieren",
+            "pl": "Nawiguj do miejsca 151",
+            "uk": "Навігація до місця 151",
+            "zh-Hant": "導航至 151 號車位",
+            "es": "Navegar a la plaza 151",
+            "fr": "Naviguer vers la place 151",
+            "it": "Naviga al posto 151",
+            "pt": "Navegar até ao lugar 151",
+            "sv": "Navigera till plats 151",
+            "hu": "Navigáció a 151-es helyhez",
+            "da": "Navigér til plads 151",
+            "fi": "Navigoi paikalle 151"
+          }
+        },
+        {
+          "id": "a1_trasa-1",
+          "foto": "fotky/v6/00b-trasa-parkovani.webp",
+          "text": {
+            "cs": "Ze silnice č. 3 odbočte u benzínky OMV. Na 1. kruháči u Sportovní haly jeďte vpravo, 2. kruháčem kolem stromu pokračujte do ulice Volejbalistů.",
+            "en": "From road no. 3, turn off at the OMV petrol station. At the 1st roundabout by the sports hall, go right; through the 2nd roundabout around the tree, continue into Volejbalistů street.",
+            "de": "Biegen Sie von der Straße Nr. 3 an der OMV-Tankstelle ab. Fahren Sie im 1. Kreisverkehr an der Sporthalle rechts, durch den 2. Kreisverkehr um den Baum weiter in die Straße Volejbalistů.",
+            "pl": "Z drogi nr 3 skręćcie przy stacji benzynowej OMV. Na 1. rondzie przy hali sportowej jedźcie w prawo, przez 2. rondo wokół drzewa jedźcie dalej w ulicę Volejbalistů.",
+            "uk": "З дороги № 3 зверніть біля заправки OMV. На 1-му кільці біля спортивної зали їдьте праворуч, через 2-ге кільце навколо дерева продовжуйте на вулицю Volejbalistů.",
+            "zh-Hant": "從 3 號公路在 OMV 加油站轉入。在體育館旁的第 1 個圓環右轉，經過繞著大樹的第 2 個圓環後繼續駛入 Volejbalistů 街。",
+            "es": "Desde la carretera n.º 3, salgan en la gasolinera OMV. En la 1.ª rotonda junto al pabellón deportivo, giren a la derecha; por la 2.ª rotonda alrededor del árbol continúen hacia la calle Volejbalistů.",
+            "fr": "Depuis la route n° 3, sortez à la station-service OMV. Au 1er rond-point près de la salle de sport, prenez à droite ; par le 2e rond-point autour de l’arbre, continuez dans la rue Volejbalistů.",
+            "it": "Dalla strada n. 3 uscite al distributore OMV. Alla 1ª rotonda vicino al palazzetto dello sport andate a destra; attraverso la 2ª rotonda intorno all’albero proseguite in via Volejbalistů.",
+            "pt": "Na estrada n.º 3, saiam no posto de combustível OMV. Na 1.ª rotunda junto ao pavilhão desportivo, virem à direita; pela 2.ª rotunda à volta da árvore continuem para a rua Volejbalistů.",
+            "sv": "Från väg nr 3, sväng av vid OMV-macken. I 1:a rondellen vid sporthallen kör ni till höger, genom 2:a rondellen runt trädet fortsätter ni in på Volejbalistů.",
+            "hu": "A 3-as útról az OMV benzinkútnál térjenek le. A sportcsarnoknál lévő 1. körforgalomban jobbra, a fa körüli 2. körforgalmon át haladjanak tovább a Volejbalistů utcába.",
+            "da": "Fra vej nr. 3 drejer I fra ved OMV-tankstationen. I 1. rundkørsel ved sportshallen kører I til højre, gennem 2. rundkørsel rundt om træet fortsætter I ind på Volejbalistů.",
+            "fi": "Kääntykää tieltä nro 3 OMV-huoltoasemalla. Urheiluhallin vieressä olevassa 1. liikenneympyrässä ajakaa oikealle, puun ympäri kiertävän 2. liikenneympyrän kautta jatkakaa Volejbalistů-kadulle."
+          }
+        },
+        {
+          "id": "a2_rovne-2",
+          "foto": "fotky/v6/02c-rovne-k-parkovani.webp",
+          "text": {
+            "cs": "U našeho vchodu neodbočujte, pokračujte rovně ulicí Volejbalistů.",
+            "en": "Do not turn at our entrance, continue straight along Volejbalistů.",
+            "de": "Biegen Sie an unserem Eingang nicht ab, fahren Sie geradeaus weiter die Volejbalistů entlang.",
+            "pl": "Przy naszym wejściu nie skręcajcie, jedźcie prosto ulicą Volejbalistů.",
+            "uk": "Біля нашого входу не повертайте, їдьте прямо вулицею Volejbalistů.",
+            "zh-Hant": "在我們的入口不要轉彎，沿 Volejbalistů 街直行。",
+            "es": "No giren en nuestra entrada, sigan recto por la calle Volejbalistů.",
+            "fr": "Ne tournez pas à notre entrée, continuez tout droit dans la rue Volejbalistů.",
+            "it": "Al nostro ingresso non svoltate, proseguite dritto per via Volejbalistů.",
+            "pt": "Não virem na nossa entrada, sigam em frente pela rua Volejbalistů.",
+            "sv": "Sväng inte vid vår entré, kör rakt fram längs Volejbalistů.",
+            "hu": "A bejáratunknál ne forduljanak be, haladjanak egyenesen a Volejbalistů utcán.",
+            "da": "Drej ikke ved vores indgang, kør ligeud ad Volejbalistů.",
+            "fi": "Älkää kääntykö sisäänkäyntimme kohdalla, jatkakaa suoraan Volejbalistů-katua."
+          }
+        },
+        {
+          "id": "a3_na_konec-3",
+          "foto": "fotky/v6/03-kolem-domu-na-konec.webp",
+          "text": {
+            "cs": "Projeďte kolem domu až na konec ulice.",
+            "en": "Drive past the house to the end of the street.",
+            "de": "Fahren Sie am Haus vorbei bis zum Ende der Straße.",
+            "pl": "Jedźcie obok domu aż do końca ulicy.",
+            "uk": "Проїдьте повз будинок до кінця вулиці.",
+            "zh-Hant": "經過房子一直開到街道盡頭。",
+            "es": "Pasen junto a la casa hasta el final de la calle.",
+            "fr": "Passez devant la maison jusqu’au bout de la rue.",
+            "it": "Passate davanti alla casa fino alla fine della strada.",
+            "pt": "Passem pela casa até ao fim da rua.",
+            "sv": "Kör förbi huset till slutet av gatan.",
+            "hu": "Hajtsanak el a ház mellett az utca végéig.",
+            "da": "Kør forbi huset til enden af gaden.",
+            "fi": "Ajakaa talon ohi kadun päähän."
+          }
+        },
+        {
+          "id": "a4_stani-4",
+          "foto": "fotky/v6/04-stani-151.webp",
+          "text": {
+            "cs": "Vaše stání č. 151.",
+            "en": "Your parking space no. 151.",
+            "de": "Ihr Parkplatz Nr. 151.",
+            "pl": "Wasze miejsce parkingowe nr 151.",
+            "uk": "Ваше паркомісце № 151.",
+            "zh-Hant": "您的 151 號車位。",
+            "es": "Su plaza de aparcamiento n.º 151.",
+            "fr": "Votre place de parking n° 151.",
+            "it": "Il vostro posto auto n. 151.",
+            "pt": "O vosso lugar de estacionamento n.º 151.",
+            "sv": "Er parkeringsplats nr 151.",
+            "hu": "Az Önök 151-es parkolóhelye.",
+            "da": "Jeres parkeringsplads nr. 151.",
+            "fi": "Pysäköintipaikkanne nro 151."
+          }
+        }
+      ]
+    },
+    {
+      "id": "z-parkovani-v6",
+      "nadpis": {
+        "cs": "Z parkování k domu",
+        "en": "From the parking space to the house",
+        "de": "Vom Parkplatz zum Haus",
+        "pl": "Z parkingu do domu",
+        "uk": "Від паркування до будинку",
+        "zh-Hant": "從停車位到房子",
+        "es": "Del aparcamiento a la casa",
+        "fr": "Du parking à la maison",
+        "it": "Dal parcheggio alla casa",
+        "pt": "Do estacionamento à casa",
+        "sv": "Från parkeringen till huset",
+        "hu": "A parkolótól a házig",
+        "da": "Fra parkeringen til huset",
+        "fi": "Pysäköintipaikalta talolle"
+      },
+      "apartmany": [
+        "V6"
+      ],
+      "kroky": [
+        {
+          "id": "b1_zpet_k_domu-1",
+          "foto": "fotky/v6/07-z-parkovani-k-domu.webp",
+          "text": {
+            "cs": "Od stání 151 se vraťte pěšky asi 30 metrů ulicí zpět k domu.",
+            "en": "From space 151, walk back about 30 metres along the street to the house.",
+            "de": "Gehen Sie vom Platz 151 etwa 30 Meter die Straße zurück zum Haus.",
+            "pl": "Od miejsca 151 wróćcie pieszo około 30 metrów ulicą do domu.",
+            "uk": "Від місця 151 поверніться пішки приблизно 30 метрів вулицею до будинку.",
+            "zh-Hant": "從 151 號車位沿街往回步行約 30 公尺到房子。",
+            "es": "Desde la plaza 151, vuelvan a pie unos 30 metros por la calle hasta la casa.",
+            "fr": "Depuis la place 151, revenez à pied environ 30 mètres par la rue jusqu’à la maison.",
+            "it": "Dal posto 151 tornate a piedi per circa 30 metri lungo la strada fino alla casa.",
+            "pt": "Do lugar 151, voltem a pé cerca de 30 metros pela rua até à casa.",
+            "sv": "Från plats 151 går ni cirka 30 meter tillbaka längs gatan till huset.",
+            "hu": "A 151-es helytől sétáljanak vissza kb. 30 métert az utcán a házig.",
+            "da": "Fra plads 151 går I ca. 30 meter tilbage ad gaden til huset.",
+            "fi": "Kävelkää paikalta 151 noin 30 metriä katua takaisin talolle."
+          }
+        },
+        {
+          "id": "b2_vchod-2",
+          "foto": "fotky/v6/06-dum-vchod.webp",
+          "text": {
+            "cs": "Vchod: tmavé dveře vlevo od schránek. Tady se v domluvený čas potkáme.",
+            "en": "Entrance: the dark door to the left of the mailboxes. This is where we meet at the agreed time.",
+            "de": "Eingang: die dunkle Tür links von den Briefkästen. Hier treffen wir uns zur vereinbarten Zeit.",
+            "pl": "Wejście: ciemne drzwi na lewo od skrzynek pocztowych. Tutaj spotkamy się o umówionej godzinie.",
+            "uk": "Вхід: темні двері ліворуч від поштових скриньок. Тут ми зустрінемося в домовлений час.",
+            "zh-Hant": "入口：信箱左側的深色門。我們會在約定時間在這裡見面。",
+            "es": "Entrada: la puerta oscura a la izquierda de los buzones. Aquí nos veremos a la hora acordada.",
+            "fr": "Entrée : la porte sombre à gauche des boîtes aux lettres. C’est ici que nous nous retrouvons à l’heure convenue.",
+            "it": "Ingresso: la porta scura a sinistra delle cassette postali. Qui ci vediamo all’orario concordato.",
+            "pt": "Entrada: a porta escura à esquerda das caixas de correio. É aqui que nos encontramos à hora combinada.",
+            "sv": "Entré: den mörka dörren till vänster om brevlådorna. Här ses vi vid den avtalade tiden.",
+            "hu": "Bejárat: a sötét ajtó a postaládáktól balra. Itt találkozunk a megbeszélt időpontban.",
+            "da": "Indgang: den mørke dør til venstre for postkasserne. Her mødes vi på det aftalte tidspunkt.",
+            "fi": "Sisäänkäynti: tumma ovi postilaatikoiden vasemmalla puolella. Tässä tapaamme sovittuna aikana."
+          }
+        }
+      ]
+    },
+    {
+      "id": "prijezd-k-domu-v6",
+      "nadpis": {
+        "cs": "Příjezd k domu",
+        "en": "Arrival at the house",
+        "de": "Ankunft am Haus",
+        "pl": "Przyjazd do domu",
+        "uk": "Приїзд до будинку",
+        "zh-Hant": "抵達房屋",
+        "sv": "Ankomst till huset",
+        "hu": "Érkezés a házhoz",
+        "es": "Llegada a la casa",
+        "fr": "Arrivée à la maison",
+        "it": "Arrivo alla casa",
+        "pt": "Chegada à casa",
+        "da": "Ankomst til huset",
+        "fi": "Saapuminen talolle"
+      },
+      "apartmany": [
+        "V6"
+      ],
+      "kroky": [
+        {
+          "id": "uvod",
+          "text": {
+            "cs": "Klepněte na adresu níže a navigace vás dovede přímo k našemu vchodu. Adresa vchodu je Volejbalistů 1782/7. Kdyby ji vaše navigace nenašla, zadejte Volejbalistů 1782/9, je to hned vedle.",
+            "en": "Tap the address below and your navigation will take you straight to our entrance. The entrance address is Volejbalistů 1782/7. If your navigation cannot find it, enter Volejbalistů 1782/9, which is right next door.",
+            "de": "Tippen Sie auf die Adresse unten, und die Navigation führt Sie direkt zu unserem Eingang. Die Adresse des Eingangs ist Volejbalistů 1782/7. Falls Ihre Navigation sie nicht findet, geben Sie Volejbalistů 1782/9 ein, das ist direkt daneben.",
+            "pl": "Kliknijcie adres poniżej, a nawigacja zaprowadzi was prosto do naszego wejścia. Adres wejścia to Volejbalistů 1782/7. Jeśli nawigacja go nie znajdzie, wpiszcie Volejbalistů 1782/9, to tuż obok.",
+            "uk": "Натисніть на адресу нижче, і навігація приведе вас прямо до нашого входу. Адреса входу: Volejbalistů 1782/7. Якщо навігація її не знайде, введіть Volejbalistů 1782/9, це поруч.",
+            "zh-Hant": "點選下方地址，導航會直接帶您到我們的入口。入口地址是 Volejbalistů 1782/7。如果導航找不到，請輸入 Volejbalistů 1782/9，就在隔壁。",
+            "es": "Toquen la dirección de abajo y el navegador les llevará directamente a nuestra entrada. La dirección de la entrada es Volejbalistů 1782/7. Si el navegador no la encuentra, introduzcan Volejbalistů 1782/9, justo al lado.",
+            "fr": "Touchez l’adresse ci-dessous et la navigation vous conduira directement à notre entrée. L’adresse de l’entrée est Volejbalistů 1782/7. Si votre GPS ne la trouve pas, saisissez Volejbalistů 1782/9, juste à côté.",
+            "it": "Toccate l’indirizzo qui sotto e il navigatore vi porterà direttamente al nostro ingresso. L’indirizzo dell’ingresso è Volejbalistů 1782/7. Se il navigatore non lo trova, inserite Volejbalistů 1782/9, proprio accanto.",
+            "pt": "Toquem no endereço abaixo e a navegação leva-vos diretamente à nossa entrada. O endereço da entrada é Volejbalistů 1782/7. Se a navegação não o encontrar, introduzam Volejbalistů 1782/9, mesmo ao lado.",
+            "sv": "Tryck på adressen nedan så leder navigeringen er direkt till vår entré. Entréns adress är Volejbalistů 1782/7. Om navigeringen inte hittar den, ange Volejbalistů 1782/9, som ligger precis bredvid.",
+            "hu": "Koppintsanak az alábbi címre, és a navigáció egyenesen a bejáratunkhoz vezeti Önöket. A bejárat címe Volejbalistů 1782/7. Ha a navigáció nem találja, adják meg a Volejbalistů 1782/9 címet, ez közvetlenül mellette van.",
+            "da": "Tryk på adressen nedenfor, så fører navigationen jer direkte til vores indgang. Indgangens adresse er Volejbalistů 1782/7. Hvis navigationen ikke kan finde den, så indtast Volejbalistů 1782/9, som ligger lige ved siden af.",
+            "fi": "Napauttakaa alla olevaa osoitetta, niin navigaattori ohjaa teidät suoraan sisäänkäynnillemme. Sisäänkäynnin osoite on Volejbalistů 1782/7. Jos navigaattori ei löydä sitä, syöttäkää Volejbalistů 1782/9, joka on aivan vieressä."
+          }
+        }
+      ]
+    },
+    {
+      "id": "pesky-v6",
+      "nadpis": {
+        "cs": "Pěšky od zastávky MHD",
+        "en": "On foot from the bus stop",
+        "de": "Zu Fuß von der Bushaltestelle",
+        "pl": "Pieszo z przystanku",
+        "uk": "Пішки від зупинки",
+        "zh-Hant": "從公車站步行",
+        "es": "A pie desde la parada",
+        "fr": "À pied depuis l’arrêt de bus",
+        "it": "A piedi dalla fermata",
+        "pt": "A pé desde a paragem",
+        "sv": "Till fots från busshållplatsen",
+        "hu": "Gyalog a megállótól",
+        "da": "Til fods fra busstoppestedet",
+        "fi": "Kävellen pysäkiltä"
+      },
+      "apartmany": [
+        "V6"
+      ],
+      "kroky": [
+        {
+          "id": "c1_trasa_pesky-1",
+          "foto": "fotky/v6/08a-pesky-mapa.webp",
+          "text": {
+            "cs": "Ze zastávky KOH-I-NOOR – U Vodárny je to k nám pár minut pěšky: přes most přes Vltavu a hned za ním vpravo do ulice Volejbalistů.",
+            "en": "From the KOH-I-NOOR – U Vodárny stop it is a few minutes' walk: across the bridge over the Vltava and right after it turn right into Volejbalistů street.",
+            "de": "Von der Haltestelle KOH-I-NOOR – U Vodárny sind es nur wenige Minuten zu Fuß: über die Brücke über die Moldau und direkt danach rechts in die Straße Volejbalistů.",
+            "pl": "Z przystanku KOH-I-NOOR – U Vodárny to kilka minut pieszo: przez most na Wełtawie i zaraz za nim w prawo w ulicę Volejbalistů.",
+            "uk": "Від зупинки KOH-I-NOOR – U Vodárny до нас кілька хвилин пішки: через міст над Влтавою і одразу за ним праворуч на вулицю Volejbalistů.",
+            "zh-Hant": "從 KOH-I-NOOR – U Vodárny 站步行只需幾分鐘：走過伏爾塔瓦河上的橋，過橋後立即右轉進入 Volejbalistů 街。",
+            "es": "Desde la parada KOH-I-NOOR – U Vodárny son unos minutos a pie: crucen el puente sobre el Moldava y justo después giren a la derecha hacia la calle Volejbalistů.",
+            "fr": "Depuis l’arrêt KOH-I-NOOR – U Vodárny, il y a quelques minutes à pied : traversez le pont sur la Vltava et juste après, tournez à droite dans la rue Volejbalistů.",
+            "it": "Dalla fermata KOH-I-NOOR – U Vodárny sono pochi minuti a piedi: attraversate il ponte sulla Moldava e subito dopo svoltate a destra in via Volejbalistů.",
+            "pt": "Da paragem KOH-I-NOOR – U Vodárny são poucos minutos a pé: atravessem a ponte sobre o Vltava e logo a seguir virem à direita para a rua Volejbalistů.",
+            "sv": "Från hållplatsen KOH-I-NOOR – U Vodárny är det några minuters promenad: över bron över Moldau och direkt efter den till höger in på Volejbalistů.",
+            "hu": "A KOH-I-NOOR – U Vodárny megállótól néhány perc gyalog: át a Moldva hídján, és rögtön utána jobbra a Volejbalistů utcába.",
+            "da": "Fra stoppestedet KOH-I-NOOR – U Vodárny er der få minutters gang: over broen over Moldau og lige efter den til højre ind på Volejbalistů.",
+            "fi": "Pysäkiltä KOH-I-NOOR – U Vodárny on muutaman minuutin kävely: Vltavan ylittävän sillan yli ja heti sen jälkeen oikealle Volejbalistů-kadulle."
+          }
+        },
+        {
+          "id": "c2_zastavka-2",
+          "foto": "fotky/v6/08b-zastavka.webp",
+          "text": {
+            "cs": "Od zastávky jděte po chodníku k mostu.",
+            "en": "From the stop, walk along the pavement towards the bridge.",
+            "de": "Gehen Sie von der Haltestelle auf dem Gehweg in Richtung Brücke.",
+            "pl": "Od przystanku idźcie chodnikiem w stronę mostu.",
+            "uk": "Від зупинки йдіть тротуаром у бік мосту.",
+            "zh-Hant": "從車站沿人行道朝橋的方向走。",
+            "es": "Desde la parada, caminen por la acera hacia el puente.",
+            "fr": "Depuis l’arrêt, marchez sur le trottoir en direction du pont.",
+            "it": "Dalla fermata camminate sul marciapiede verso il ponte.",
+            "pt": "Da paragem, sigam pelo passeio em direção à ponte.",
+            "sv": "Från hållplatsen går ni längs trottoaren mot bron.",
+            "hu": "A megállótól menjenek a járdán a híd felé.",
+            "da": "Fra stoppestedet går I ad fortovet mod broen.",
+            "fi": "Kävelkää pysäkiltä jalkakäytävää pitkin sillalle päin."
+          }
+        },
+        {
+          "id": "c3_most-3",
+          "foto": "fotky/v6/08c-most.webp",
+          "text": {
+            "cs": "Přejděte most přes Vltavu.",
+            "en": "Cross the bridge over the Vltava.",
+            "de": "Überqueren Sie die Brücke über die Moldau.",
+            "pl": "Przejdźcie przez most na Wełtawie.",
+            "uk": "Перейдіть міст через Влтаву.",
+            "zh-Hant": "走過伏爾塔瓦河上的橋。",
+            "es": "Crucen el puente sobre el Moldava.",
+            "fr": "Traversez le pont sur la Vltava.",
+            "it": "Attraversate il ponte sulla Moldava.",
+            "pt": "Atravessem a ponte sobre o Vltava.",
+            "sv": "Gå över bron över Moldau.",
+            "hu": "Menjenek át a Moldva hídján.",
+            "da": "Gå over broen over Moldau.",
+            "fi": "Ylittäkää silta Vltavan yli."
+          }
+        },
+        {
+          "id": "c4_do_ulice-4",
+          "foto": "fotky/v6/08d-do-ulice.webp",
+          "text": {
+            "cs": "Hned za mostem odbočte vpravo do ulice Volejbalistů.",
+            "en": "Right after the bridge, turn right into Volejbalistů street.",
+            "de": "Biegen Sie direkt nach der Brücke rechts in die Straße Volejbalistů ab.",
+            "pl": "Zaraz za mostem skręćcie w prawo w ulicę Volejbalistů.",
+            "uk": "Одразу за мостом поверніть праворуч на вулицю Volejbalistů.",
+            "zh-Hant": "過橋後立即右轉進入 Volejbalistů 街。",
+            "es": "Justo después del puente, giren a la derecha hacia la calle Volejbalistů.",
+            "fr": "Juste après le pont, tournez à droite dans la rue Volejbalistů.",
+            "it": "Subito dopo il ponte svoltate a destra in via Volejbalistů.",
+            "pt": "Logo a seguir à ponte, virem à direita para a rua Volejbalistů.",
+            "sv": "Direkt efter bron svänger ni höger in på Volejbalistů.",
+            "hu": "Rögtön a híd után forduljanak jobbra a Volejbalistů utcába.",
+            "da": "Lige efter broen drejer I til højre ind på Volejbalistů.",
+            "fi": "Heti sillan jälkeen kääntykää oikealle Volejbalistů-kadulle."
+          }
+        },
+        {
+          "id": "c5_k_domu-5",
+          "foto": "fotky/v6/08e-ulici-k-domu.webp",
+          "text": {
+            "cs": "Pokračujte ulicí podél parkoviště k našemu domu.",
+            "en": "Continue along the street past the car park to our house.",
+            "de": "Gehen Sie die Straße am Parkplatz entlang weiter bis zu unserem Haus.",
+            "pl": "Idźcie dalej ulicą wzdłuż parkingu do naszego domu.",
+            "uk": "Ідіть далі вулицею вздовж парковки до нашого будинку.",
+            "zh-Hant": "沿街經過停車場，繼續走到我們的房子。",
+            "es": "Sigan por la calle junto al aparcamiento hasta nuestra casa.",
+            "fr": "Continuez dans la rue le long du parking jusqu’à notre maison.",
+            "it": "Proseguite lungo la strada accanto al parcheggio fino alla nostra casa.",
+            "pt": "Continuem pela rua ao longo do estacionamento até à nossa casa.",
+            "sv": "Fortsätt längs gatan förbi parkeringen till vårt hus.",
+            "hu": "Haladjanak tovább az utcán a parkoló mellett a házunkig.",
+            "da": "Fortsæt ad gaden forbi parkeringspladsen til vores hus.",
+            "fi": "Jatkakaa katua pitkin pysäköintialueen ohi talollemme."
+          }
+        },
+        {
+          "id": "b2_vchod-6",
+          "foto": "fotky/v6/08f-vchod.webp",
+          "text": {
+            "cs": "Vchod: tmavé dveře vlevo od schránek. Tady se v domluvený čas potkáme.",
+            "en": "Entrance: the dark door to the left of the mailboxes. This is where we meet at the agreed time.",
+            "de": "Eingang: die dunkle Tür links von den Briefkästen. Hier treffen wir uns zur vereinbarten Zeit.",
+            "pl": "Wejście: ciemne drzwi na lewo od skrzynek pocztowych. Tutaj spotkamy się o umówionej godzinie.",
+            "uk": "Вхід: темні двері ліворуч від поштових скриньок. Тут ми зустрінемося в домовлений час.",
+            "zh-Hant": "入口：信箱左側的深色門。我們會在約定時間在這裡見面。",
+            "es": "Entrada: la puerta oscura a la izquierda de los buzones. Aquí nos veremos a la hora acordada.",
+            "fr": "Entrée : la porte sombre à gauche des boîtes aux lettres. C’est ici que nous nous retrouvons à l’heure convenue.",
+            "it": "Ingresso: la porta scura a sinistra delle cassette postali. Qui ci vediamo all’orario concordato.",
+            "pt": "Entrada: a porta escura à esquerda das caixas de correio. É aqui que nos encontramos à hora combinada.",
+            "sv": "Entré: den mörka dörren till vänster om brevlådorna. Här ses vi vid den avtalade tiden.",
+            "hu": "Bejárat: a sötét ajtó a postaládáktól balra. Itt találkozunk a megbeszélt időpontban.",
+            "da": "Indgang: den mørke dør til venstre for postkasserne. Her mødes vi på det aftalte tidspunkt.",
+            "fi": "Sisäänkäynti: tumma ovi postilaatikoiden vasemmalla puolella. Tässä tapaamme sovittuna aikana."
+          }
+        }
+      ]
+    },
+    {
       "id": "wifi",
       "nadpis": {
         "cs": "WiFi",
@@ -1202,7 +1595,8 @@
         "V2",
         "V3",
         "V4",
-        "V5"
+        "V5",
+        "V6"
       ],
       "stav": "hotovo",
       "kroky": [],
@@ -1852,7 +2246,8 @@
         "V2",
         "V3",
         "V4",
-        "V5"
+        "V5",
+        "V6"
       ],
       "stav": "hotovo",
       "obsah_z_webu": {
@@ -1895,7 +2290,8 @@
         "V2",
         "V3",
         "V4",
-        "V5"
+        "V5",
+        "V6"
       ],
       "stav": "hotovo",
       "obsah_z_webu": {
@@ -1931,7 +2327,8 @@
         "V2",
         "V3",
         "V4",
-        "V5"
+        "V5",
+        "V6"
       ],
       "stav": "hotovo",
       "kroky": [

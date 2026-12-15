@@ -6,6 +6,7 @@ const APT_CS: Record<string, string> = {
   V3: 'Večerní elegance',
   V4: 'Ušlechtilý kontrast',
   V5: 'Pohodlí v tlumených tónech',
+  V6: 'River Dream',
 };
 
 /** Anglické názvy (pro DE a ostatní jazyky průvodce). */
@@ -15,6 +16,7 @@ const APT_EN: Record<string, string> = {
   V3: 'Evening Elegance',
   V4: 'Noble Contrast',
   V5: 'Comfort in Soft Tones',
+  V6: 'River Dream',
 };
 
 const APT_CS_NA_EN: Record<string, string> = Object.fromEntries(

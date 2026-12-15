@@ -48,6 +48,8 @@ type Props = {
   stavZadosti?: TextStavu | null;
   /** Pozdější odjezd čeká / potvrzeno. Pod řádkem příjezdu. */
   stavOdjezdu?: TextStavu | null;
+  /** V6 bránu nemá. Autem se neptá na telefon ani SPZ. */
+  apartman?: string | null;
 };
 
 function sJednotkou(text: string) {
@@ -191,6 +193,7 @@ export function VstupHosta({
   nejdrive = '11:00',
   stavZadosti = null,
   stavOdjezdu = null,
+  apartman = null,
 }: Props) {
   const tt = (map: Parameters<typeof t>[0]) => t(map, lang);
   const [uprava, setUprava] = useState(false);
@@ -226,6 +229,7 @@ export function VstupHosta({
       spz: hodnoty.spz || null,
       spzPujcene: hodnoty.pujcene,
       souhlas: hodnoty.souhlas,
+      apartman,
     }) && !uprava;
 
   async function uloz(next: VstupHodnoty) {
@@ -273,7 +277,7 @@ export function VstupHosta({
     let chybiZpusob = !zpusob;
     setChybaTelefonu('');
     setChybaSpz('');
-    if (zpusob === 'auto') {
+    if (zpusob === 'auto' && apartman !== 'V6') {
       const tel = telefonProBranu(telefon);
       if (!tel.ok) {
         chybiZpusob = true;
@@ -416,7 +420,7 @@ export function VstupHosta({
               <span className="pv-hub__choice-title">{tt(VT.vstupAutem)}</span>
             </button>
           </div>
-          {zpusob === 'auto' ? (
+          {zpusob === 'auto' && apartman !== 'V6' ? (
             <div className="pv-vstup__auto">
               <div className="pv-vstup__varovani">
                 <h3>{tt(VT.vstupBranaNadpis)}</h3>

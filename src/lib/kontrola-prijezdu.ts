@@ -132,6 +132,7 @@ export function radekKontroly(rec: RezervaceRecord): RadekKontroly | null {
     predano: rec.predano ? hodinaPraha(rec.predano) : '',
     odjezd: rec.odjezd,
     dnes: dnesVPraze(),
+    apartman: rec.apartman,
   });
   return {
     den: rec.prijezd,

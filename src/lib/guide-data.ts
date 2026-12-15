@@ -1,6 +1,6 @@
 import apartmanyJson from '@/data/apartmany.json';
 import pruvodceJson from '@/data/pruvodce.json';
-import { AUTO_SECTION_ORDER, PARKING_ONLY_SECTIONS } from './constants';
+import { AUTO_SECTION_ORDER, PARKING_ONLY_SECTIONS, PESKY_ONLY_SECTIONS } from './constants';
 import type { AptId, AptRecord, Prijezd, Sekce } from './types';
 import { SECTION_NAV } from './texts';
 import { t } from './i18n';
@@ -27,7 +27,8 @@ export function visibleSekce(apt: AptId, prijezd: Prijezd | null): Sekce[] {
     (s) =>
       s.id !== 'pesky-parkoviste-dum' &&
       visibleItem(s, apt) &&
-      !(prijezd === 'pesky' && PARKING_ONLY_SECTIONS.has(s.id)),
+      !(prijezd === 'pesky' && PARKING_ONLY_SECTIONS.has(s.id)) &&
+      !(prijezd === 'auto' && PESKY_ONLY_SECTIONS.has(s.id)),
   );
   if (prijezd !== 'auto') return list;
   return [...list].sort((a, b) => {

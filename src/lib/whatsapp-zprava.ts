@@ -903,6 +903,7 @@ export function zpravyMenu(opts: {
     if (id === 'nedojezd') {
       return ukazatNedojezd({ ...opts, chybi }) && uzOdeslanPruvodce3(historie);
     }
+    if (id === 'brana' || id === 'brana2' || id === 'brana3') return opts.apartman !== 'V6';
     if (id === 'pripraveno') return opts.pripraveno === true;
     if (id === 'pohoda') {
       return ukazatPohodu({

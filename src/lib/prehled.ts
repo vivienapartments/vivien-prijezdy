@@ -604,7 +604,9 @@ export function zdrojText(raw: string | null | undefined): string {
 function aptNazev(id: AptId | null): string {
   if (!id) return '';
   const a = apartmany.find((x) => x.id === id);
-  return a ? `${a.nazev.cs} (${id})` : id;
+  if (!a) return id;
+  if (a.id === 'V6') return `V6 · ${a.nazev.cs}`;
+  return `${a.nazev.cs} (${id})`;
 }
 
 export function casPraha(iso: string): string {
@@ -811,6 +813,7 @@ export function radekZRezervace(rec: RezervaceRecord): PrehledRadek {
     spz: rec.spz,
     spzPujcene: Boolean(rec.spzPujcene),
     souhlas: Boolean(rec.souhlasPravidel),
+    apartman: rec.apartman,
   });
   const dnes = dnesVPraze();
   const faze = fazeHosta({
@@ -829,6 +832,7 @@ export function radekZRezervace(rec: RezervaceRecord): PrehledRadek {
     prevzato: casPrevzetiText(rec.prevzatoKdy),
     nedojezd: Boolean(rec.nedojezdKdy),
     checkinNeni: rec.checkinNeniPotreba === true,
+    apartman: rec.apartman,
   });
   const zpravy = zpravyMenu({
     stav: rec.stav,
@@ -848,7 +852,10 @@ export function radekZRezervace(rec: RezervaceRecord): PrehledRadek {
     odjezd: rec.odjezd,
     casOdjezdu: rec.casOdjezdu,
     dluh: polozkyZRezervace(rec),
-    branaChybi: rec.zpusobPrijezdu === 'auto' && (!rec.telefonBrana || (!rec.spz && !rec.spzPujcene)),
+    branaChybi:
+      rec.apartman !== 'V6' &&
+      rec.zpusobPrijezdu === 'auto' &&
+      (!rec.telefonBrana || (!rec.spz && !rec.spzPujcene)),
     checkinNeniPotreba: rec.checkinNeniPotreba === true,
     telefonBrana: rec.telefonBrana,
     apartman: rec.apartman,
@@ -1269,7 +1276,11 @@ function problemyHostaDne(r: PrehledRadek, casy: Record<string, string | null>):
   const out: ProblemDne[] = [];
   const cas = casy[r.rezervace] ?? r.casPrijezdu;
   if (!cas) out.push('cas');
-  if (r.zpusobPrijezdu === 'auto' && (!r.telefonBrana || (!r.spz && !r.spzPujcene))) {
+  if (
+    r.apartman !== 'V6' &&
+    r.zpusobPrijezdu === 'auto' &&
+    (!r.telefonBrana || (!r.spz && !r.spzPujcene))
+  ) {
     out.push('brana');
   }
   return out;

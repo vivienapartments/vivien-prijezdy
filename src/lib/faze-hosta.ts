@@ -35,6 +35,7 @@ export type FazeVstup = {
   nedojezd?: boolean;
   /** Přímý host: online check-in se nečeká. */
   checkinNeni?: boolean;
+  apartman?: string | null;
 };
 
 /** Jen aktuální krok. Pozdější štítky se neukazují, dokud host v té fázi není. */
@@ -59,6 +60,7 @@ export function fazeHosta(v: FazeVstup): FazeHosta {
     spz: v.spz,
     spzPujcene: v.spzPujcene,
     souhlas: v.souhlas,
+    apartman: v.apartman,
   });
   if (chybi.length) {
     return {

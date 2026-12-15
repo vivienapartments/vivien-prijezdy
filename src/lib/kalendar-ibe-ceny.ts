@@ -39,6 +39,7 @@ const NAZEV_NA_APT: Record<string, AptId> = {
   'Večerní elegance': 'V3',
   'Ušlechtilý kontrast': 'V4',
   'Pohodlí v tlumených tónech': 'V5',
+  'River Dream': 'V6',
 };
 
 type IbeRoom = { id: number; apt: AptId };

@@ -101,6 +101,7 @@ async function priprav(
   const rec = await store.getRezervace(opts.rezervace);
   if (!rec) return { ok: false, error: 'Rezervace v přehledu není.' };
   if (rec.zpusobPrijezdu !== 'auto') return { ok: false, error: 'Host nejede autem.' };
+  if (rec.apartman === 'V6') return { ok: false, error: 'River Dream bránu nemá.' };
 
   const sloty = doc.sloty;
   const hlavni = sloty.find((s) => s.rezervace === rec.rezervace && s.ktery !== 'druhy' && !jeVolna(s, now)) || null;

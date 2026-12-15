@@ -96,7 +96,7 @@ export function wifiPayload(ssid: string, password: string): string {
 
 export function parseApt(raw: string | null | undefined): AptId {
   const v = (raw || '').toUpperCase();
-  if (v === 'V1' || v === 'V2' || v === 'V3' || v === 'V4' || v === 'V5') return v;
+  if (v === 'V1' || v === 'V2' || v === 'V3' || v === 'V4' || v === 'V5' || v === 'V6') return v;
   return 'V1';
 }
 
@@ -130,6 +130,7 @@ export function wifiHesloProApt(
     WIFI_HESLO_V3: string;
     WIFI_HESLO_V4: string;
     WIFI_HESLO_V5: string;
+    WIFI_HESLO_V6: string;
   },
   apt: AptId,
 ): string {
@@ -144,5 +145,7 @@ export function wifiHesloProApt(
       return secrets.WIFI_HESLO_V4;
     case 'V5':
       return secrets.WIFI_HESLO_V5;
+    case 'V6':
+      return secrets.WIFI_HESLO_V6;
   }
 }

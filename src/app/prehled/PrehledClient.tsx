@@ -3940,6 +3940,7 @@ export function PrehledClient({
       spz: row.spz,
       spzPujcene: row.spzPujcene,
       souhlas: Boolean(row.souhlas),
+      apartman: row.apartman,
     });
     const krestni = (row.jmeno || '').trim().split(/\s+/).filter(Boolean)[0] || null;
     return zpravyMenu({
@@ -3960,7 +3961,10 @@ export function PrehledClient({
       odjezd: row.odjezd,
       casOdjezdu: casOdjezduRadku(row) || null,
       dluh: row.dluhPolozky.map((p) => ({ druh: p.druh, kc: p.kc })),
-      branaChybi: row.zpusobPrijezdu === 'auto' && (!row.telefonBrana || (!row.spz && !row.spzPujcene)),
+      branaChybi:
+        row.apartman !== 'V6' &&
+        row.zpusobPrijezdu === 'auto' &&
+        (!row.telefonBrana || (!row.spz && !row.spzPujcene)),
       pripraveno,
       historie: row.historie,
       narodnost: row.narodnost,
@@ -4358,7 +4362,9 @@ export function PrehledClient({
         (row.otevrenoPocet ?? 0) === 0 ||
         !row.rozbalen ||
         !casAktualni ||
-        (row.zpusobPrijezdu === 'auto' && (!row.telefonBrana || (!row.spz && !row.spzPujcene))));
+        (row.apartman !== 'V6' &&
+          row.zpusobPrijezdu === 'auto' &&
+          (!row.telefonBrana || (!row.spz && !row.spzPujcene))));
     const telefonNahore = !row.telefonText;
     const jazykZnamy = maJazykRadku(row);
     const jazykNahore = !jazykZnamy;
@@ -5194,15 +5200,26 @@ export function PrehledClient({
           const checkinOk = row.stav !== 'bez_checkinu' || row.checkinNeniPotreba;
           const casOk = Boolean(casAktualni);
           const pruvodceOk = checkinOk && (row.otevrenoPocet ?? 0) > 0 && casOk && Boolean(row.souhlas);
+          const bezBrany = row.apartman === 'V6';
           const branaChybiUdaje =
-            row.zpusobPrijezdu === 'auto' && (!row.telefonBrana || (!row.spz && !row.spzPujcene));
-          const branaOk = row.zpusobPrijezdu === 'auto' && Boolean(row.branaRegistrovano);
-          const branaHlavni = branaOk ? 'Brána OK' : branaChybiUdaje ? 'Údaje chybí' : 'Nezapsáno';
-          const branaDrobek = branaOk
-            ? 'stání ano'
-            : branaChybiUdaje
-              ? 'klik → WhatsApp'
-              : 'klik → SMS do brány';
+            !bezBrany &&
+            row.zpusobPrijezdu === 'auto' &&
+            (!row.telefonBrana || (!row.spz && !row.spzPujcene));
+          const branaOk = !bezBrany && row.zpusobPrijezdu === 'auto' && Boolean(row.branaRegistrovano);
+          const branaHlavni = bezBrany
+            ? 'místo 151'
+            : branaOk
+              ? 'Brána OK'
+              : branaChybiUdaje
+                ? 'Údaje chybí'
+                : 'Nezapsáno';
+          const branaDrobek = bezBrany
+            ? 'bez brány'
+            : branaOk
+              ? 'stání ano'
+              : branaChybiUdaje
+                ? 'klik → WhatsApp'
+                : 'klik → SMS do brány';
           const pruvodcePocet = pocetCasovychPripoinek(row.historie);
           const denPredNeboDenCi =
             Boolean(row.prijezd) && (dnes === row.prijezd || dnes === posunDen(row.prijezd!, -1));
@@ -5406,7 +5423,7 @@ export function PrehledClient({
                   <button
                     type="button"
                     className={`ph-nova-tile${
-                      branaOk
+                      branaOk || bezBrany
                         ? ' ph-nova-tile--ok'
                         : branaChybiUdaje && vyzvaBrana.naRade
                           ? ' ph-nova-tile--chybi'
@@ -5414,9 +5431,9 @@ export function PrehledClient({
                             ? ' ph-nova-tile--cek'
                             : ' ph-nova-tile--ne'
                     }`}
-                    disabled={branaOk || odjel}
+                    disabled={branaOk || odjel || bezBrany}
                     onClick={() => {
-                      if (branaOk || odjel) return;
+                      if (branaOk || odjel || bezBrany) return;
                       if (branaChybiUdaje) {
                         setVolba((prev) => ({ ...prev, [row.rezervace]: 'brana' }));
                         setKanalZpravy((prev) => ({ ...prev, [row.rezervace]: prev[row.rezervace] || 'whatsapp' }));
@@ -6731,7 +6748,9 @@ export function PrehledClient({
                   otevreno={jeOtevrena('parkovani')}
                   onToggle={() => prepni('parkovani')}
                 >
-                  {row.zpusobPrijezdu === 'auto' && (row.telefonBrana || row.spz || row.spzPujcene) ? (
+                  {row.apartman !== 'V6' &&
+                  row.zpusobPrijezdu === 'auto' &&
+                  (row.telefonBrana || row.spz || row.spzPujcene) ? (
                     <div className={`ph-brana${row.branaRegistrovano ? ' ph-brana--ano' : ' ph-brana--ne'}`}>
                       Brána {row.telefonBrana ? textTelefonu(row.telefonBrana) : 'bez telefonu'}
                       {' · '}
@@ -6743,10 +6762,16 @@ export function PrehledClient({
                     </div>
                   ) : null}
                   {dil.radek}
-                  {branaZTile[row.rezervace] || cekajici === 'registrace' || cekajici === 'odpoved'
+                  {row.apartman === 'V6' ||
+                  branaZTile[row.rezervace] ||
+                  cekajici === 'registrace' ||
+                  cekajici === 'odpoved'
                     ? null
                     : dil.registrace}
-                  {branaZTile[row.rezervace] || cekajici === 'registrace' || cekajici === 'odpoved'
+                  {row.apartman === 'V6' ||
+                  branaZTile[row.rezervace] ||
+                  cekajici === 'registrace' ||
+                  cekajici === 'odpoved'
                     ? null
                     : dil.odpoved}
                   {dil.detail}

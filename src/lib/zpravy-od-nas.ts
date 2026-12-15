@@ -74,7 +74,13 @@ export function zpravyOdNasZRezervace(
     });
   }
 
-  if (rec.zpravaBranaOdeslana && rec.branaRegistrovano && rec.telefonBrana && rec.apartman) {
+  if (
+    rec.apartman !== 'V6' &&
+    rec.zpravaBranaOdeslana &&
+    rec.branaRegistrovano &&
+    rec.telefonBrana &&
+    rec.apartman
+  ) {
     let stani: number | string = '';
     try {
       stani = aptRecord(rec.apartman as AptId).stani;

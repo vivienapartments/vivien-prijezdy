@@ -42,6 +42,7 @@ export async function upozorniChybejiciCeny(
     const den = dny[ymd];
     if (!den) continue;
     for (const apt of APT_IDS) {
+      if (apt === 'V6') continue;
       const b = den[apt];
       if (!b || b.obsazeno) continue;
       if (typeof b.cena === 'number' && b.cena > 0) continue;

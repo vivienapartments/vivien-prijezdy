@@ -740,6 +740,37 @@ a.pv-phone.pv-phone--zari:focus-visible {
   height: auto;
 }
 
+.pv-step__foto {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+
+.pv-foto-zvetseni {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  border: 0;
+  background: rgba(0, 0, 0, 0.92);
+  cursor: zoom-out;
+}
+
+.pv-foto-zvetseni img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
 .pv-link {
   color: var(--color-gold);
   text-decoration: underline;

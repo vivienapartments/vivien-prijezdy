@@ -36,6 +36,7 @@ const APT_ENV: Record<AptId, string> = {
   V3: 'ICAL_V3',
   V4: 'ICAL_V4',
   V5: 'ICAL_V5',
+  V6: 'ICAL_V6',
 };
 
 function envUrl(apt: AptId): string | null {

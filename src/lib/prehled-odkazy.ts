@@ -19,6 +19,7 @@ export function sOdkazem(row: PrehledRadek, rec: RezervaceRecord, now = new Date
     spz: rec.spz,
     spzPujcene: Boolean(rec.spzPujcene),
     souhlas: Boolean(rec.souhlasPravidel),
+    apartman: rec.apartman,
   });
   const zpravy = zpravyMenu({
     stav: rec.stav,
@@ -31,7 +32,11 @@ export function sOdkazem(row: PrehledRadek, rec: RezervaceRecord, now = new Date
     prijezd: rec.prijezd,
     dnes: dnesVPraze(now),
     chybi: kroky,
-    branaChybi: rec.zpusobPrijezdu === 'auto' && (!rec.telefonBrana || (!rec.spz && !rec.spzPujcene)),
+    branaChybi:
+      rec.apartman !== 'V6' &&
+      rec.zpusobPrijezdu === 'auto' &&
+      (!rec.telefonBrana || (!rec.spz && !rec.spzPujcene)),
+    apartman: rec.apartman,
     zpusob: rec.zpusobPrijezdu,
     souhlas: Boolean(rec.souhlasPravidel),
     naMiste: Boolean(rec.naMiste),

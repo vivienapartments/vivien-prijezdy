@@ -299,7 +299,7 @@ export async function ulozVstupHosta(
     let telefonBrana: string | null = null;
     let spz: string | null = null;
     let pujcene = false;
-    if (zpusob === 'auto') {
+    if (zpusob === 'auto' && rec.apartman !== 'V6') {
       const tel = telefonProBranu(telo.telefon || '');
       if (!tel.ok) {
         await spalit();

@@ -36,7 +36,9 @@ import * as TX from '@/lib/texts';
 import { ukazatPoplatek, ukazatPoplatekVCene, type PoplatekStav } from '@/lib/poplatek';
 import { DOTAZ_PREDANI_MS } from '@/lib/pruvodce-majitel';
 import { denPraha } from '@/lib/brana';
+import { lokalita } from '@/lib/lokalita';
 import type { AptId, GuideLang, Prijezd, StayFacts } from '@/lib/types';
+import { APT_IDS } from '@/lib/types';
 import { pruvodceRozbalen, urovenPruvodce, type UrovenPruvodce } from '@/lib/vstup-pruvodce';
 import * as VT from '@/lib/vstup-texty';
 import { stavPrijezduProPruvodce, textStavu, type OknoPohled } from '@/lib/okno-pobytu';
@@ -178,6 +180,62 @@ function NavIkona() {
 }
 
 /** Adresa parkoviště + navigace. Jen pro příjezd autem. */
+function V6Cesta({
+  kroky,
+  lang,
+  displayNum,
+  nadpis,
+  navigace,
+  adresa,
+  popisekTlacitka,
+  onFoto,
+}: {
+  kroky: { id: string; foto?: string | null; text?: Record<string, string> }[];
+  lang: GuideLang;
+  displayNum: number;
+  nadpis: string;
+  navigace: string | null;
+  adresa: string;
+  popisekTlacitka: string;
+  onFoto: (src: string, alt: string) => void;
+}) {
+  const uvod = kroky.find((k) => k.id === 'uvod');
+  const fotky = kroky.filter((k) => k.foto);
+  return (
+    <>
+      <div className="pv-flow__card-head">
+        <h2 className="pv-flow__title">
+          {displayNum}. {nadpis}
+        </h2>
+      </div>
+      {uvod?.text ? <p className="pv-hub__lead">{t(uvod.text, lang)}</p> : null}
+      {navigace ? (
+        <a className="pv-navcta" href={navigace} target="_blank" rel="noopener noreferrer">
+          <NavIkona />
+          <span className="pv-navcta__label">{popisekTlacitka}</span>
+          <span className="pv-navcta__addr">{adresa}</span>
+          <span className="pv-navcta__hint">{t(TX.ui.openGoogle, lang)}</span>
+        </a>
+      ) : null}
+      {fotky.map((k, i) => {
+        const src = photoSrc(k.foto);
+        const veta = k.text ? t(k.text, lang) : '';
+        if (!src) return null;
+        return (
+          <article key={k.id} className="pv-step">
+            <p className="pv-kicker">{stepLabel(i)}</p>
+            <button type="button" className="pv-step__foto" onClick={() => onFoto(src, veta)}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={src} alt={veta} />
+            </button>
+            {veta ? <p>{veta}</p> : null}
+          </article>
+        );
+      })}
+    </>
+  );
+}
+
 function NavParkovani({ label, hint }: { label: string; hint: string }) {
   return (
     <a
@@ -437,6 +495,7 @@ export function Guide({
     spz: hodnoty.spz || null,
     spzPujcene: hodnoty.pujcene,
     souhlas: hodnoty.souhlas,
+    apartman: apt,
   });
   const uroven: UrovenPruvodce = vstup
     ? vstup.uroven
@@ -448,11 +507,14 @@ export function Guide({
         spzPujcene: hodnoty.pujcene,
         souhlas: hodnoty.souhlas,
         odemceno: false,
+        apartman: apt,
       });
   const zUrovne: Prijezd | null =
     uroven === 'pesky' ? 'pesky' : uroven === 'auto' || uroven === 'cele' ? 'auto' : null;
   const prijezdSekci = vstup ? zUrovne : zUrovne ?? prijezd;
   const aptRec = useMemo(() => aptRecord(apt), [apt]);
+  const misto = lokalita(apt);
+  const [velkeFoto, setVelkeFoto] = useState<{ src: string; alt: string } | null>(null);
   const sections = useMemo(
     () => visibleSekce(apt, prijezdSekci).filter((s) => s.id !== 'zadost-o-parkovani'),
     [apt, prijezdSekci],
@@ -722,7 +784,7 @@ export function Guide({
                   })
                 }
               >
-                {(['V1', 'V2', 'V3', 'V4', 'V5'] as AptId[]).map((id) => (
+                {APT_IDS.map((id) => (
                   <option key={id} value={id}>
                     {apartmentTitle(aptRecord(id).nazev, lang)}
                   </option>
@@ -836,6 +898,7 @@ export function Guide({
               nejdrive={okno?.slotyPrijezd[0]}
               stavZadosti={stavPrijezduProPruvodce(lang, okno)}
               stavOdjezdu={stavOdjezdu}
+              apartman={apt}
               onUlozeno={(next) => {
                 if (vstup) onVstup?.(next);
                 else setLokalne(next);
@@ -865,6 +928,7 @@ export function Guide({
               nejdrive={okno?.slotyPrijezd[0]}
               stavZadosti={stavPrijezduProPruvodce(lang, okno)}
               stavOdjezdu={stavOdjezdu}
+              apartman={apt}
               onUlozeno={(next) => {
                 if (vstup) onVstup?.(next);
                 else setLokalne(next);
@@ -985,7 +1049,34 @@ export function Guide({
                       expandLabel={tt(TX.ui.expandSection)}
                       collapseLabel={tt(TX.ui.collapseSection)}
                     >
-                    {s.id === 'zadost-o-parkovani' ? (
+                    {s.id === 'parkovani-v6' ||
+                    s.id === 'z-parkovani-v6' ||
+                    s.id === 'pesky-v6' ||
+                    s.id === 'prijezd-k-domu-v6' ? (
+                      <V6Cesta
+                        kroky={kroky}
+                        lang={lang}
+                        displayNum={displayNum}
+                        nadpis={nadpisSekce}
+                        navigace={
+                          s.id === 'parkovani-v6'
+                            ? misto.navigaceParkovani
+                            : s.id === 'prijezd-k-domu-v6'
+                              ? misto.navigaceDum
+                              : null
+                        }
+                        adresa={
+                          s.id === 'parkovani-v6' ? misto.adresaParkovani : misto.adresaDomu
+                        }
+                        popisekTlacitka={
+                          s.id === 'parkovani-v6'
+                            ? t(kroky.find((k) => k.id === 'navigace')?.text, lang) ||
+                              misto.adresaParkovani
+                            : tt(TX.ui.routeHouse)
+                        }
+                        onFoto={(src, alt) => setVelkeFoto({ src, alt })}
+                      />
+                    ) : s.id === 'zadost-o-parkovani' ? (
                       <>
                         {kroky.map((k) => (
                           <article key={k.id} className="pv-step">
@@ -1212,6 +1303,7 @@ export function Guide({
                               </dl>
                             </div>
                           </article>
+                          {apt === 'V6' ? null : (
                           <article className="pv-wifi pv-wifi--garden">
                             <h3 className="pv-wifi__place">{tt(TX.wifiLabelGarden)}</h3>
                             <div className="pv-wifi__body">
@@ -1250,6 +1342,7 @@ export function Guide({
                               </dl>
                             </div>
                           </article>
+                          )}
                         </div>
                       </>
                     ) : s.id === 'televize' ? (
@@ -1492,6 +1585,17 @@ export function Guide({
           </>
         )}
       </main>
+      {velkeFoto ? (
+        <button
+          type="button"
+          className="pv-foto-zvetseni"
+          onClick={() => setVelkeFoto(null)}
+          aria-label={velkeFoto.alt}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={velkeFoto.src} alt={velkeFoto.alt} />
+        </button>
+      ) : null}
     </div>
   );
 }

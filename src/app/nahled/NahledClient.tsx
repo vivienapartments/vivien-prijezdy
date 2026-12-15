@@ -57,6 +57,7 @@ export function NahledClient({ secrets, searchParams }: Props) {
       spzPujcene: pujcene,
       souhlas: hodnoty.souhlas,
       odemceno: one(searchParams.odemceno) === '1',
+      apartman: apt,
     }),
     hodnoty: {
       ...hodnoty,

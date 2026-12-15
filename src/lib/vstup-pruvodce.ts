@@ -36,6 +36,8 @@ export type VstupHosta = {
   spzPujcene: boolean;
   souhlas: boolean;
   odemceno: boolean;
+  /** V6 bránu nemá. Autem je hotové bez telefonu a SPZ. */
+  apartman?: string | null;
 };
 
 export type ChybejiciKrok = 'cas' | 'zpusob' | 'pravidla';
@@ -72,8 +74,10 @@ export function zpusobJeHotovy(v: {
   telefonBrana: string | null;
   spz: string | null;
   spzPujcene: boolean;
+  apartman?: string | null;
 }): boolean {
   if (v.zpusob === 'pesky') return true;
+  if (v.zpusob === 'auto' && v.apartman === 'V6') return true;
   return v.zpusob === 'auto' && Boolean(v.telefonBrana) && Boolean(v.spz || v.spzPujcene);
 }
 
@@ -85,6 +89,7 @@ export function pruvodceRozbalen(v: {
   spz: string | null;
   spzPujcene: boolean;
   souhlas: boolean;
+  apartman?: string | null;
 }): boolean {
   return casOtevria(v.cas) && zpusobJeHotovy(v) && v.souhlas;
 }
@@ -96,6 +101,7 @@ export function chybejiciKroky(v: {
   spz: string | null;
   spzPujcene: boolean;
   souhlas: boolean;
+  apartman?: string | null;
 }): ChybejiciKrok[] {
   const out: ChybejiciKrok[] = [];
   if (!casOtevria(v.cas)) out.push('cas');
@@ -132,6 +138,7 @@ export function vstupZRezervace(rec: RezervaceRecord | null): VstupHosta {
     spzPujcene: Boolean(rec?.spzPujcene),
     souhlas: Boolean(rec?.souhlasPravidel),
     odemceno: Boolean(rec?.pruvodceOdemcen),
+    apartman: rec?.apartman || null,
   };
 }
 

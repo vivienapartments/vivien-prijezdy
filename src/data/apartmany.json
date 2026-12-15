@@ -80,6 +80,22 @@
       "navod_na_zahradu": true,
       "vstup_do_apartmanu_pres_zahradu": false,
       "terasa": null
+    },
+    {
+      "id": "V6",
+      "nazev": {
+        "cs": "River Dream",
+        "en": "River Dream"
+      },
+      "stani": 151,
+      "wifi": {
+        "ssid": "RiverDream_5GHz",
+        "zabezpeceni": "WPA",
+        "heslo_env": "WIFI_HESLO_V6"
+      },
+      "navod_na_zahradu": false,
+      "vstup_do_apartmanu_pres_zahradu": false,
+      "terasa": null
     }
   ],
   "spolecne": {

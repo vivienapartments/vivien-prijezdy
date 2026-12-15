@@ -13,7 +13,7 @@ export const BRANA_DO = 169;
 
 export const BRANA_POZICE: number[] = Array.from({ length: BRANA_DO - BRANA_OD + 1 }, (_, i) => BRANA_OD + i);
 
-const ROZSAH: Record<AptId, readonly number[]> = {
+const ROZSAH: Record<Exclude<AptId, 'V6'>, readonly number[]> = {
   V1: [150, 151, 152, 153],
   V2: [154, 155, 156, 157],
   V3: [158, 159, 160, 161],
@@ -121,7 +121,7 @@ export function ukazkovaBrana(now = new Date()): BranaSlot[] {
 }
 
 export function apartmanPozice(pozice: number): AptId | null {
-  for (const apt of Object.keys(ROZSAH) as AptId[]) {
+  for (const apt of Object.keys(ROZSAH) as Exclude<AptId, 'V6'>[]) {
     if (ROZSAH[apt].includes(pozice)) return apt;
   }
   return null;
@@ -350,6 +350,7 @@ export function jeVolna(slot: BranaSlot, now: Date): boolean {
 }
 
 export function vyberPozici(sloty: BranaSlot[], apt: AptId | null, now: Date): number | null {
+  if (apt === 'V6') return null;
   const poradi = apt ? [...ROZSAH[apt], ...BRANA_POZICE.filter((p) => !ROZSAH[apt].includes(p))] : [...BRANA_POZICE];
   for (const pozice of poradi) {
     const slot = sloty.find((s) => s.pozice === pozice);
@@ -424,6 +425,7 @@ function sediTelefon(slot: BranaSlot, telefon: string | null): boolean {
 }
 
 export function stavParkovani(host: HostProBranu, sloty: BranaSlot[], now: Date): ParkovaniStav {
+  if (host.apartman === 'V6') return sedy('Parkování: místo 151, bez brány');
   const slot = hlavniSlot(sloty, host.rezervace, now);
   if (host.zpusob === 'pesky' && !slot) return sedy('Parkování: nechce (pěšky)');
   if (host.zpusob !== 'auto' && !slot) return sedy('Parkování: host ještě nevybral');

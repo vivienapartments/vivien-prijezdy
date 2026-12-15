@@ -134,6 +134,7 @@ export function chybiPruvodce(
     | 'spzPujcene'
     | 'souhlas'
     | 'checkinNeniPotreba'
+    | 'apartman'
   >,
 ): boolean {
   if (row.stav === 'zruseno' || row.predano || row.nedojezdKdy) return false;
@@ -148,6 +149,7 @@ export function chybiPruvodce(
       spz: row.spz,
       spzPujcene: Boolean(row.spzPujcene),
       souhlas: Boolean(row.souhlas),
+      apartman: row.apartman,
     }).length > 0
   );
 }

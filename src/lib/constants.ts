@@ -113,9 +113,16 @@ export const PARKING_ONLY_SECTIONS = new Set([
   'zadost-o-parkovani',
   'brana-parkoviste',
   'parkovani',
+  'parkovani-v6',
+  'z-parkovani-v6',
 ]);
 
+export const PESKY_ONLY_SECTIONS = new Set(['pesky-v6']);
+
 export const AUTO_SECTION_ORDER = [
+  'parkovani-v6',
+  'z-parkovani-v6',
+  'prijezd-k-domu-v6',
   'zadost-o-parkovani',
   'brana-parkoviste',
   'parkovani',
