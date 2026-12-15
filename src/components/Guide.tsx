@@ -1066,13 +1066,12 @@ export function Guide({
                               : null
                         }
                         adresa={
-                          s.id === 'parkovani-v6' ? misto.adresaParkovani : misto.adresaDomu
+                          s.id === 'parkovani-v6'
+                            ? t(kroky.find((k) => k.id === 'navigace')?.text, lang)
+                            : misto.adresaDomu
                         }
                         popisekTlacitka={
-                          s.id === 'parkovani-v6'
-                            ? t(kroky.find((k) => k.id === 'navigace')?.text, lang) ||
-                              misto.adresaParkovani
-                            : tt(TX.ui.routeHouse)
+                          s.id === 'parkovani-v6' ? tt(TX.ui.routeParking) : tt(TX.ui.routeHouse)
                         }
                         onFoto={(src, alt) => setVelkeFoto({ src, alt })}
                       />
