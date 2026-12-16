@@ -234,6 +234,45 @@ function NavTlacitko({
   );
 }
 
+function V6KrokyTrasy({
+  kroky,
+  lang,
+  onFoto,
+}: {
+  kroky: { id: string; foto?: string | null; text?: Record<string, string> }[];
+  lang: GuideLang;
+  onFoto: (src: string, alt: string) => void;
+}) {
+  const ukaz = kroky.filter((k) => k.id !== 'uvod' && k.id !== 'navigace');
+  return (
+    <>
+      {ukaz.map((k, i) => {
+        const veta = k.text ? t(k.text, lang) : '';
+        const src = photoSrc(k.foto);
+        if (src) {
+          return (
+            <article key={k.id} className="pv-step pv-step--foto">
+              <p className="pv-kicker">{stepLabel(i)}</p>
+              <button type="button" className="pv-step__foto" onClick={() => onFoto(src, veta)}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={src} alt={veta} />
+              </button>
+              {veta ? <p>{sZastavkou(veta)}</p> : null}
+            </article>
+          );
+        }
+        if (!veta) return null;
+        return (
+          <article key={k.id} className="pv-step">
+            <p className="pv-kicker">{stepLabel(i)}</p>
+            <p>{sZastavkou(veta)}</p>
+          </article>
+        );
+      })}
+    </>
+  );
+}
+
 /** Adresa parkoviště + navigace. Jen pro příjezd autem. */
 function V6Cesta({
   kroky,
@@ -259,7 +298,6 @@ function V6Cesta({
   onFoto: (src: string, alt: string) => void;
 }) {
   const uvod = kroky.find((k) => k.id === 'uvod');
-  const fotky = kroky.filter((k) => k.foto);
   const tlacitko = navigace ? (
     <NavTlacitko
       href={navigace}
@@ -279,21 +317,7 @@ function V6Cesta({
       {uvod?.text ? <p className="pv-hub__lead">{sZastavkou(t(uvod.text, lang))}</p> : null}
       {nejdrivTlacitko && podTlacitkem ? <p className="pv-navcta__pod">{sZastavkou(podTlacitkem)}</p> : null}
       {nejdrivTlacitko ? null : tlacitko}
-      {fotky.map((k, i) => {
-        const src = photoSrc(k.foto);
-        const veta = k.text ? t(k.text, lang) : '';
-        if (!src) return null;
-        return (
-          <article key={k.id} className="pv-step pv-step--foto">
-            <p className="pv-kicker">{stepLabel(i)}</p>
-            <button type="button" className="pv-step__foto" onClick={() => onFoto(src, veta)}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={src} alt={veta} />
-            </button>
-            {veta ? <p>{sZastavkou(veta)}</p> : null}
-          </article>
-        );
-      })}
+      <V6KrokyTrasy kroky={kroky} lang={lang} onFoto={onFoto} />
     </>
   );
 }
@@ -307,7 +331,6 @@ function V6Pesky({
   lang: GuideLang;
   onFoto: (src: string, alt: string) => void;
 }) {
-  const fotky = kroky.filter((k) => k.foto);
   return (
     <>
       <h3 className="pv-podnadpis">{t(navTexty.v6_pesky_na_zastavku, lang)}</h3>
@@ -325,21 +348,7 @@ function V6Pesky({
         pod={t(navTexty.tip_v6_pesky, lang)}
       />
       <h3 className="pv-podnadpis">{t(navTexty.v6_pesky_fotky, lang)}</h3>
-      {fotky.map((k, i) => {
-        const src = photoSrc(k.foto);
-        const veta = k.text ? t(k.text, lang) : '';
-        if (!src) return null;
-        return (
-          <article key={k.id} className="pv-step pv-step--foto">
-            <p className="pv-kicker">{stepLabel(i)}</p>
-            <button type="button" className="pv-step__foto" onClick={() => onFoto(src, veta)}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={src} alt={veta} />
-            </button>
-            {veta ? <p>{sZastavkou(veta)}</p> : null}
-          </article>
-        );
-      })}
+      <V6KrokyTrasy kroky={kroky} lang={lang} onFoto={onFoto} />
     </>
   );
 }

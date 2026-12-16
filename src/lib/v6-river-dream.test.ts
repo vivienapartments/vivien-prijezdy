@@ -121,6 +121,19 @@ KONEC`);
       .find((s) => s.id === 'z-parkovani-v6')
       ?.kroky?.find((k) => k.id.startsWith('b2_vchod'));
     expect(vchod?.text?.cs).toBe('Vchod: dveře vlevo vedle schránek.');
+    const patroAuto = visibleSekce('V6', 'auto')
+      .find((s) => s.id === 'z-parkovani-v6')
+      ?.kroky?.find((k) => k.id === 'b3_byt_patro');
+    const patroPesky = pesky?.kroky?.find((k) => k.id === 'c7_byt_patro');
+    expect(patroAuto?.foto).toBeFalsy();
+    expect(patroPesky?.foto).toBeFalsy();
+    expect(patroAuto?.text?.cs).toContain('1. patře');
+    expect(patroAuto?.text?.cs).toContain('naproti schodišti');
+    expect(patroPesky?.text?.cs).toBe(patroAuto?.text?.cs);
+    expect(patroPesky?.text?.uk).toContain('другому поверсі');
+    for (const lang of JAZYKY) {
+      expect(patroAuto?.text?.[lang]?.trim().length).toBeGreaterThan(0);
+    }
     const uvod = visibleSekce('V6', 'auto')
       .find((s) => s.id === 'parkovani-v6')
       ?.kroky?.find((k) => k.id === 'uvod');
