@@ -5603,7 +5603,11 @@ export function PrehledClient({
           if (nedojezd || odjel) return null;
           const vstupShrnuti = shrnutiVstupRadku(row);
           const textZMenu = zpravyRadku(row).find((z) => z.id === 'shrnuti')?.text;
-          if (!cekaShrnuti(vstupShrnuti, dnes) && !textZMenu) return null;
+          const shrnutiCeka = cekaShrnuti(vstupShrnuti, dnes);
+          if (!shrnutiCeka && !textZMenu && !row.shrnutiKdy) return null;
+          const shrnutiHotovo = Boolean(row.shrnutiKdy) && !shrnutiCeka;
+          const shrnutiStitek = stitekShrnutiKanalu(row.shrnutiKanal);
+          const shrnutiCas = row.shrnutiKdy ? hodinaPraha(row.shrnutiKdy) : '';
           const textShrnutiKarty =
             textZMenu ||
             textShrnuti(
@@ -5625,13 +5629,17 @@ export function PrehledClient({
             <div className="ph-karta-shrnuti">
               <button
                 type="button"
-                className="ph-nova-shrnuti"
+                className={`ph-nova-shrnuti${shrnutiHotovo ? ' is-hotovo' : ''}`}
                 aria-expanded={panelOtevren}
                 onClick={() =>
                   setPanelShrnutiKarty((prev) => (prev === row.rezervace ? null : row.rezervace))
                 }
               >
-                Vše připraveno
+                {shrnutiHotovo
+                  ? `Vše připraveno · ${shrnutiStitek === 'neposláno' ? 'neposláno' : 'odesláno'} ${shrnutiCas}${
+                      shrnutiStitek && shrnutiStitek !== 'neposláno' ? ` · ${shrnutiStitek}` : ''
+                    }`
+                  : 'Vše připraveno'}
               </button>
               {panelOtevren ? (
                 <div className="ph-odjezdy__akce ph-karta-shrnuti__akce">
@@ -5640,6 +5648,7 @@ export function PrehledClient({
                       wa={waShrnuti}
                       zprava={textShrnutiKarty}
                       userAgent={userAgent}
+                      onPredOtevrenim={() => oznacShrnuti(row, 'whatsapp')}
                     >
                       WhatsApp
                     </TlacitkoWhatsApp>
@@ -7814,6 +7823,7 @@ export function PrehledClient({
                           wa={wa}
                           zprava={text}
                           userAgent={userAgent}
+                          onPredOtevrenim={() => oznacShrnuti(row, 'whatsapp')}
                         >
                           WhatsApp
                         </TlacitkoWhatsApp>
@@ -7933,6 +7943,7 @@ export function PrehledClient({
                                   wa={wa}
                                   zprava={text}
                                   userAgent={userAgent}
+                                  onPredOtevrenim={() => oznacShrnuti(row, 'whatsapp')}
                                 >
                                   WhatsApp
                                 </TlacitkoWhatsApp>
@@ -8653,6 +8664,7 @@ export function PrehledClient({
                           wa={wa}
                           zprava={text}
                           userAgent={userAgent}
+                          onPredOtevrenim={() => oznacShrnuti(row, 'whatsapp')}
                         >
                           WhatsApp
                         </TlacitkoWhatsApp>
