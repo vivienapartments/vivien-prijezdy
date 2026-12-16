@@ -160,7 +160,7 @@ KONEC`);
     expect(misto.brana).toBe(false);
     expect(misto.navigaceDum).toContain('48.969502,14.467549');
     expect(misto.navigaceParkovani).toBe(V6_NAV_AUTEM);
-    expect(V6_NAV_AUTEM).toContain('waypoints=48.970390,14.467506');
+    expect(V6_NAV_AUTEM).toContain('waypoints=48.972002,14.465709');
     expect(lokalita('V1').brana).toBe(true);
     expect(navTexty.tip_v6_autem.cs).toContain('zákaz vjezdu');
     expect(navTexty.nav_zastavka_kratke.de).toBe('Navigation zur Haltestelle starten');
