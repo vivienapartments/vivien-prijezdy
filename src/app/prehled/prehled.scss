@@ -3735,19 +3735,22 @@
   margin-top: 0.35rem;
 }
 
-.ph-nova-panel--brana .ph-parkovani__druhe {
+.ph-nova-panel--brana .ph-parkovani__druhe,
+.ph-parkovani-detail .ph-parkovani__druhe {
   display: block;
   margin: 0.45rem 0;
 }
 
-.ph-nova-panel--brana .ph-parkovani__druhe span {
+.ph-nova-panel--brana .ph-parkovani__druhe span,
+.ph-parkovani-detail .ph-parkovani__druhe span {
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem;
   margin-top: 0.25rem;
 }
 
-.ph-nova-panel--brana .ph-parkovani__druhe input {
+.ph-nova-panel--brana .ph-parkovani__druhe input,
+.ph-parkovani-detail .ph-parkovani__druhe input {
   flex: 1;
   min-width: 10rem;
 }

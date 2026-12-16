@@ -1382,25 +1382,6 @@
             "da": "Indgang: døren til venstre ved siden af postkasserne.",
             "fi": "Sisäänkäynti: vasemmanpuoleinen ovi postilaatikoiden vieressä."
           }
-        },
-        {
-          "id": "b3_byt_patro",
-          "text": {
-            "cs": "Byt je v 1. patře. Po schodech jsou to dveře naproti schodišti. Výtahem: po vystoupení první dveře vlevo.",
-            "en": "The flat is on the first floor, one floor up from the entrance. By the stairs, it is the door opposite the staircase. By lift: the first door on the left when you step out.",
-            "de": "Die Wohnung liegt im 1. Stock, eine Etage über dem Eingang. Über die Treppe ist es die Tür gegenüber dem Treppenhaus. Mit dem Aufzug: nach dem Aussteigen die erste Tür links.",
-            "pl": "Mieszkanie jest na 1. piętrze, jedno piętro nad wejściem. Schodami: drzwi naprzeciwko schodów. Windą: po wyjściu pierwsze drzwi po lewej.",
-            "uk": "Квартира на другому поверсі, на один поверх вище від входу. Сходами: двері навпроти сходів. Ліфтом: після виходу перші двері ліворуч.",
-            "zh-Hant": "公寓位於 2 樓（入口上一層）。走樓梯：樓梯正對面的門。搭電梯：出電梯後左手邊第一扇門。",
-            "es": "El apartamento está en el primer piso, una planta por encima de la entrada. Por la escalera, es la puerta frente a la escalera. En ascensor: al salir, la primera puerta a la izquierda.",
-            "fr": "L’appartement est au 1er étage, un niveau au-dessus de l’entrée. Par l’escalier, c’est la porte en face de l’escalier. En ascenseur : en sortant, la première porte à gauche.",
-            "it": "L’appartamento è al primo piano, un piano sopra l’ingresso. Dalle scale è la porta di fronte alla scala. In ascensore: appena usciti, la prima porta a sinistra.",
-            "pt": "O apartamento fica no 1.º andar, um piso acima da entrada. Pelas escadas, é a porta em frente à escada. De elevador: ao sair, a primeira porta à esquerda.",
-            "sv": "Lägenheten ligger en trappa upp, en våning ovanför entrén. Via trappan är det dörren mittemot trappan. Med hiss: första dörren till vänster när ni kliver ut.",
-            "hu": "A lakás az első emeleten van, egy szinttel a bejárat felett. Lépcsőn: a lépcsővel szemközti ajtó. Lifttel: kiszállás után az első ajtó balra.",
-            "da": "Lejligheden ligger på 1. sal, én etage over indgangen. Ad trappen er det døren over for trappen. Med elevator: den første dør til venstre, når I går ud.",
-            "fi": "Asunto on 2. kerroksessa, yksi kerros sisäänkäynnin yläpuolella. Portaita: ovi portaikkoa vastapäätä. Hissillä: hissistä tultuanne ensimmäinen ovi vasemmalla."
-          }
         }
       ]
     },
@@ -1588,9 +1569,33 @@
             "da": "Indgang: døren til venstre ved siden af postkasserne.",
             "fi": "Sisäänkäynti: vasemmanpuoleinen ovi postilaatikoiden vieressä."
           }
-        },
+        }
+      ]
+    },
+    {
+      "id": "cesta-do-bytu-v6",
+      "nadpis": {
+        "cs": "Cesta do bytu",
+        "en": "Way to the flat",
+        "de": "Weg in die Wohnung",
+        "pl": "Droga do mieszkania",
+        "uk": "Шлях до квартири",
+        "zh-Hant": "前往公寓",
+        "es": "Camino al apartamento",
+        "fr": "Chemin jusqu’à l’appartement",
+        "it": "Percorso fino all’appartamento",
+        "pt": "Caminho até ao apartamento",
+        "sv": "Vägen till lägenheten",
+        "hu": "Út a lakásig",
+        "da": "Vejen til lejligheden",
+        "fi": "Reitti asuntoon"
+      },
+      "apartmany": [
+        "V6"
+      ],
+      "kroky": [
         {
-          "id": "c7_byt_patro",
+          "id": "byt_patro",
           "text": {
             "cs": "Byt je v 1. patře. Po schodech jsou to dveře naproti schodišti. Výtahem: po vystoupení první dveře vlevo.",
             "en": "The flat is on the first floor, one floor up from the entrance. By the stairs, it is the door opposite the staircase. By lift: the first door on the left when you step out.",

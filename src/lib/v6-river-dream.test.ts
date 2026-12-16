@@ -33,10 +33,12 @@ KONEC`);
     const pesky = visibleSekce('V6', 'pesky').map((s) => s.id);
     expect(auto).toContain('parkovani-v6');
     expect(auto).toContain('z-parkovani-v6');
+    expect(auto.indexOf('cesta-do-bytu-v6')).toBe(auto.indexOf('z-parkovani-v6') + 1);
     expect(auto).not.toContain('prijezd-k-domu-v6');
     expect(auto).not.toContain('brana-parkoviste');
     expect(auto).not.toContain('pesky-v6');
     expect(pesky).toContain('pesky-v6');
+    expect(pesky.indexOf('cesta-do-bytu-v6')).toBe(pesky.indexOf('pesky-v6') + 1);
     expect(pesky).not.toContain('prijezd-k-domu-v6');
     expect(pesky).not.toContain('parkovani-v6');
     expect(pesky).not.toContain('z-parkovani-v6');
@@ -121,18 +123,22 @@ KONEC`);
       .find((s) => s.id === 'z-parkovani-v6')
       ?.kroky?.find((k) => k.id.startsWith('b2_vchod'));
     expect(vchod?.text?.cs).toBe('Vchod: dveře vlevo vedle schránek.');
-    const patroAuto = visibleSekce('V6', 'auto')
-      .find((s) => s.id === 'z-parkovani-v6')
-      ?.kroky?.find((k) => k.id === 'b3_byt_patro');
-    const patroPesky = pesky?.kroky?.find((k) => k.id === 'c7_byt_patro');
-    expect(patroAuto?.foto).toBeFalsy();
-    expect(patroPesky?.foto).toBeFalsy();
-    expect(patroAuto?.text?.cs).toContain('1. patře');
-    expect(patroAuto?.text?.cs).toContain('naproti schodišti');
-    expect(patroPesky?.text?.cs).toBe(patroAuto?.text?.cs);
-    expect(patroPesky?.text?.uk).toContain('другому поверсі');
+    const patro = visibleSekce('V6', 'auto').find((s) => s.id === 'cesta-do-bytu-v6');
+    const patroPesky = visibleSekce('V6', 'pesky').find((s) => s.id === 'cesta-do-bytu-v6');
+    expect(patro?.nadpis.cs).toBe('Cesta do bytu');
+    expect(patro?.kroky?.[0]?.text?.cs).toContain('1. patře');
+    expect(patro?.kroky?.[0]?.text?.cs).toContain('naproti schodišti');
+    expect(patroPesky?.kroky?.[0]?.text?.cs).toBe(patro?.kroky?.[0]?.text?.cs);
+    expect(patroPesky?.kroky?.[0]?.text?.uk).toContain('другому поверсі');
+    expect(texty).not.toContain('1. patře');
+    expect(
+      visibleSekce('V6', 'auto')
+        .find((s) => s.id === 'z-parkovani-v6')
+        ?.kroky?.some((k) => k.id === 'b3_byt_patro'),
+    ).toBe(false);
     for (const lang of JAZYKY) {
-      expect(patroAuto?.text?.[lang]?.trim().length).toBeGreaterThan(0);
+      expect(patro?.kroky?.[0]?.text?.[lang]?.trim().length).toBeGreaterThan(0);
+      expect(patro?.nadpis[lang]?.trim().length).toBeGreaterThan(0);
     }
     const uvod = visibleSekce('V6', 'auto')
       .find((s) => s.id === 'parkovani-v6')

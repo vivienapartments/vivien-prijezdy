@@ -1176,6 +1176,10 @@ export function Guide({
                         nejdrivTlacitko={s.id === 'parkovani-v6'}
                         onFoto={(src, alt) => setVelkeFoto({ src, alt })}
                       />
+                    ) : s.id === 'cesta-do-bytu-v6' ? (
+                      <p className="pv-hub__lead">
+                        {sZastavkou(t(kroky[0]?.text, lang))}
+                      </p>
                     ) : s.id === 'zadost-o-parkovani' ? (
                       <>
                         {kroky.map((k) => (

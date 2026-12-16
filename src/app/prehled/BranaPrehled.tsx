@@ -233,6 +233,7 @@ export function ParkovaniRadek({
   const [nahledDruhe, setNahledDruhe] = useState<string | undefined>(undefined);
   const [odpoved, setOdpoved] = useState('');
   const [chybaOdpovedi, setChybaOdpovedi] = useState('');
+  const [chybaDruhe, setChybaDruhe] = useState('');
   const [ukazkaCeka, setUkazkaCeka] = useState(false);
   const [ukazkaHotovo, setUkazkaHotovo] = useState(false);
   const [porovnavam, setPorovnavam] = useState(false);
@@ -267,6 +268,7 @@ export function ParkovaniRadek({
     if (!res.ok || !json?.ok) {
       const hlaska = json?.error || 'Bránu se nepodařilo připravit.';
       if (akce === 'odpoved') setChybaOdpovedi(hlaska);
+      else if (extra?.druhe) setChybaDruhe(hlaska);
       else onHlaska(hlaska);
       return null;
     }
@@ -276,23 +278,30 @@ export function ParkovaniRadek({
 
   async function ukazNahled(druh: 'zapis' | 'zneplatnit', extra?: { druhe?: string }) {
     setChybaOdpovedi('');
+    setChybaDruhe('');
     setUkazkaCeka(false);
     if (ukazka) {
       const pozice = stav.pozice ?? (row.apartman === 'V1' ? 150 : row.apartman === 'V2' ? 154 : row.apartman === 'V3' ? 158 : row.apartman === 'V4' ? 162 : 166);
       setNahled({
         druh: druh === 'zneplatnit' ? 'zneplatnit' : 'zapis',
         pozice,
-        telefon: textTelefonu(row.telefonBrana || '') || 'telefon hosta',
+        telefon: textTelefonu(extra?.druhe || row.telefonBrana || '') || 'telefon hosta',
         konec: textKonce(konecZOdjezdu(row.odjezd)),
         staryTelefon: null,
         staryKonec: null,
       });
+      setNahledDruhe(extra?.druhe);
       return;
     }
     const json = await zavolej(druh === 'zneplatnit' ? 'nahled-zneplatnit' : 'nahled', extra);
     if (json?.nahled) {
       setNahled(json.nahled);
       setNahledDruhe(extra?.druhe);
+      if (extra?.druhe) {
+        requestAnimationFrame(() => {
+          document.getElementById(`druhe-nahled-${row.rezervace}`)?.scrollIntoView({ block: 'nearest' });
+        });
+      }
     }
   }
 
@@ -325,7 +334,9 @@ export function ParkovaniRadek({
     if (json?.odkaz) {
       setSms(json.text || '');
       setNahled(null);
+      setNahledDruhe(undefined);
       window.location.href = json.odkaz;
+      if (extra?.druhe) onHlaska('SMS se otevřela. Pošlete ji. Sama neodejde.');
     }
   }
 
@@ -470,10 +481,10 @@ export function ParkovaniRadek({
       <h3>Brána</h3>
       <p className="ph-nova-panel__stupen">Zapsáno · stání je připravené</p>
     </div>
-  ) : nahledZapis || cekaOdpoved || (stav.tlacitko && stav.akce !== 'potvrdit') ? (
+  ) : (nahledZapis && !nahledDruhe) || cekaOdpoved || (stav.tlacitko && stav.akce !== 'potvrdit') ? (
     <div className="ph-nova-panel ph-nova-panel--brana" id={`brana-${row.rezervace}`}>
       <h3>Registrace do brány</h3>
-      {nahledZapis ? (
+      {nahledZapis && !nahledDruhe ? (
         <>
           <p className="ph-nova-panel__stupen">Nejdřív zkontrolujte pozici a číslo, pak otevřete SMS.</p>
           {nahledBox(nahledZapis)}
@@ -503,15 +514,27 @@ export function ParkovaniRadek({
   const detail = (
     <div className="ph-parkovani-detail">
       {stav.druhe ? (
-        <label className="ph-parkovani__druhe">
-          Druhé číslo
+        <div className="ph-parkovani__druhe">
+          <label htmlFor={`druhe-${row.rezervace}`}>Druhé číslo</label>
           <span>
-            <input value={druhe} onChange={(e) => setDruhe(e.target.value)} inputMode="tel" autoComplete="off" />
-            <button type="button" disabled={cekam || !druhe.trim()} onClick={() => void ukazNahled('zapis', { druhe })}>
+            <input
+              id={`druhe-${row.rezervace}`}
+              value={druhe}
+              onChange={(e) => {
+                setDruhe(e.target.value);
+                setChybaDruhe('');
+              }}
+              inputMode="tel"
+              autoComplete="off"
+              placeholder="+420…"
+            />
+            <button type="button" disabled={cekam || !druhe.trim()} onClick={() => void otevriSms({ druhe })}>
               Přidat na další pozici
             </button>
           </span>
-        </label>
+          <span className="ph-parkovani__poznamka">Otevře se SMS. Pošlete ji vy, sama neodejde.</span>
+          {chybaDruhe ? <span className="ph-parkovani__chyba">{chybaDruhe}</span> : null}
+        </div>
       ) : null}
       {stav.zrusit ? (
         dotaz ? (
@@ -588,7 +611,7 @@ export function BranaTabulka({ sloty, radky, ukazka, potvrzena, onPotvrzeno, onS
   const ref = useRef<HTMLDetailsElement>(null);
   const prazdne = sloty.every((s) => !s.telefon && s.stav === 'prazdna');
   const now = new Date();
-  const obsazeno = sloty.filter((s) => !jeVolna(s, now)).length;
+  const obsazeno = sloty.filter((s) => !jeVolna(s, now) && s.stav !== 'ceka').length;
   const cekaReg = sloty.filter((s) => s.stav === 'ceka').length;
   const aktualni = useMemo(() => aktualniBranaOk(sloty, radky, new Date()), [sloty, radky]);
   const kandidatiHledani = useMemo(
