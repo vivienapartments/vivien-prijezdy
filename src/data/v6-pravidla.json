@@ -1,0 +1,50 @@
+{
+ "v6_kde_se_kouri": {
+  "cs": "V bytě, na terase ani ve společných prostorách domu se nekouří. Kouřit můžete venku před domem, kousek od vchodu, ne pod okny.",
+  "en": "No smoking in the flat, on the terrace or in the shared areas of the building. You can smoke outside in front of the building, a little away from the entrance and not under the windows.",
+  "de": "In der Wohnung, auf der Terrasse und in den Gemeinschaftsräumen des Hauses wird nicht geraucht. Rauchen können Sie draußen vor dem Haus, etwas abseits vom Eingang und nicht unter den Fenstern.",
+  "pl": "W mieszkaniu, na tarasie ani w częściach wspólnych budynku nie palimy. Palić możecie na zewnątrz przed budynkiem, trochę dalej od wejścia i nie pod oknami.",
+  "uk": "У квартирі, на терасі та в спільних приміщеннях будинку не палять. Палити можна надворі перед будинком, трохи далі від входу і не під вікнами.",
+  "zh-Hant": "公寓內、露台上及大樓公共區域均禁止吸菸。可在大樓外吸菸，請離入口稍遠，並避開窗戶下方。",
+  "es": "No se fuma en el piso, en la terraza ni en las zonas comunes del edificio. Pueden fumar fuera, delante del edificio, un poco apartados de la entrada y no debajo de las ventanas.",
+  "fr": "Il est interdit de fumer dans l’appartement, sur la terrasse et dans les parties communes de l’immeuble. Vous pouvez fumer dehors devant l’immeuble, un peu à l’écart de l’entrée et pas sous les fenêtres.",
+  "it": "Nell’appartamento, sulla terrazza e nelle parti comuni del palazzo non si fuma. Potete fumare fuori davanti al palazzo, un po’ lontano dall’ingresso e non sotto le finestre.",
+  "pt": "Não se fuma no apartamento, no terraço nem nas partes comuns do prédio. Podem fumar lá fora, em frente ao prédio, um pouco afastados da entrada e não por baixo das janelas.",
+  "sv": "Det är rökförbud i lägenheten, på terrassen och i husets gemensamma utrymmen. Ni kan röka utomhus framför huset, en bit från entrén och inte under fönstren.",
+  "hu": "A lakásban, a teraszon és a ház közös helyiségeiben tilos a dohányzás. Dohányozni kint, a ház előtt lehet, kicsit távolabb a bejárattól, és nem az ablakok alatt.",
+  "da": "Der må ikke ryges i lejligheden, på terrassen eller i husets fællesarealer. I kan ryge udenfor foran huset, lidt væk fra indgangen og ikke under vinduerne.",
+  "fi": "Asunnossa, terassilla ja talon yhteisissä tiloissa ei saa tupakoida. Tupakoida voi ulkona talon edessä, vähän sivussa sisäänkäynnistä eikä ikkunoiden alla."
+ },
+ "v6_kola": {
+  "cs": "Kola do bytu nepatří. V domě je kolárna. Napište nám před příjezdem a domluvíme se.",
+  "en": "Bicycles do not belong in the flat. There is a bike room in the building. Let us know before you arrive and we will arrange it.",
+  "de": "Fahrräder gehören nicht in die Wohnung. Im Haus gibt es einen Fahrradraum. Schreiben Sie uns vor der Anreise, dann vereinbaren wir alles.",
+  "pl": "Rowery nie mogą być w mieszkaniu. W budynku jest rowerownia. Napiszcie nam przed przyjazdem, a wszystko ustalimy.",
+  "uk": "Велосипеди в квартиру не заносять. У будинку є велосипедна кімната. Напишіть нам перед приїздом, і ми домовимося.",
+  "zh-Hant": "自行車請勿帶入公寓。大樓內有自行車室，請在抵達前告訴我們，我們會為您安排。",
+  "es": "Las bicicletas no pueden entrar en el piso. En el edificio hay un cuarto para bicicletas. Escríbannos antes de llegar y lo organizamos.",
+  "fr": "Les vélos ne vont pas dans l’appartement. L’immeuble dispose d’un local à vélos. Écrivez-nous avant votre arrivée et nous nous organiserons.",
+  "it": "Le biciclette non vanno nell’appartamento. Nel palazzo c’è un deposito bici. Scriveteci prima dell’arrivo e ci accordiamo.",
+  "pt": "As bicicletas não podem entrar no apartamento. No prédio há uma arrecadação para bicicletas. Escrevam-nos antes de chegar e combinamos.",
+  "sv": "Cyklar hör inte hemma i lägenheten. I huset finns ett cykelrum. Skriv till oss före ankomsten så ordnar vi det.",
+  "hu": "A kerékpárok nem vihetők be a lakásba. A házban van kerékpártároló. Írjanak nekünk érkezés előtt, és megbeszéljük.",
+  "da": "Cykler hører ikke hjemme i lejligheden. Der er et cykelrum i huset. Skriv til os før ankomst, så aftaler vi det.",
+  "fi": "Polkupyöriä ei tuoda asuntoon. Talossa on pyörävarasto. Kirjoittakaa meille ennen saapumista, niin sovitaan."
+ },
+ "v6_klid_vecer": {
+  "cs": "Bydlíte v bytovém domě se sousedy. Od 21:00 prosíme o klid, i na terase.",
+  "en": "You are staying in an apartment building with neighbours. Please keep quiet from 21:00, including on the terrace.",
+  "de": "Sie wohnen in einem Mehrfamilienhaus mit Nachbarn. Ab 21:00 Uhr bitten wir um Ruhe, auch auf der Terrasse.",
+  "pl": "Mieszkacie w budynku wielorodzinnym z sąsiadami. Od 21:00 prosimy o ciszę, także na tarasie.",
+  "uk": "Ви живете в багатоквартирному будинку з сусідами. Після 21:00 просимо дотримуватися тиші, також на терасі.",
+  "zh-Hant": "您入住的是有鄰居的公寓大樓。21:00 後請保持安靜，露台上也一樣。",
+  "es": "Se alojan en un edificio de viviendas con vecinos. A partir de las 21:00 les pedimos silencio, también en la terraza.",
+  "fr": "Vous séjournez dans un immeuble avec des voisins. À partir de 21h00, merci de rester au calme, y compris sur la terrasse.",
+  "it": "Soggiornate in un condominio con vicini. Dalle 21:00 vi chiediamo silenzio, anche sulla terrazza.",
+  "pt": "Estão num prédio de apartamentos com vizinhos. A partir das 21:00 pedimos silêncio, também no terraço.",
+  "sv": "Ni bor i ett flerfamiljshus med grannar. Från kl. 21.00 ber vi om tystnad, även på terrassen.",
+  "hu": "Társasházban laknak, szomszédokkal. 21:00 órától kérjük a csendet, a teraszon is.",
+  "da": "I bor i en etageejendom med naboer. Fra kl. 21.00 beder vi om ro, også på terrassen.",
+  "fi": "Asutte kerrostalossa naapureiden kanssa. Klo 21.00 alkaen pyydämme hiljaisuutta, myös terassilla."
+ }
+}

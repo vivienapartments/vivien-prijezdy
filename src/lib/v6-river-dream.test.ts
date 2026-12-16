@@ -1,10 +1,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { visibleSekce } from './guide-data';
+import { aptRecord, maPiny, visibleSekce } from './guide-data';
 import { lokalita } from './lokalita';
 import { textShrnutiZaklad } from './shrnuti';
+import { stayRules } from './texts';
 import { GUIDE_LANGS } from './types';
+import { pravidloProApt } from './v6-pravidla';
 import { aptFromCzechName, parseVivienData } from './vivien-data';
 
 const JAZYKY = [...GUIDE_LANGS];
@@ -84,6 +86,26 @@ KONEC`);
         const webp = soubor.replace(/\.jpg$/i, '.webp');
         expect(fs.existsSync(path.join(process.cwd(), 'public', 'pruvodce', 'v6', webp))).toBe(true);
       }
+    }
+  });
+
+  it('V6 nemá kartu PINů a má vlastní tři pravidla', () => {
+    expect(maPiny('V6')).toBe(false);
+    expect(aptRecord('V6').piny).toBe(false);
+    expect(maPiny('V1')).toBe(true);
+    expect(aptRecord('V1').piny).toBeUndefined();
+    const kola = stayRules.find((r) => r.title.cs === 'Kola');
+    const klid = stayRules.find((r) => r.title.cs === 'Klid večer');
+    const kour = stayRules.find((r) => r.title.cs === 'Kouření');
+    expect(kola && klid && kour?.vic).toBeTruthy();
+    if (!kola || !klid || !kour?.vic) return;
+    expect(pravidloProApt(kola, 'V1').text?.cs).toBe(kola.text?.cs);
+    expect(pravidloProApt(kola, 'V6').text?.cs).toContain('kolárna');
+    expect(pravidloProApt(klid, 'V6').text?.cs).toContain('21:00');
+    expect(pravidloProApt(kour, 'V6').vic?.nadpis.cs).toBe('Kde se kouří');
+    expect(pravidloProApt(kour, 'V6').vic?.text.cs).not.toContain('na zahradě');
+    for (const lang of JAZYKY) {
+      expect(pravidloProApt(kola, 'V6').text?.[lang]?.trim().length).toBeGreaterThan(0);
     }
   });
 

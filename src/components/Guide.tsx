@@ -14,6 +14,7 @@ import {
 } from '@/lib/constants';
 import {
   aptRecord,
+  maPiny,
   nadpisKDomuAVstup,
   visibleKroky,
   visibleSekce,
@@ -37,6 +38,7 @@ import { ukazatPoplatek, ukazatPoplatekVCene, type PoplatekStav } from '@/lib/po
 import { DOTAZ_PREDANI_MS } from '@/lib/pruvodce-majitel';
 import { denPraha } from '@/lib/brana';
 import { lokalita } from '@/lib/lokalita';
+import { pravidloProApt } from '@/lib/v6-pravidla';
 import type { AptId, GuideLang, Prijezd, StayFacts } from '@/lib/types';
 import { APT_IDS } from '@/lib/types';
 import { pruvodceRozbalen, urovenPruvodce, type UrovenPruvodce } from '@/lib/vstup-pruvodce';
@@ -222,7 +224,7 @@ function V6Cesta({
         const veta = k.text ? t(k.text, lang) : '';
         if (!src) return null;
         return (
-          <article key={k.id} className="pv-step">
+          <article key={k.id} className="pv-step pv-step--foto">
             <p className="pv-kicker">{stepLabel(i)}</p>
             <button type="button" className="pv-step__foto" onClick={() => onFoto(src, veta)}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -836,7 +838,9 @@ export function Guide({
         {plocha.overlay ? null : (
           <>
         {plocha.krok}
-        <PinyNahore lang={lang} kody={ziveKody} hotovo={krokyHotove} skrytVyzvu={ubytovan} />
+        {maPiny(apt) ? (
+          <PinyNahore lang={lang} kody={ziveKody} hotovo={krokyHotove} skrytVyzvu={ubytovan} />
+        ) : null}
         {ukazatDokladyRamecek({
           cas: hodnoty.cas,
           zpusob: hodnoty.zpusob,
@@ -1369,37 +1373,40 @@ export function Guide({
                         <div className="pv-flow__card-head">
                           <h2 className="pv-flow__title">{tt(TX.ui.rulesHeading)}</h2>
                         </div>
-                        {TX.stayRules.map((rule) => (
-                          <article key={rule.title.cs} className="pv-rule">
-                            <h3>{tt(rule.title)}</h3>
-                            {rule.odkaz ? (
+                        {TX.stayRules.map((rule) => {
+                          const r = pravidloProApt(rule, apt);
+                          return (
+                          <article key={r.title.cs} className="pv-rule">
+                            <h3>{tt(r.title)}</h3>
+                            {r.odkaz ? (
                               <p>
-                                {tt(rule.odkaz.pred)}{' '}
+                                {tt(r.odkaz.pred)}{' '}
                                 <a
-                                  href={sitePath(rule.odkaz.cesta)}
+                                  href={sitePath(r.odkaz.cesta)}
                                   target="_blank"
                                   rel="noopener noreferrer"
                                 >
-                                  {tt(rule.odkaz.text)}
+                                  {tt(r.odkaz.text)}
                                 </a>
-                                {tt(rule.odkaz.po)}
+                                {tt(r.odkaz.po)}
                               </p>
-                            ) : rule.text ? (
-                              <p>{tt(rule.text)}</p>
+                            ) : r.text ? (
+                              <p>{tt(r.text)}</p>
                             ) : null}
-                            {rule.vic ? (
+                            {r.vic ? (
                               <details className="pv-rule__vic">
                                 <summary>
-                                  <span>{tt(rule.vic.nadpis)}</span>
+                                  <span>{tt(r.vic.nadpis)}</span>
                                   <span className="pv-rule__sipka" aria-hidden="true">
                                     ▾
                                   </span>
                                 </summary>
-                                <p>{tt(rule.vic.text)}</p>
+                                <p>{tt(r.vic.text)}</p>
                               </details>
                             ) : null}
                           </article>
-                        ))}
+                          );
+                        })}
                       </>
                     ) : s.id === 'odjezd' ? (
                       <>

@@ -60,6 +60,8 @@ export interface AptRecord {
   wifi: { ssid: string; zabezpeceni: string; heslo_env?: string };
   navod_na_zahradu?: boolean;
   terasa?: string | null;
+  /** false = průvodce kartu PINů neukáže. Když chybí, PINy se ukazují. */
+  piny?: boolean;
 }
 
 export interface Krok {

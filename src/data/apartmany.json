@@ -95,7 +95,8 @@
       },
       "navod_na_zahradu": false,
       "vstup_do_apartmanu_pres_zahradu": false,
-      "terasa": null
+      "terasa": null,
+      "piny": false
     }
   ],
   "spolecne": {

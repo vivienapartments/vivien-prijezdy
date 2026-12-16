@@ -761,6 +761,22 @@ a.pv-phone.pv-phone--zari:focus-visible {
   height: auto;
 }
 
+/* Jen rozbalená fotka V6. Sbalený nadpis se nemění. Fotka jde přes celou kartu,
+   včetně místa pod číslem kroku. Výška podle obrázku, nic se neořezává. */
+.pv-sbal[open] .pv-step--foto .pv-step__foto {
+  width: calc(100% + 2.3rem + var(--flow-gap, 1rem) + var(--flow-marker, 2.5rem));
+  max-width: none;
+  margin-left: calc(-1.15rem - var(--flow-gap, 1rem) - var(--flow-marker, 2.5rem));
+  margin-right: -1.15rem;
+}
+
+.pv-sbal[open] .pv-step--foto .pv-step__foto img {
+  width: 100%;
+  max-width: none;
+  height: auto;
+  object-fit: contain;
+}
+
 .pv-foto-zvetseni {
   position: fixed;
   inset: 0;

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { maPiny } from '@/lib/guide-data';
 import { t } from '@/lib/i18n';
 import {
   casyDrive,
@@ -14,7 +15,7 @@ import {
 } from '@/lib/okno-pobytu';
 import { CAS_PO_23, VYJEZD_CASTKA, priplatekProCas } from '@/lib/priplatek-prijezd';
 import * as TX from '@/lib/texts';
-import type { GuideLang } from '@/lib/types';
+import { APT_IDS, type AptId, type GuideLang } from '@/lib/types';
 import {
   CAS_PO_20,
   CASY_VYBERU,
@@ -196,6 +197,7 @@ export function VstupHosta({
   apartman = null,
 }: Props) {
   const tt = (map: Parameters<typeof t>[0]) => t(map, lang);
+  const ukazPiny = apartman && (APT_IDS as string[]).includes(apartman) ? maPiny(apartman as AptId) : true;
   const [uprava, setUprava] = useState(false);
   const driveSloty = casyDrive(nejdrive);
   const [cas, setCas] = useState(hodnoty.cas || '14:00');
@@ -354,7 +356,7 @@ export function VstupHosta({
           {!predano && hodnoty.pujcene ? <p className="pv-vstup__pripominka">{tt(VT.vstupPripominkaSpz)}</p> : null}
           <p>{tt(VT.vstupUvod)}</p>
           <ol className="pv-vstup__pravidla">
-            {VT.vstupPravidla.map((veta, i) => (
+            {VT.vstupPravidla.filter((veta) => ukazPiny || !veta.cs.includes('PIN')).map((veta, i) => (
               <li key={veta.cs}>{renderPravidlo(tt(veta), i === 1 || i === 2)}</li>
             ))}
             <li key="vop">
@@ -458,7 +460,7 @@ export function VstupHosta({
           {pokus && !souhlas ? <p className="pv-vstup__chyba">{tt(VT.vstupChybiPravidla)}</p> : null}
           {cteni ? null : (
             <button type="button" className="pv-vstup__ulozit" disabled={cekam} onClick={ulozVse}>
-              {tt(VT.vstupUlozitPiny)}
+              {tt(ukazPiny ? VT.vstupUlozitPiny : VT.vstupUlozit)}
             </button>
           )}
           <ul className="pv-vstup__zamky">

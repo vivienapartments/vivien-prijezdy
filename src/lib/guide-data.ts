@@ -20,6 +20,11 @@ export function aptRecord(apt: AptId): AptRecord {
   return apartmany.find((a) => a.id === apt) ?? apartmany[0];
 }
 
+/** Jeden přepínač v datech apartmánu. V1–V5 ho nemají, PINy se dál ukazují. */
+export function maPiny(apt: AptId): boolean {
+  return aptRecord(apt).piny !== false;
+}
+
 export function visibleSekce(apt: AptId, prijezd: Prijezd | null): Sekce[] {
   if (!prijezd) return [];
   // pesky-parkoviste-dum je sloučené do prijezd-k-domu (Prompt 64).
