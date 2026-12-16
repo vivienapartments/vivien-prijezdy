@@ -425,6 +425,8 @@
   grid-template-columns: var(--flow-marker) minmax(0, 1fr);
   gap: var(--flow-gap);
   align-items: start;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .pv-flow__marker {
@@ -737,17 +739,26 @@ a.pv-phone.pv-phone--zari:focus-visible {
 .pv-step img {
   display: block;
   width: 100%;
+  max-width: 100%;
   height: auto;
 }
 
 .pv-step__foto {
   display: block;
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   margin: 0;
   padding: 0;
   border: 0;
   background: none;
   cursor: zoom-in;
+}
+
+.pv-step__foto img {
+  width: 100%;
+  max-width: 100%;
+  height: auto;
 }
 
 .pv-foto-zvetseni {
@@ -1079,6 +1090,13 @@ a.pv-phone.pv-phone--zari:focus-visible {
   color: var(--color-gold);
   opacity: 0.9;
   pointer-events: none;
+}
+
+.pv-navcta__label,
+.pv-navcta__addr,
+.pv-navcta__hint {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .pv-navcta__label {
@@ -1515,6 +1533,8 @@ a.pv-phone.pv-phone--zari:focus-visible {
   align-items: flex-start;
   justify-content: space-between;
   gap: 0.6rem;
+  max-width: 100%;
+  min-width: 0;
   padding: 0.15rem 0 0.35rem;
   cursor: pointer;
   list-style: none;
