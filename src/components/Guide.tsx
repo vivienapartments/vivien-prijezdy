@@ -4,12 +4,9 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import QRCode from 'qrcode';
 import {
   HOUSE_ADDRESS,
-  HOUSE_GOOGLE_URL,
   NIKOL_PHONE,
   PARKING_ADDRESS,
   PARKING_DISTANCE,
-  PARKING_DRIVE_GOOGLE_URL,
-  WALK_BACK_GOOGLE_URL,
   WIFI_GARDEN_SSID,
 } from '@/lib/constants';
 import {
@@ -37,8 +34,9 @@ import * as TX from '@/lib/texts';
 import { ukazatPoplatek, ukazatPoplatekVCene, type PoplatekStav } from '@/lib/poplatek';
 import { DOTAZ_PREDANI_MS } from '@/lib/pruvodce-majitel';
 import { denPraha } from '@/lib/brana';
-import { lokalita, V6_NAV_PESKY, V6_NAV_ZASTAVKA } from '@/lib/lokalita';
+import { appleProDruh, googleProDruh, jeIosKlient, type NavDruh } from '@/lib/mapy-odkaz';
 import navTexty from '@/data/navigace-texty.json';
+import appleMapy from '@/data/apple-mapy-texty.json';
 import { pravidloProApt } from '@/lib/v6-pravidla';
 import type { AptId, GuideLang, Prijezd, StayFacts } from '@/lib/types';
 import { APT_IDS } from '@/lib/types';
@@ -209,19 +207,27 @@ function sZastavkou(text: string): ReactNode {
 }
 
 function NavTlacitko({
-  href,
+  druh,
+  lang,
   nadpis,
   veta,
   pod,
   cil,
 }: {
-  href: string;
+  druh: NavDruh;
+  lang: GuideLang;
   nadpis: string;
   veta: string;
   pod: string;
   /** Druhý řádek tlačítka. Když chybí, vezme se zbytek nadpisu za slovem navigaci. */
   cil?: string;
 }) {
+  const [ios, setIos] = useState(false);
+  useEffect(() => {
+    setIos(jeIosKlient(navigator.userAgent, navigator.maxTouchPoints || 0));
+  }, []);
+  const google = googleProDruh(druh);
+  const href = ios ? appleProDruh(druh) : google;
   const rozdelene = cil ? { akce: nadpis, misto: cil } : rozdelNavigaci(nadpis);
   return (
     <div className="pv-navbalik">
@@ -235,6 +241,11 @@ function NavTlacitko({
           <NavSipka />
         </span>
       </a>
+      {ios ? (
+        <a className="pv-link pv-navcta__google" href={google} target="_blank" rel="noopener noreferrer">
+          {t(appleMapy.nav_otevrit_google, lang)}
+        </a>
+      ) : null}
       {pod ? <p className="pv-navcta__pod">{sZastavkou(pod)}</p> : null}
     </div>
   );
@@ -284,7 +295,7 @@ function V6Cesta({
   kroky,
   lang,
   nadpis,
-  navigace,
+  druh,
   popisekTlacitka,
   vetaTlacitka,
   podTlacitkem,
@@ -294,7 +305,7 @@ function V6Cesta({
   kroky: { id: string; foto?: string | null; text?: Record<string, string> }[];
   lang: GuideLang;
   nadpis: string;
-  navigace: string | null;
+  druh: NavDruh | null;
   popisekTlacitka: string;
   vetaTlacitka: string;
   podTlacitkem: string;
@@ -302,9 +313,10 @@ function V6Cesta({
   onFoto: (src: string, alt: string) => void;
 }) {
   const uvod = kroky.find((k) => k.id === 'uvod');
-  const tlacitko = navigace ? (
+  const tlacitko = druh ? (
     <NavTlacitko
-      href={navigace}
+      druh={druh}
+      lang={lang}
       nadpis={popisekTlacitka}
       veta={vetaTlacitka}
       pod={nejdrivTlacitko ? '' : podTlacitkem}
@@ -338,7 +350,8 @@ function V6Pesky({
       <h3 className="pv-podnadpis">{t(navTexty.v6_pesky_bus_nadpis, lang)}</h3>
       <p className="pv-hub__lead">{sZastavkou(t(navTexty.v6_pesky_bus_text, lang))}</p>
       <NavTlacitko
-        href={V6_NAV_ZASTAVKA}
+        druh="v6-mhd"
+        lang={lang}
         nadpis={t(navTexty.nav_zastavka_kratke, lang)}
         cil={t(navTexty.nav_zastavka_druhy_radek, lang)}
         veta=""
@@ -347,7 +360,8 @@ function V6Pesky({
       <h3 className="pv-podnadpis">{t(navTexty.v6_pesky_dum_nadpis, lang)}</h3>
       <p className="pv-hub__lead">{sZastavkou(t(navTexty.v6_pesky_dum_text, lang))}</p>
       <NavTlacitko
-        href={V6_NAV_PESKY}
+        druh="v6-pesky"
+        lang={lang}
         nadpis={t(navTexty.nav_pesky_k_domu, lang)}
         veta={t(navTexty.nav_pod_tlacitkem, lang)}
         pod={t(navTexty.tip_v6_pesky, lang)}
@@ -358,8 +372,18 @@ function V6Pesky({
   );
 }
 
-function NavParkovani({ nadpis, veta, pod }: { nadpis: string; veta: string; pod: string }) {
-  return <NavTlacitko href={PARKING_DRIVE_GOOGLE_URL} nadpis={nadpis} veta={veta} pod={pod} />;
+function NavParkovani({
+  lang,
+  nadpis,
+  veta,
+  pod,
+}: {
+  lang: GuideLang;
+  nadpis: string;
+  veta: string;
+  pod: string;
+}) {
+  return <NavTlacitko druh="park-auto" lang={lang} nadpis={nadpis} veta={veta} pod={pod} />;
 }
 
 function Klic() {
@@ -621,7 +645,6 @@ export function Guide({
     uroven === 'pesky' ? 'pesky' : uroven === 'auto' || uroven === 'cele' ? 'auto' : null;
   const prijezdSekci = vstup ? zUrovne : zUrovne ?? prijezd;
   const aptRec = useMemo(() => aptRecord(apt), [apt]);
-  const misto = lokalita(apt);
   const [velkeFoto, setVelkeFoto] = useState<{ src: string; alt: string } | null>(null);
   const sections = useMemo(
     () => visibleSekce(apt, prijezdSekci).filter((s) => s.id !== 'zadost-o-parkovani'),
@@ -1175,7 +1198,7 @@ export function Guide({
                         kroky={kroky}
                         lang={lang}
                         nadpis={nadpisSekce}
-                        navigace={s.id === 'parkovani-v6' ? misto.navigaceParkovani : null}
+                        druh={s.id === 'parkovani-v6' ? 'v6-auto' : null}
                         popisekTlacitka={t(navTexty.nav_stani_151, lang)}
                         vetaTlacitka={t(navTexty.nav_pod_tlacitkem, lang)}
                         podTlacitkem={s.id === 'parkovani-v6' ? t(navTexty.tip_v6_autem, lang) : ''}
@@ -1204,6 +1227,7 @@ export function Guide({
                           </article>
                         ))}
                         <NavParkovani
+                          lang={lang}
                           nadpis={t(navTexty.nav_parkoviste, lang)}
                           veta={t(navTexty.nav_pod_tlacitkem, lang)}
                           pod={`${PARKING_ADDRESS}, České Budějovice`}
@@ -1218,7 +1242,8 @@ export function Guide({
                         </div>
                         {prijezdSekci === 'auto' ? (
                           <NavTlacitko
-                            href={WALK_BACK_GOOGLE_URL}
+                            druh="z-parkoviste"
+                            lang={lang}
                             nadpis={t(navTexty.nav_pesky_k_domu, lang)}
                             veta={t(navTexty.nav_pod_tlacitkem, lang)}
                             pod={`${PARKING_DISTANCE.meters} m · ${PARKING_DISTANCE.minutes} ${tt(TX.ui.minWalk)}. ${HOUSE_ADDRESS}`}
@@ -1226,7 +1251,8 @@ export function Guide({
                         ) : null}
                         {prijezdSekci === 'pesky' ? (
                           <NavTlacitko
-                            href={HOUSE_GOOGLE_URL}
+                            druh="k-domu"
+                            lang={lang}
                             nadpis={t(navTexty.nav_k_domu, lang)}
                             veta={t(navTexty.nav_pod_tlacitkem, lang)}
                             pod={HOUSE_ADDRESS}
@@ -1284,6 +1310,7 @@ export function Guide({
                           </h2>
                         </div>
                         <NavParkovani
+                          lang={lang}
                           nadpis={t(navTexty.nav_parkoviste, lang)}
                           veta={t(navTexty.nav_pod_tlacitkem, lang)}
                           pod={`${PARKING_ADDRESS}, České Budějovice`}
