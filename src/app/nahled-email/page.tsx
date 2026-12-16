@@ -6,7 +6,7 @@ import { htmlEmailuHostovi, predmetZpravy } from '@/lib/email-zprava';
 import { textSouhrnu, zpravaOdjezdu } from '@/lib/odjezd';
 import { sestavDnesek, textRano, textZmenyPoradi, type HostDne } from '@/lib/dnesek';
 import { textCasNeznamy, textHodinuPred } from '@/lib/prijezd-upozorneni';
-import { GUIDE_LANGS, type GuideLang } from '@/lib/types';
+import { GUIDE_LANGS, type AptId, type GuideLang } from '@/lib/types';
 import { zpravaNedojezdu } from '@/lib/whatsapp-zprava';
 import { NahledEmail } from './NahledEmail';
 
@@ -162,9 +162,11 @@ export default async function NahledEmailPage({ searchParams }: Props) {
   const podpis = readFileSync(path.join(process.cwd(), 'assets', 'email', 'logo-podpis.png'));
   const langRaw = jeden(q.lang) || 'cs';
   const lang: GuideLang = GUIDE_LANGS.includes(langRaw as GuideLang) ? (langRaw as GuideLang) : 'cs';
+  const aptRaw = jeden(q.apt) || 'V1';
+  const apt: AptId = aptRaw === 'V2' || aptRaw === 'V3' || aptRaw === 'V4' || aptRaw === 'V5' || aptRaw === 'V6' ? aptRaw : 'V1';
   const { html } = buildGuestEmail({
     lang,
-    apt: 'V1',
+    apt,
     prijezd: denVPraze(0),
     odjezd: denVPraze(2),
     noci: 2,

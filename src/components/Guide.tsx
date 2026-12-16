@@ -73,6 +73,7 @@ function SbalenaSekce({
   vychoziOtevreno,
   nadpis,
   veta = '',
+  vetaJenSbalena = false,
   aliasIds = [],
   expandLabel,
   collapseLabel,
@@ -83,6 +84,8 @@ function SbalenaSekce({
   vychoziOtevreno: boolean;
   nadpis: string;
   veta?: string;
+  /** Věta je ve sbaleném nadpisu. Po otevření zůstane jen v těle sekce. */
+  vetaJenSbalena?: boolean;
   /** Staré kotvy (#pv-…) otevřou tutéž dlaždici. */
   aliasIds?: string[];
   expandLabel: string;
@@ -132,7 +135,7 @@ function SbalenaSekce({
 
   return (
     <details
-      className="pv-sbal"
+      className={vetaJenSbalena ? 'pv-sbal pv-sbal--veta-jen' : 'pv-sbal'}
       open={otevreno}
       onToggle={(e) => {
         const next = e.currentTarget.open;
@@ -210,24 +213,27 @@ function NavTlacitko({
   nadpis,
   veta,
   pod,
+  cil,
 }: {
   href: string;
   nadpis: string;
   veta: string;
   pod: string;
+  /** Druhý řádek tlačítka. Když chybí, vezme se zbytek nadpisu za slovem navigaci. */
+  cil?: string;
 }) {
-  const { akce, misto } = rozdelNavigaci(nadpis);
+  const rozdelene = cil ? { akce: nadpis, misto: cil } : rozdelNavigaci(nadpis);
   return (
     <div className="pv-navbalik">
       <a className="pv-navcta" href={href} target="_blank" rel="noopener noreferrer">
-        <span className="pv-navcta__hlavicka">
-          <span className="pv-navcta__nazev">{sZastavkou(akce)}</span>
-          <span className="pv-navcta__ikona">
-            <NavSipka />
-          </span>
+        <span className="pv-navcta__text">
+          <span className="pv-navcta__nazev">{sZastavkou(rozdelene.akce)}</span>
+          {rozdelene.misto ? <span className="pv-navcta__cil">{sZastavkou(rozdelene.misto)}</span> : null}
+          {veta ? <span className="pv-navcta__veta">{sZastavkou(veta)}</span> : null}
         </span>
-        {misto ? <span className="pv-navcta__cil">{sZastavkou(misto)}</span> : null}
-        <span className="pv-navcta__veta">{sZastavkou(veta)}</span>
+        <span className="pv-navcta__ikona">
+          <NavSipka />
+        </span>
       </a>
       {pod ? <p className="pv-navcta__pod">{sZastavkou(pod)}</p> : null}
     </div>
@@ -277,7 +283,6 @@ function V6KrokyTrasy({
 function V6Cesta({
   kroky,
   lang,
-  displayNum,
   nadpis,
   navigace,
   popisekTlacitka,
@@ -288,7 +293,6 @@ function V6Cesta({
 }: {
   kroky: { id: string; foto?: string | null; text?: Record<string, string> }[];
   lang: GuideLang;
-  displayNum: number;
   nadpis: string;
   navigace: string | null;
   popisekTlacitka: string;
@@ -309,9 +313,7 @@ function V6Cesta({
   return (
     <>
       <div className="pv-flow__card-head">
-        <h2 className="pv-flow__title">
-          {displayNum}. {nadpis}
-        </h2>
+        <h2 className="pv-flow__title">{nadpis}</h2>
       </div>
       {nejdrivTlacitko ? tlacitko : null}
       {uvod?.text ? <p className="pv-hub__lead">{sZastavkou(t(uvod.text, lang))}</p> : null}
@@ -333,21 +335,24 @@ function V6Pesky({
 }) {
   return (
     <>
-      <h3 className="pv-podnadpis">{t(navTexty.v6_pesky_na_zastavku, lang)}</h3>
+      <h3 className="pv-podnadpis">{t(navTexty.v6_pesky_bus_nadpis, lang)}</h3>
+      <p className="pv-hub__lead">{sZastavkou(t(navTexty.v6_pesky_bus_text, lang))}</p>
       <NavTlacitko
         href={V6_NAV_ZASTAVKA}
-        nadpis={t(navTexty.nav_zastavka, lang)}
-        veta={t(navTexty.nav_zastavka_pod, lang)}
+        nadpis={t(navTexty.nav_zastavka_kratke, lang)}
+        cil={t(navTexty.nav_zastavka_druhy_radek, lang)}
+        veta=""
         pod=""
       />
-      <h3 className="pv-podnadpis">{t(navTexty.v6_pesky_ze_zastavky, lang)}</h3>
+      <h3 className="pv-podnadpis">{t(navTexty.v6_pesky_dum_nadpis, lang)}</h3>
+      <p className="pv-hub__lead">{sZastavkou(t(navTexty.v6_pesky_dum_text, lang))}</p>
       <NavTlacitko
         href={V6_NAV_PESKY}
         nadpis={t(navTexty.nav_pesky_k_domu, lang)}
         veta={t(navTexty.nav_pod_tlacitkem, lang)}
         pod={t(navTexty.tip_v6_pesky, lang)}
       />
-      <h3 className="pv-podnadpis">{t(navTexty.v6_pesky_fotky, lang)}</h3>
+      <p className="pv-predel">{t(navTexty.v6_pesky_fotky, lang)}</p>
       <V6KrokyTrasy kroky={kroky} lang={lang} onFoto={onFoto} />
     </>
   );
@@ -764,17 +769,13 @@ export function Guide({
   /** Bez vyplněných kroků není Faktura v ose. Ukázat ji nad vstupem, ať funguje #faktura. */
   const fakturaPredKroky = kreslene.length === 0;
 
-  const renderFakturaDlazdice = (sCislem: number | null) => (
+  const renderFakturaDlazdice = () => (
     <SbalenaSekce
       id="faktura-hosta"
       rezervace={rezervace}
       vychoziOtevreno={false}
       aliasIds={['faktura']}
-      nadpis={
-        sCislem == null
-          ? textPrani(FAKTURA_NADPIS, lang)
-          : `${sCislem}. ${textPrani(FAKTURA_NADPIS, lang)}`
-      }
+      nadpis={textPrani(FAKTURA_NADPIS, lang)}
       veta={textPrani(FAKTURA_VETA_SBALENA, lang)}
       expandLabel={tt(TX.ui.expandSection)}
       collapseLabel={tt(TX.ui.collapseSection)}
@@ -797,14 +798,14 @@ export function Guide({
           <summary>
             <span className="pv-sbal__text">
               <span className="pv-sbal__nadpis">
-                {num}. {tt(TX.tipyNaWebu.title)}
+                {tt(TX.tipyNaWebu.title)}
               </span>
               <span className="pv-sbal__veta">{tt(TX.tipyNaWebu.lead)}</span>
             </span>
           </summary>
         <div className="pv-flow__card-head">
           <h2 className="pv-flow__title">
-            {num}. {tt(TX.tipyNaWebu.title)}
+            {tt(TX.tipyNaWebu.title)}
           </h2>
         </div>
         <p className="pv-hub__lead">{tt(TX.tipyNaWebu.lead)}</p>
@@ -951,7 +952,7 @@ export function Guide({
         ) : null}
         {fakturaPredKroky ? (
           <div id="pv-faktura-hosta" className="pv-faktura-pred" lang={lang}>
-            {renderFakturaDlazdice(null)}
+            {renderFakturaDlazdice()}
           </div>
         ) : null}
         {ubytovan || ziveKody ? (
@@ -1080,7 +1081,7 @@ export function Guide({
                         id="prani-hosta"
                         rezervace={rezervace}
                         vychoziOtevreno={praniOtevrit}
-                        nadpis={`${displayNum}. ${textPrani(PRANI_NADPIS, lang)}`}
+                        nadpis={textPrani(PRANI_NADPIS, lang)}
                         veta={textPrani(PRANI_VETA_SBALENA, lang)}
                         expandLabel={tt(TX.ui.expandSection)}
                         collapseLabel={tt(TX.ui.collapseSection)}
@@ -1115,7 +1116,7 @@ export function Guide({
                     <div className="pv-flow__marker" aria-hidden="true">
                       <span className="pv-flow__num">{displayNum}</span>
                     </div>
-                    <div className="pv-flow__card">{renderFakturaDlazdice(displayNum)}</div>
+                    <div className="pv-flow__card">{renderFakturaDlazdice()}</div>
                   </li>,
                 ];
               }
@@ -1137,7 +1138,7 @@ export function Guide({
                   : s.id === 'pesky-v6'
                     ? t(navTexty.v6_nadpis_pesky, lang)
                     : sectionNavLabel(s, lang);
-              const nadpisSCislem = s.id === 'pesky-v6' ? nadpisSekce : `${displayNum}. ${nadpisSekce}`;
+              const nadpisSCislem = nadpisSekce;
               const sectionLi = (
                 <li
                   key={s.id}
@@ -1153,6 +1154,12 @@ export function Guide({
                       rezervace={rezervace}
                       vychoziOtevreno={vychoziOtevreno}
                       nadpis={nadpisSCislem}
+                      veta={
+                        s.id === 'cesta-do-bytu-v6' && kroky[0]?.text
+                          ? t(kroky[0].text, lang)
+                          : ''
+                      }
+                      vetaJenSbalena={s.id === 'cesta-do-bytu-v6'}
                       aliasIds={s.id === 'prijezd-k-domu' ? ALIAS_K_DOMU : undefined}
                       expandLabel={tt(TX.ui.expandSection)}
                       collapseLabel={tt(TX.ui.collapseSection)}
@@ -1167,7 +1174,6 @@ export function Guide({
                       <V6Cesta
                         kroky={kroky}
                         lang={lang}
-                        displayNum={displayNum}
                         nadpis={nadpisSekce}
                         navigace={s.id === 'parkovani-v6' ? misto.navigaceParkovani : null}
                         popisekTlacitka={t(navTexty.nav_stani_151, lang)}
@@ -1184,7 +1190,7 @@ export function Guide({
                       <>
                         {kroky.map((k) => (
                           <article key={k.id} className="pv-step">
-                            <p className="pv-kicker">{displayNum}. {tt(TX.SECTION_NAV['zadost-o-parkovani'])}</p>
+                            <p className="pv-kicker">{tt(TX.SECTION_NAV['zadost-o-parkovani'])}</p>
                             <h2>{tt(s.nadpis)}</h2>
                             <p>{renderPhoneText(tt(k.text))}</p>
                             {k.body?.length ? (
@@ -1207,7 +1213,7 @@ export function Guide({
                       <>
                         <div className="pv-flow__card-head">
                           <h2 className="pv-flow__title">
-                            {displayNum}. {nadpisSekce}
+                            {nadpisSekce}
                           </h2>
                         </div>
                         {prijezdSekci === 'auto' ? (
@@ -1274,7 +1280,7 @@ export function Guide({
                       <>
                         <div className="pv-flow__card-head">
                           <h2 className="pv-flow__title">
-                            {displayNum}. {sectionNavLabel(s, lang)}
+                            {sectionNavLabel(s, lang)}
                           </h2>
                         </div>
                         <NavParkovani
@@ -1317,7 +1323,7 @@ export function Guide({
                       <>
                         <div className="pv-flow__card-head">
                           <h2 className="pv-flow__title">
-                            {displayNum}. {sectionNavLabel(s, lang)}
+                            {sectionNavLabel(s, lang)}
                           </h2>
                         </div>
                         {kroky.map((k, i) => {
@@ -1355,7 +1361,7 @@ export function Guide({
                       <>
                         <div className="pv-flow__card-head">
                           <h2 className="pv-flow__title">
-                            {displayNum}. {sectionNavLabel(s, lang)}
+                            {sectionNavLabel(s, lang)}
                           </h2>
                         </div>
                         <p className="pv-hub__lead">{tt(popisky['nad_nadpisem'])}</p>
@@ -1502,7 +1508,7 @@ export function Guide({
                       <>
                         <div className="pv-flow__card-head">
                           <h2 className="pv-flow__title">
-                            {displayNum}. {sectionNavLabel(s, lang)}
+                            {sectionNavLabel(s, lang)}
                           </h2>
                         </div>
                         <p>{tt(TX.odjezdTextL)}</p>
@@ -1538,7 +1544,7 @@ export function Guide({
                       <>
                         <div className="pv-flow__card-head">
                           <h2 className="pv-flow__title">
-                            {displayNum}. {sectionNavLabel(s, lang)}
+                            {sectionNavLabel(s, lang)}
                           </h2>
                         </div>
                         {kroky.map((k, i) => {

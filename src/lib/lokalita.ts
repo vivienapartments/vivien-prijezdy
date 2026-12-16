@@ -15,6 +15,9 @@ export const V6_PARK_LON = 14.467438;
 export const V6_NAV_ZASTAVKA =
   'https://www.google.com/maps/dir/?api=1&destination=KOH-I-NOOR+-+U+Vod%C3%A1rny,+%C4%8Cesk%C3%A9+Bud%C4%9Bjovice&travelmode=transit';
 export const V6_NAV_PESKY = `https://www.google.com/maps/dir/?api=1&destination=${V6_DUM_LAT},${V6_DUM_LON}&travelmode=walking`;
+/** 89G. Průjezdní bod na Volejbalistů před domem, ať Google nevede přes most se zákazem vjezdu. */
+export const V6_NAV_AUTEM =
+  'https://www.google.com/maps/dir/?api=1&destination=48.969213,14.467438&waypoints=48.970390,14.467506&travelmode=driving';
 
 export type Lokalita = {
   adresaDomu: string;
@@ -35,7 +38,7 @@ export function lokalita(apt: string | null | undefined): Lokalita {
       adresaDomu: 'Volejbalistů 1782/7, České Budějovice',
       navigaceDum: `https://www.google.com/maps/dir/?api=1&destination=${V6_DUM_LAT},${V6_DUM_LON}`,
       adresaParkovani: 'Volejbalistů, místo č. 151',
-      navigaceParkovani: `https://www.google.com/maps/dir/?api=1&destination=${V6_PARK_LAT},${V6_PARK_LON}&travelmode=driving`,
+      navigaceParkovani: V6_NAV_AUTEM,
       brana: false,
     };
   }

@@ -2,7 +2,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { aptRecord, maPiny, visibleSekce } from './guide-data';
-import { lokalita, V6_NAV_PESKY, V6_NAV_ZASTAVKA } from './lokalita';
+import { buildGuestEmail } from './email-host';
+import { lokalita, V6_NAV_AUTEM, V6_NAV_PESKY, V6_NAV_ZASTAVKA } from './lokalita';
+import navTexty from '@/data/navigace-texty.json';
 import { textShrnutiZaklad } from './shrnuti';
 import { stayRules } from './texts';
 import { GUIDE_LANGS } from './types';
@@ -157,7 +159,35 @@ KONEC`);
     const misto = lokalita('V6');
     expect(misto.brana).toBe(false);
     expect(misto.navigaceDum).toContain('48.969502,14.467549');
-    expect(misto.navigaceParkovani).toContain('48.969213,14.467438');
+    expect(misto.navigaceParkovani).toBe(V6_NAV_AUTEM);
+    expect(V6_NAV_AUTEM).toContain('waypoints=48.970390,14.467506');
     expect(lokalita('V1').brana).toBe(true);
+    expect(navTexty.tip_v6_autem.cs).toContain('zákaz vjezdu');
+    expect(navTexty.nav_zastavka_kratke.de).toBe('Navigation zur Haltestelle starten');
+    expect(navTexty.v6_pesky_bus_nadpis.cs).toBe('Autobusem na zastávku');
+  });
+
+  it('mail V6 nemá větu o PINech a River Dream je jen jednou', () => {
+    const vstup = {
+      lang: 'cs' as const,
+      prijezd: '2026-12-20',
+      odjezd: '2026-12-22',
+      noci: 2,
+      osob: 2,
+      osloveni: null,
+      jmeno: 'Anna',
+      guideUrl: 'http://127.0.0.1:3000/x',
+      intendedTo: 'host@example.com',
+    };
+    const v6 = buildGuestEmail({ ...vstup, apt: 'V6' });
+    expect(v6.html).toContain('malá rodinná firma');
+    expect(v6.html).not.toContain('pak dostanete PINy');
+    expect(v6.html).not.toContain('vstupní PINy');
+    expect(v6.html.match(/River Dream/g)).toEqual(['River Dream']);
+    expect(v6.text).not.toContain('vstupní PINy');
+    const v1 = buildGuestEmail({ ...vstup, apt: 'V1' });
+    expect(v1.html).toContain('malý rodinný dům');
+    expect(v1.html).toContain('vstupní PINy');
+    expect(v1.html).toContain('Jemná harmonie');
   });
 });

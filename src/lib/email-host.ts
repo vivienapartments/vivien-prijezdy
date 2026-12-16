@@ -1,5 +1,6 @@
 import nodemailer from 'nodemailer';
 import apartmanyJson from '@/data/apartmany.json';
+import dumV6Json from '@/data/v6-email-dum.json';
 import { ceskyVokativ, narodnostKod } from './osloveni';
 import type { GuideSecrets } from './secrets';
 import { GUIDE_LANGS, type AptId, type GuideLang, type LText } from './types';
@@ -36,7 +37,9 @@ export const LOGO_CID = 'vivien-logo';
 export const PODPIS_CID = 'vivien-podpis';
 export const PODPIS_WIDTH = 180;
 
-type AptRow = { id: AptId; nazev: { cs: string; en: string } };
+type AptRow = { id: AptId; nazev: { cs: string; en: string }; piny?: boolean };
+
+const dumV6L = dumV6Json as LText;
 
 const apartmany = (apartmanyJson as { apartmany: AptRow[] }).apartmany;
 
@@ -607,13 +610,16 @@ export function buildGuestEmail(input: GuestEmailInput): { subject: string; html
 
   const nameCs = apt.nazev.cs;
   const nameEn = apt.nazev.en;
+  const stejnyNazev = nameCs.trim() === nameEn.trim();
   const nameHtml =
-    lang === 'cs'
+    lang === 'cs' && !stejnyNazev
       ? `<div style="font-family:${serif};font-size:22px;line-height:1.35;color:#f5efe3;${lom}">${escapeHtml(nameCs)}</div>
          <div style="font-family:${serif};font-size:18px;line-height:1.35;color:#c9a84c;margin-top:4px;${lom}">${escapeHtml(nameEn)}</div>`
-      : `<div style="font-family:${serif};font-size:22px;line-height:1.35;color:#f5efe3;${lom}">${escapeHtml(nameEn)}</div>`;
+      : `<div style="font-family:${serif};font-size:22px;line-height:1.35;color:#f5efe3;${lom}">${escapeHtml(lang === 'cs' ? nameCs : nameEn)}</div>`;
 
-  const nameText = lang === 'cs' ? `${nameCs}\n${nameEn}` : nameEn;
+  const nameText = lang === 'cs' && !stejnyNazev ? `${nameCs}\n${nameEn}` : lang === 'cs' ? nameCs : nameEn;
+  const bezPinu = apt.piny === false;
+  const dumVeta = bezPinu ? t(dumV6L, lang) : t(dumNovaL, lang);
   const cta = ctaHtml({
     href: input.guideUrl,
     label: t(openGuideL, lang),
@@ -667,7 +673,10 @@ export function buildGuestEmail(input: GuestEmailInput): { subject: string; html
       : `<tr><td style="padding:0 0 18px;font-family:${serif};font-size:17px;line-height:1.55;color:#e8dfc8;">
                   <div lang="${escapeAttr(lang)}" style="${sazbaMobil}">${escapeHtml(t(uvodNovaL, lang))}</div>
                 </td></tr>
-                <tr>
+                ${
+                  bezPinu
+                    ? ''
+                    : `<tr>
                   <td style="padding:0 0 18px;">
                     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="width:100%;max-width:100%;border-collapse:separate;border-radius:14px;overflow:hidden;">
                       <tr>
@@ -677,14 +686,15 @@ export function buildGuestEmail(input: GuestEmailInput): { subject: string; html
                       </tr>
                     </table>
                   </td>
-                </tr>
+                </tr>`
+                }
                 <tr>
                   <td align="center" style="padding:4px 0 22px;">
                     ${cta}
                   </td>
                 </tr>
                 ${oknoRadek}
-                <tr><td lang="${escapeAttr(lang)}" style="padding:0 0 16px;font-family:${serif};font-size:17px;line-height:1.55;color:#e8dfc8;${sazbaMobil}">${escapeHtml(t(dumNovaL, lang))}</td></tr>
+                <tr><td lang="${escapeAttr(lang)}" style="padding:0 0 16px;font-family:${serif};font-size:17px;line-height:1.55;color:#e8dfc8;${sazbaMobil}">${escapeHtml(dumVeta)}</td></tr>
                 <tr><td lang="${escapeAttr(lang)}" style="padding:0 0 22px;font-family:${serif};font-size:17px;line-height:1.55;color:#e8dfc8;${sazbaMobil}">${withTimes(escapeHtml(t(checkinNovaL, lang)))}</td></tr>
                 ${pobyt}`;
 
@@ -839,14 +849,13 @@ export function buildGuestEmail(input: GuestEmailInput): { subject: string; html
           '',
           t(uvodNovaL, lang),
           '',
-          t(duleziteNovaL, lang),
-          '',
+          ...(bezPinu ? [] : [t(duleziteNovaL, lang), '']),
           `${t(openGuideL, lang)}: ${input.guideUrl}`,
           '',
           vetaEmailu(lang),
           `${tlacitkoEmailu(lang)}: ${odkazSekce(input.guideUrl)}`,
           '',
-          t(dumNovaL, lang),
+          dumVeta,
           '',
           t(checkinNovaL, lang),
           '',
