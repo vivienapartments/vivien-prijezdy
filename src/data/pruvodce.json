@@ -1367,20 +1367,20 @@
           "id": "b2_vchod-2",
           "foto": "fotky/v6/06-dum-vchod.webp",
           "text": {
-            "cs": "Vchod: tmavé dveře vlevo od schránek. Tady se v domluvený čas potkáme.",
-            "en": "Entrance: the dark door to the left of the mailboxes. This is where we meet at the agreed time.",
-            "de": "Eingang: die dunkle Tür links von den Briefkästen. Hier treffen wir uns zur vereinbarten Zeit.",
-            "pl": "Wejście: ciemne drzwi na lewo od skrzynek pocztowych. Tutaj spotkamy się o umówionej godzinie.",
-            "uk": "Вхід: темні двері ліворуч від поштових скриньок. Тут ми зустрінемося в домовлений час.",
-            "zh-Hant": "入口：信箱左側的深色門。我們會在約定時間在這裡見面。",
-            "es": "Entrada: la puerta oscura a la izquierda de los buzones. Aquí nos veremos a la hora acordada.",
-            "fr": "Entrée : la porte sombre à gauche des boîtes aux lettres. C’est ici que nous nous retrouvons à l’heure convenue.",
-            "it": "Ingresso: la porta scura a sinistra delle cassette postali. Qui ci vediamo all’orario concordato.",
-            "pt": "Entrada: a porta escura à esquerda das caixas de correio. É aqui que nos encontramos à hora combinada.",
-            "sv": "Entré: den mörka dörren till vänster om brevlådorna. Här ses vi vid den avtalade tiden.",
-            "hu": "Bejárat: a sötét ajtó a postaládáktól balra. Itt találkozunk a megbeszélt időpontban.",
-            "da": "Indgang: den mørke dør til venstre for postkasserne. Her mødes vi på det aftalte tidspunkt.",
-            "fi": "Sisäänkäynti: tumma ovi postilaatikoiden vasemmalla puolella. Tässä tapaamme sovittuna aikana."
+            "cs": "Vchod: dveře vlevo vedle schránek.",
+            "en": "Entrance: the door on the left, next to the mailboxes.",
+            "de": "Eingang: die Tür links neben den Briefkästen.",
+            "pl": "Wejście: drzwi po lewej stronie obok skrzynek pocztowych.",
+            "uk": "Вхід: двері ліворуч біля поштових скриньок.",
+            "zh-Hant": "入口：信箱旁左側的門。",
+            "es": "Entrada: la puerta de la izquierda, junto a los buzones.",
+            "fr": "Entrée : la porte à gauche, à côté des boîtes aux lettres.",
+            "it": "Ingresso: la porta a sinistra, accanto alle cassette postali.",
+            "pt": "Entrada: a porta à esquerda, ao lado das caixas de correio.",
+            "sv": "Entré: dörren till vänster, bredvid brevlådorna.",
+            "hu": "Bejárat: a bal oldali ajtó a postaládák mellett.",
+            "da": "Indgang: døren til venstre ved siden af postkasserne.",
+            "fi": "Sisäänkäynti: vasemmanpuoleinen ovi postilaatikoiden vieressä."
           }
         }
       ]
@@ -1454,20 +1454,20 @@
           "id": "c1_trasa_pesky-1",
           "foto": "fotky/v6/08a-pesky-mapa.webp",
           "text": {
-            "cs": "Ze zastávky KOH-I-NOOR – U Vodárny je to k nám pár minut pěšky: přes most přes Vltavu a hned za ním vpravo do ulice Volejbalistů.",
-            "en": "From the KOH-I-NOOR – U Vodárny stop it is a few minutes' walk: across the bridge over the Vltava and right after it turn right into Volejbalistů street.",
-            "de": "Von der Haltestelle KOH-I-NOOR – U Vodárny sind es nur wenige Minuten zu Fuß: über die Brücke über die Moldau und direkt danach rechts in die Straße Volejbalistů.",
-            "pl": "Z przystanku KOH-I-NOOR – U Vodárny to kilka minut pieszo: przez most na Wełtawie i zaraz za nim w prawo w ulicę Volejbalistů.",
-            "uk": "Від зупинки KOH-I-NOOR – U Vodárny до нас кілька хвилин пішки: через міст над Влтавою і одразу за ним праворуч на вулицю Volejbalistů.",
-            "zh-Hant": "從 KOH-I-NOOR – U Vodárny 站步行只需幾分鐘：走過伏爾塔瓦河上的橋，過橋後立即右轉進入 Volejbalistů 街。",
-            "es": "Desde la parada KOH-I-NOOR – U Vodárny son unos minutos a pie: crucen el puente sobre el Moldava y justo después giren a la derecha hacia la calle Volejbalistů.",
-            "fr": "Depuis l’arrêt KOH-I-NOOR – U Vodárny, il y a quelques minutes à pied : traversez le pont sur la Vltava et juste après, tournez à droite dans la rue Volejbalistů.",
-            "it": "Dalla fermata KOH-I-NOOR – U Vodárny sono pochi minuti a piedi: attraversate il ponte sulla Moldava e subito dopo svoltate a destra in via Volejbalistů.",
-            "pt": "Da paragem KOH-I-NOOR – U Vodárny são poucos minutos a pé: atravessem a ponte sobre o Vltava e logo a seguir virem à direita para a rua Volejbalistů.",
-            "sv": "Från hållplatsen KOH-I-NOOR – U Vodárny är det några minuters promenad: över bron över Moldau och direkt efter den till höger in på Volejbalistů.",
-            "hu": "A KOH-I-NOOR – U Vodárny megállótól néhány perc gyalog: át a Moldva hídján, és rögtön utána jobbra a Volejbalistů utcába.",
-            "da": "Fra stoppestedet KOH-I-NOOR – U Vodárny er der få minutters gang: over broen over Moldau og lige efter den til højre ind på Volejbalistů.",
-            "fi": "Pysäkiltä KOH-I-NOOR – U Vodárny on muutaman minuutin kävely: Vltavan ylittävän sillan yli ja heti sen jälkeen oikealle Volejbalistů-kadulle."
+            "cs": "Ze zastávky Koh-i-noor – Vodárna je to k nám pár minut pěšky: přes most přes Vltavu a hned za ním vpravo do ulice Volejbalistů.",
+            "en": "From the Koh-i-noor – Vodárna stop it is a few minutes' walk: across the bridge over the Vltava and right after it turn right into Volejbalistů street.",
+            "de": "Von der Haltestelle Koh-i-noor – Vodárna sind es nur wenige Minuten zu Fuß: über die Brücke über die Moldau und direkt danach rechts in die Straße Volejbalistů.",
+            "pl": "Z przystanku Koh-i-noor – Vodárna to kilka minut pieszo: przez most na Wełtawie i zaraz za nim w prawo w ulicę Volejbalistů.",
+            "uk": "Від зупинки Koh-i-noor – Vodárna до нас кілька хвилин пішки: через міст над Влтавою і одразу за ним праворуч на вулицю Volejbalistů.",
+            "zh-Hant": "從 Koh-i-noor – Vodárna 站步行只需幾分鐘：走過伏爾塔瓦河上的橋，過橋後立即右轉進入 Volejbalistů 街。",
+            "es": "Desde la parada Koh-i-noor – Vodárna son unos minutos a pie: crucen el puente sobre el Moldava y justo después giren a la derecha hacia la calle Volejbalistů.",
+            "fr": "Depuis l’arrêt Koh-i-noor – Vodárna, il y a quelques minutes à pied : traversez le pont sur la Vltava et juste après, tournez à droite dans la rue Volejbalistů.",
+            "it": "Dalla fermata Koh-i-noor – Vodárna sono pochi minuti a piedi: attraversate il ponte sulla Moldava e subito dopo svoltate a destra in via Volejbalistů.",
+            "pt": "Da paragem Koh-i-noor – Vodárna são poucos minutos a pé: atravessem a ponte sobre o Vltava e logo a seguir virem à direita para a rua Volejbalistů.",
+            "sv": "Från hållplatsen Koh-i-noor – Vodárna är det några minuters promenad: över bron över Moldau och direkt efter den till höger in på Volejbalistů.",
+            "hu": "A Koh-i-noor – Vodárna megállótól néhány perc gyalog: át a Moldva hídján, és rögtön utána jobbra a Volejbalistů utcába.",
+            "da": "Fra stoppestedet Koh-i-noor – Vodárna er der få minutters gang: over broen over Moldau og lige efter den til højre ind på Volejbalistů.",
+            "fi": "Pysäkiltä Koh-i-noor – Vodárna on muutaman minuutin kävely: Vltavan ylittävän sillan yli ja heti sen jälkeen oikealle Volejbalistů-kadulle."
           }
         },
         {
@@ -1554,20 +1554,20 @@
           "id": "b2_vchod-6",
           "foto": "fotky/v6/08f-vchod.webp",
           "text": {
-            "cs": "Vchod: tmavé dveře vlevo od schránek. Tady se v domluvený čas potkáme.",
-            "en": "Entrance: the dark door to the left of the mailboxes. This is where we meet at the agreed time.",
-            "de": "Eingang: die dunkle Tür links von den Briefkästen. Hier treffen wir uns zur vereinbarten Zeit.",
-            "pl": "Wejście: ciemne drzwi na lewo od skrzynek pocztowych. Tutaj spotkamy się o umówionej godzinie.",
-            "uk": "Вхід: темні двері ліворуч від поштових скриньок. Тут ми зустрінемося в домовлений час.",
-            "zh-Hant": "入口：信箱左側的深色門。我們會在約定時間在這裡見面。",
-            "es": "Entrada: la puerta oscura a la izquierda de los buzones. Aquí nos veremos a la hora acordada.",
-            "fr": "Entrée : la porte sombre à gauche des boîtes aux lettres. C’est ici que nous nous retrouvons à l’heure convenue.",
-            "it": "Ingresso: la porta scura a sinistra delle cassette postali. Qui ci vediamo all’orario concordato.",
-            "pt": "Entrada: a porta escura à esquerda das caixas de correio. É aqui que nos encontramos à hora combinada.",
-            "sv": "Entré: den mörka dörren till vänster om brevlådorna. Här ses vi vid den avtalade tiden.",
-            "hu": "Bejárat: a sötét ajtó a postaládáktól balra. Itt találkozunk a megbeszélt időpontban.",
-            "da": "Indgang: den mørke dør til venstre for postkasserne. Her mødes vi på det aftalte tidspunkt.",
-            "fi": "Sisäänkäynti: tumma ovi postilaatikoiden vasemmalla puolella. Tässä tapaamme sovittuna aikana."
+            "cs": "Vchod: dveře vlevo vedle schránek.",
+            "en": "Entrance: the door on the left, next to the mailboxes.",
+            "de": "Eingang: die Tür links neben den Briefkästen.",
+            "pl": "Wejście: drzwi po lewej stronie obok skrzynek pocztowych.",
+            "uk": "Вхід: двері ліворуч біля поштових скриньок.",
+            "zh-Hant": "入口：信箱旁左側的門。",
+            "es": "Entrada: la puerta de la izquierda, junto a los buzones.",
+            "fr": "Entrée : la porte à gauche, à côté des boîtes aux lettres.",
+            "it": "Ingresso: la porta a sinistra, accanto alle cassette postali.",
+            "pt": "Entrada: a porta à esquerda, ao lado das caixas de correio.",
+            "sv": "Entré: dörren till vänster, bredvid brevlådorna.",
+            "hu": "Bejárat: a bal oldali ajtó a postaládák mellett.",
+            "da": "Indgang: døren til venstre ved siden af postkasserne.",
+            "fi": "Sisäänkäynti: vasemmanpuoleinen ovi postilaatikoiden vieressä."
           }
         }
       ]
@@ -2339,7 +2339,8 @@
             "V2",
             "V3",
             "V4",
-            "V5"
+            "V5",
+            "V6"
           ],
           "foto": null,
           "nadpis": {
@@ -2383,7 +2384,8 @@
             "V2",
             "V3",
             "V4",
-            "V5"
+            "V5",
+            "V6"
           ],
           "foto": null,
           "nadpis": {

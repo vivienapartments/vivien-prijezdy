@@ -11,6 +11,11 @@ export const V6_DUM_LON = 14.467549;
 export const V6_PARK_LAT = 48.969213;
 export const V6_PARK_LON = 14.467438;
 
+/** 89C. Bez startu, ať Google vezme místo, kde host právě je. */
+export const V6_NAV_ZASTAVKA =
+  'https://www.google.com/maps/dir/?api=1&destination=KOH-I-NOOR+-+U+Vod%C3%A1rny,+%C4%8Cesk%C3%A9+Bud%C4%9Bjovice&travelmode=transit';
+export const V6_NAV_PESKY = `https://www.google.com/maps/dir/?api=1&destination=${V6_DUM_LAT},${V6_DUM_LON}&travelmode=walking`;
+
 export type Lokalita = {
   adresaDomu: string;
   navigaceDum: string;

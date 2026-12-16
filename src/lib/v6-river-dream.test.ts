@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { aptRecord, maPiny, visibleSekce } from './guide-data';
-import { lokalita } from './lokalita';
+import { lokalita, V6_NAV_PESKY, V6_NAV_ZASTAVKA } from './lokalita';
 import { textShrnutiZaklad } from './shrnuti';
 import { stayRules } from './texts';
 import { GUIDE_LANGS } from './types';
@@ -32,11 +32,12 @@ KONEC`);
     const auto = visibleSekce('V6', 'auto').map((s) => s.id);
     const pesky = visibleSekce('V6', 'pesky').map((s) => s.id);
     expect(auto).toContain('parkovani-v6');
-    expect(auto).toContain('prijezd-k-domu-v6');
+    expect(auto).toContain('z-parkovani-v6');
+    expect(auto).not.toContain('prijezd-k-domu-v6');
     expect(auto).not.toContain('brana-parkoviste');
     expect(auto).not.toContain('pesky-v6');
     expect(pesky).toContain('pesky-v6');
-    expect(pesky).toContain('prijezd-k-domu-v6');
+    expect(pesky).not.toContain('prijezd-k-domu-v6');
     expect(pesky).not.toContain('parkovani-v6');
     expect(pesky).not.toContain('z-parkovani-v6');
     const parkovani = visibleSekce('V6', 'auto').find((s) => s.id === 'parkovani-v6');
@@ -107,6 +108,30 @@ KONEC`);
     for (const lang of JAZYKY) {
       expect(pravidloProApt(kola, 'V6').text?.[lang]?.trim().length).toBeGreaterThan(0);
     }
+  });
+
+  it('V6 pěšky má zastávku Koh-i-noor a vchod bez barvy', () => {
+    const pesky = visibleSekce('V6', 'pesky').find((s) => s.id === 'pesky-v6');
+    const texty = (pesky?.kroky ?? []).map((k) => k.text?.cs || '').join('\n');
+    expect(texty).toContain('Koh-i-noor – Vodárna');
+    expect(texty).not.toContain('U Vodárny');
+    expect(texty).not.toContain('tmavé');
+    expect(texty).not.toContain('domluvený');
+    const vchod = visibleSekce('V6', 'auto')
+      .find((s) => s.id === 'z-parkovani-v6')
+      ?.kroky?.find((k) => k.id.startsWith('b2_vchod'));
+    expect(vchod?.text?.cs).toBe('Vchod: dveře vlevo vedle schránek.');
+    const uvod = visibleSekce('V6', 'auto')
+      .find((s) => s.id === 'parkovani-v6')
+      ?.kroky?.find((k) => k.id === 'uvod');
+    expect(uvod?.text?.cs).toContain('modrá cedule P');
+    expect(V6_NAV_ZASTAVKA).toContain('travelmode=transit');
+    expect(V6_NAV_ZASTAVKA).toContain('KOH-I-NOOR+-+U+Vod');
+    expect(V6_NAV_PESKY).toBe(
+      'https://www.google.com/maps/dir/?api=1&destination=48.969502,14.467549&travelmode=walking',
+    );
+    const kontakt = visibleSekce('V6', 'auto').find((s) => s.id === 'kontakt');
+    expect(kontakt?.kroky?.every((k) => !k.apartmany || k.apartmany.includes('V6'))).toBe(true);
   });
 
   it('navigace k domu V6 míří na souřadnice z 87C', () => {

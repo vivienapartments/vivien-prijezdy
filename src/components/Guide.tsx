@@ -37,7 +37,8 @@ import * as TX from '@/lib/texts';
 import { ukazatPoplatek, ukazatPoplatekVCene, type PoplatekStav } from '@/lib/poplatek';
 import { DOTAZ_PREDANI_MS } from '@/lib/pruvodce-majitel';
 import { denPraha } from '@/lib/brana';
-import { lokalita } from '@/lib/lokalita';
+import { lokalita, V6_NAV_PESKY, V6_NAV_ZASTAVKA } from '@/lib/lokalita';
+import navTexty from '@/data/navigace-texty.json';
 import { pravidloProApt } from '@/lib/v6-pravidla';
 import type { AptId, GuideLang, Prijezd, StayFacts } from '@/lib/types';
 import { APT_IDS } from '@/lib/types';
@@ -170,14 +171,66 @@ function renderPhoneText(raw: string, zari = false) {
   );
 }
 
-function NavIkona() {
+function NavSipka() {
   return (
-    <svg className="pv-navcta__ikona" viewBox="0 0 24 24" width="40" height="40" aria-hidden="true">
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
       <path
         fill="currentColor"
-        d="M12 2c-3.9 0-7 3.1-7 7 0 5.2 7 13 7 13s7-7.8 7-13c0-3.9-3.1-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"
+        d="M5 12.8 14.2 12 5 11.2 5 6.5 20 12 5 17.5z"
       />
     </svg>
+  );
+}
+
+function rozdelNavigaci(text: string) {
+  const m = text.match(/^(.*?\bnavigaci\b)\s*(.*)$/i);
+  if (!m) return { akce: text, misto: '' };
+  return { akce: m[1], misto: m[2] };
+}
+
+const ZASTAVKA = 'Koh-i-noor – Vodárna';
+
+function sZastavkou(text: string): ReactNode {
+  if (!text.includes(ZASTAVKA)) return text;
+  const pevne = 'Koh\u2011i\u2011noor\u00a0–\u00a0Vodárna';
+  return text.split(ZASTAVKA).flatMap((cast, i) =>
+    i === 0
+      ? [cast]
+      : [
+          <span className="pv-zastavka" key={i}>
+            {pevne}
+          </span>,
+          cast,
+        ],
+  );
+}
+
+function NavTlacitko({
+  href,
+  nadpis,
+  veta,
+  pod,
+}: {
+  href: string;
+  nadpis: string;
+  veta: string;
+  pod: string;
+}) {
+  const { akce, misto } = rozdelNavigaci(nadpis);
+  return (
+    <div className="pv-navbalik">
+      <a className="pv-navcta" href={href} target="_blank" rel="noopener noreferrer">
+        <span className="pv-navcta__hlavicka">
+          <span className="pv-navcta__nazev">{sZastavkou(akce)}</span>
+          <span className="pv-navcta__ikona">
+            <NavSipka />
+          </span>
+        </span>
+        {misto ? <span className="pv-navcta__cil">{sZastavkou(misto)}</span> : null}
+        <span className="pv-navcta__veta">{sZastavkou(veta)}</span>
+      </a>
+      {pod ? <p className="pv-navcta__pod">{sZastavkou(pod)}</p> : null}
+    </div>
   );
 }
 
@@ -188,8 +241,10 @@ function V6Cesta({
   displayNum,
   nadpis,
   navigace,
-  adresa,
   popisekTlacitka,
+  vetaTlacitka,
+  podTlacitkem,
+  nejdrivTlacitko = false,
   onFoto,
 }: {
   kroky: { id: string; foto?: string | null; text?: Record<string, string> }[];
@@ -197,12 +252,22 @@ function V6Cesta({
   displayNum: number;
   nadpis: string;
   navigace: string | null;
-  adresa: string;
   popisekTlacitka: string;
+  vetaTlacitka: string;
+  podTlacitkem: string;
+  nejdrivTlacitko?: boolean;
   onFoto: (src: string, alt: string) => void;
 }) {
   const uvod = kroky.find((k) => k.id === 'uvod');
   const fotky = kroky.filter((k) => k.foto);
+  const tlacitko = navigace ? (
+    <NavTlacitko
+      href={navigace}
+      nadpis={popisekTlacitka}
+      veta={vetaTlacitka}
+      pod={nejdrivTlacitko ? '' : podTlacitkem}
+    />
+  ) : null;
   return (
     <>
       <div className="pv-flow__card-head">
@@ -210,15 +275,10 @@ function V6Cesta({
           {displayNum}. {nadpis}
         </h2>
       </div>
-      {uvod?.text ? <p className="pv-hub__lead">{t(uvod.text, lang)}</p> : null}
-      {navigace ? (
-        <a className="pv-navcta" href={navigace} target="_blank" rel="noopener noreferrer">
-          <NavIkona />
-          <span className="pv-navcta__label">{popisekTlacitka}</span>
-          <span className="pv-navcta__addr">{adresa}</span>
-          <span className="pv-navcta__hint">{t(TX.ui.openGoogle, lang)}</span>
-        </a>
-      ) : null}
+      {nejdrivTlacitko ? tlacitko : null}
+      {uvod?.text ? <p className="pv-hub__lead">{sZastavkou(t(uvod.text, lang))}</p> : null}
+      {nejdrivTlacitko && podTlacitkem ? <p className="pv-navcta__pod">{sZastavkou(podTlacitkem)}</p> : null}
+      {nejdrivTlacitko ? null : tlacitko}
       {fotky.map((k, i) => {
         const src = photoSrc(k.foto);
         const veta = k.text ? t(k.text, lang) : '';
@@ -230,7 +290,7 @@ function V6Cesta({
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={src} alt={veta} />
             </button>
-            {veta ? <p>{veta}</p> : null}
+            {veta ? <p>{sZastavkou(veta)}</p> : null}
           </article>
         );
       })}
@@ -238,22 +298,54 @@ function V6Cesta({
   );
 }
 
-function NavParkovani({ label, hint }: { label: string; hint: string }) {
+function V6Pesky({
+  kroky,
+  lang,
+  onFoto,
+}: {
+  kroky: { id: string; foto?: string | null; text?: Record<string, string> }[];
+  lang: GuideLang;
+  onFoto: (src: string, alt: string) => void;
+}) {
+  const fotky = kroky.filter((k) => k.foto);
   return (
-    <a
-      className="pv-navcta"
-      href={PARKING_DRIVE_GOOGLE_URL}
-      target="_blank"
-      rel="noopener noreferrer"
-    >
-      <NavIkona />
-      <span className="pv-navcta__label">{label}</span>
-      <span className="pv-navcta__addr">
-        {PARKING_ADDRESS}, České Budějovice
-      </span>
-      <span className="pv-navcta__hint">{hint}</span>
-    </a>
+    <>
+      <h3 className="pv-podnadpis">{t(navTexty.v6_pesky_na_zastavku, lang)}</h3>
+      <NavTlacitko
+        href={V6_NAV_ZASTAVKA}
+        nadpis={t(navTexty.nav_zastavka, lang)}
+        veta={t(navTexty.nav_zastavka_pod, lang)}
+        pod=""
+      />
+      <h3 className="pv-podnadpis">{t(navTexty.v6_pesky_ze_zastavky, lang)}</h3>
+      <NavTlacitko
+        href={V6_NAV_PESKY}
+        nadpis={t(navTexty.nav_pesky_k_domu, lang)}
+        veta={t(navTexty.nav_pod_tlacitkem, lang)}
+        pod={t(navTexty.tip_v6_pesky, lang)}
+      />
+      <h3 className="pv-podnadpis">{t(navTexty.v6_pesky_fotky, lang)}</h3>
+      {fotky.map((k, i) => {
+        const src = photoSrc(k.foto);
+        const veta = k.text ? t(k.text, lang) : '';
+        if (!src) return null;
+        return (
+          <article key={k.id} className="pv-step pv-step--foto">
+            <p className="pv-kicker">{stepLabel(i)}</p>
+            <button type="button" className="pv-step__foto" onClick={() => onFoto(src, veta)}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={src} alt={veta} />
+            </button>
+            {veta ? <p>{sZastavkou(veta)}</p> : null}
+          </article>
+        );
+      })}
+    </>
   );
+}
+
+function NavParkovani({ nadpis, veta, pod }: { nadpis: string; veta: string; pod: string }) {
+  return <NavTlacitko href={PARKING_DRIVE_GOOGLE_URL} nadpis={nadpis} veta={veta} pod={pod} />;
 }
 
 function Klic() {
@@ -1033,7 +1125,10 @@ export function Guide({
               const nadpisSekce =
                 s.id === 'prijezd-k-domu'
                   ? nadpisKDomuAVstup(lang, prijezdSekci)
-                  : sectionNavLabel(s, lang);
+                  : s.id === 'pesky-v6'
+                    ? t(navTexty.v6_nadpis_pesky, lang)
+                    : sectionNavLabel(s, lang);
+              const nadpisSCislem = s.id === 'pesky-v6' ? nadpisSekce : `${displayNum}. ${nadpisSekce}`;
               const sectionLi = (
                 <li
                   key={s.id}
@@ -1048,35 +1143,28 @@ export function Guide({
                       id={s.id}
                       rezervace={rezervace}
                       vychoziOtevreno={vychoziOtevreno}
-                      nadpis={`${displayNum}. ${nadpisSekce}`}
+                      nadpis={nadpisSCislem}
                       aliasIds={s.id === 'prijezd-k-domu' ? ALIAS_K_DOMU : undefined}
                       expandLabel={tt(TX.ui.expandSection)}
                       collapseLabel={tt(TX.ui.collapseSection)}
                     >
-                    {s.id === 'parkovani-v6' ||
-                    s.id === 'z-parkovani-v6' ||
-                    s.id === 'pesky-v6' ||
-                    s.id === 'prijezd-k-domu-v6' ? (
+                    {s.id === 'pesky-v6' ? (
+                      <V6Pesky
+                        kroky={kroky}
+                        lang={lang}
+                        onFoto={(src, alt) => setVelkeFoto({ src, alt })}
+                      />
+                    ) : s.id === 'parkovani-v6' || s.id === 'z-parkovani-v6' ? (
                       <V6Cesta
                         kroky={kroky}
                         lang={lang}
                         displayNum={displayNum}
                         nadpis={nadpisSekce}
-                        navigace={
-                          s.id === 'parkovani-v6'
-                            ? misto.navigaceParkovani
-                            : s.id === 'prijezd-k-domu-v6'
-                              ? misto.navigaceDum
-                              : null
-                        }
-                        adresa={
-                          s.id === 'parkovani-v6'
-                            ? t(kroky.find((k) => k.id === 'navigace')?.text, lang)
-                            : misto.adresaDomu
-                        }
-                        popisekTlacitka={
-                          s.id === 'parkovani-v6' ? tt(TX.ui.routeParking) : tt(TX.ui.routeHouse)
-                        }
+                        navigace={s.id === 'parkovani-v6' ? misto.navigaceParkovani : null}
+                        popisekTlacitka={t(navTexty.nav_stani_151, lang)}
+                        vetaTlacitka={t(navTexty.nav_pod_tlacitkem, lang)}
+                        podTlacitkem={s.id === 'parkovani-v6' ? t(navTexty.tip_v6_autem, lang) : ''}
+                        nejdrivTlacitko={s.id === 'parkovani-v6'}
                         onFoto={(src, alt) => setVelkeFoto({ src, alt })}
                       />
                     ) : s.id === 'zadost-o-parkovani' ? (
@@ -1097,8 +1185,9 @@ export function Guide({
                           </article>
                         ))}
                         <NavParkovani
-                          label={tt(TX.ui.routeParking)}
-                          hint={tt(TX.ui.openGoogle)}
+                          nadpis={t(navTexty.nav_parkoviste, lang)}
+                          veta={t(navTexty.nav_pod_tlacitkem, lang)}
+                          pod={`${PARKING_ADDRESS}, České Budějovice`}
                         />
                       </>
                     ) : s.id === 'prijezd-k-domu' ? (
@@ -1109,33 +1198,20 @@ export function Guide({
                           </h2>
                         </div>
                         {prijezdSekci === 'auto' ? (
-                          <a
-                            className="pv-navcta"
+                          <NavTlacitko
                             href={WALK_BACK_GOOGLE_URL}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                          >
-                            <NavIkona />
-                            <span className="pv-navcta__label">{tt(TX.ui.routeHouse)}</span>
-                            <span className="pv-navcta__addr">{HOUSE_ADDRESS}</span>
-                            <span className="pv-navcta__hint">
-                              {PARKING_DISTANCE.meters} m · {PARKING_DISTANCE.minutes}{' '}
-                              {tt(TX.ui.minWalk)}. {tt(TX.ui.openGoogle)}
-                            </span>
-                          </a>
+                            nadpis={t(navTexty.nav_pesky_k_domu, lang)}
+                            veta={t(navTexty.nav_pod_tlacitkem, lang)}
+                            pod={`${PARKING_DISTANCE.meters} m · ${PARKING_DISTANCE.minutes} ${tt(TX.ui.minWalk)}. ${HOUSE_ADDRESS}`}
+                          />
                         ) : null}
                         {prijezdSekci === 'pesky' ? (
-                          <a
-                            className="pv-navcta"
+                          <NavTlacitko
                             href={HOUSE_GOOGLE_URL}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                          >
-                            <NavIkona />
-                            <span className="pv-navcta__label">{tt(TX.ui.routeHouse)}</span>
-                            <span className="pv-navcta__addr">{HOUSE_ADDRESS}</span>
-                            <span className="pv-navcta__hint">{tt(TX.ui.openGoogle)}</span>
-                          </a>
+                            nadpis={t(navTexty.nav_k_domu, lang)}
+                            veta={t(navTexty.nav_pod_tlacitkem, lang)}
+                            pod={HOUSE_ADDRESS}
+                          />
                         ) : null}
                         <article className="pv-step">
                           <p className="pv-kicker">{tt(TX.ui.house)}</p>
@@ -1189,8 +1265,9 @@ export function Guide({
                           </h2>
                         </div>
                         <NavParkovani
-                          label={tt(TX.ui.routeParking)}
-                          hint={tt(TX.ui.openGoogle)}
+                          nadpis={t(navTexty.nav_parkoviste, lang)}
+                          veta={t(navTexty.nav_pod_tlacitkem, lang)}
+                          pod={`${PARKING_ADDRESS}, České Budějovice`}
                         />
                         <div className={vikend ? 'pv-sec--weekend' : undefined}>
                           {kroky.map((k, i) => {

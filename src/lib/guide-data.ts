@@ -31,6 +31,7 @@ export function visibleSekce(apt: AptId, prijezd: Prijezd | null): Sekce[] {
   const list = sekceAll.filter(
     (s) =>
       s.id !== 'pesky-parkoviste-dum' &&
+      s.id !== 'prijezd-k-domu-v6' &&
       visibleItem(s, apt) &&
       !(prijezd === 'pesky' && PARKING_ONLY_SECTIONS.has(s.id)) &&
       !(prijezd === 'auto' && PESKY_ONLY_SECTIONS.has(s.id)),
