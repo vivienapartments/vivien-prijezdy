@@ -117,6 +117,7 @@ import {
   type MenaPlateb,
   type Zalozka,
 } from '@/lib/zalozky';
+import { KLIC_POHLEDU, normalizujPohled, type PametPohledu } from '@/lib/pamet-prehledu';
 import { jeIos, nactiBranu, smsOdkaz, stavParkovani, type BranaSlot } from '@/lib/brana';
 import { jeBookingZdroj } from '@/lib/klub-karta-predana';
 import { APT_IDS, GUIDE_LANGS, LANG_LABELS, type AptId, type GuideLang } from '@/lib/types';
@@ -696,6 +697,9 @@ export function PrehledClient({
   const [vybrana, setVybrana] = useState<string | null>(null);
   const [dotazVratitOdjezd, setDotazVratitOdjezd] = useState<string | null>(null);
   const zalozkaNactena = useRef(false);
+  const navratZapsan = useRef(false);
+  const [pohledNacten, setPohledNacten] = useState(false);
+  const [navratY, setNavratY] = useState<number | null>(null);
   const vybranaRef = useRef<string | null>(null);
   const detailSekceRef = useRef<Record<string, DetailSekceId[]>>({});
   const zpetKamRef = useRef<ZpetKam | null>(null);
@@ -2563,7 +2567,50 @@ export function PrehledClient({
       nactene = {};
     }
     setKdoKouka(kdo);
-    const z = vychoziZalozka(ulozena, dnes, new URLSearchParams(window.location.search).get('zalozka'));
+    let hash = '';
+    let zUrl: string | null = null;
+    let maOdkaz = false;
+    try {
+      history.scrollRestoration = 'manual';
+      hash = window.location.hash.replace(/^#/, '').trim();
+      const q = new URLSearchParams(window.location.search);
+      zUrl = q.get('zalozka');
+      maOdkaz = Boolean(hash || (q.get('poptavka') || '').trim() || zUrl);
+    } catch {
+      maOdkaz = false;
+    }
+    let z = vychoziZalozka(ulozena, dnes, zUrl);
+    if (!maOdkaz) {
+      let raw: unknown = null;
+      try {
+        const text = localStorage.getItem(KLIC_POHLEDU);
+        if (text) raw = JSON.parse(text) as unknown;
+      } catch {
+        raw = null;
+      }
+      const pohled = normalizujPohled(raw, dnes);
+      const karta =
+        pohled.karta && rows.some((r) => r.rezervace === pohled.karta && !r.nelzeNacist) ? pohled.karta : null;
+      z = pohled.zalozka;
+      setPohledDomu(pohled.pohledDomu);
+      setVybranyDen(pohled.vybranyDen);
+      if (karta) {
+        setZpetKam({ zalozka: pohled.zalozka, y: pohled.y });
+        setVybrana(karta);
+        rozbalDetailKarty(karta);
+        try {
+          const zaklad = window.location.pathname + window.location.search;
+          window.history.replaceState({ vivien: 'base' }, '', zaklad);
+          window.history.pushState({ vivien: 'karta', id: karta }, '', `#${karta}`);
+          histHloubkaRef.current = 1;
+        } catch {
+          /* historie */
+        }
+        setNavratY(0);
+      } else {
+        setNavratY(pohled.y);
+      }
+    }
     setVidene(nactene);
     setZalozka(z);
     const dalsi = { ...nactene, [kdo]: { ...(nactene[kdo] || {}), [z]: otiskZalozky(z) } };
@@ -2573,9 +2620,60 @@ export function PrehledClient({
     } catch {
       /* prohlížeč paměť nemá */
     }
+    setPohledNacten(true);
     // Jednou při otevření. Otisk se pak mění sám, ať číslo zčervená až u nové položky.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dnes]);
+
+  useEffect(() => {
+    if (navratY == null) return;
+    const y = navratY;
+    requestAnimationFrame(() => {
+      try {
+        window.scrollTo(0, y);
+      } catch {
+        /* scroll */
+      }
+    });
+  }, [navratY]);
+
+  useEffect(() => {
+    if (!pohledNacten) return;
+    const prvniY = !navratZapsan.current && navratY != null ? navratY : window.scrollY || 0;
+    navratZapsan.current = true;
+    function zapis(y: number) {
+      const karta = vybranaRef.current;
+      const kam = zpetKamRef.current;
+      const zalozkaSeznamu = karta && kam ? kam.zalozka : zalozka;
+      const pohled: PametPohledu = {
+        den: dnes,
+        zalozka: zalozkaSeznamu,
+        pohledDomu,
+        vybranyDen,
+        karta,
+        y: karta && kam ? kam.y : Math.max(0, Math.round(y)),
+      };
+      try {
+        localStorage.setItem(KLIC_POHLEDU, JSON.stringify(pohled));
+        localStorage.setItem('vivien-zalozka', JSON.stringify({ den: dnes, zalozka: zalozkaSeznamu }));
+      } catch {
+        /* prohlížeč paměť nemá */
+      }
+    }
+    zapis(prvniY);
+    if (vybranaRef.current) return;
+    let cas = 0;
+    function poScrollu() {
+      if (vybranaRef.current) return;
+      window.clearTimeout(cas);
+      cas = window.setTimeout(() => zapis(window.scrollY || 0), 200);
+    }
+    window.addEventListener('scroll', poScrollu, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', poScrollu);
+      window.clearTimeout(cas);
+    };
+  }, [pohledNacten, navratY, zalozka, pohledDomu, vybranyDen, vybrana, zpetKam, dnes]);
 
   function zapisPlatbyRadku(
     id: string,
