@@ -388,39 +388,39 @@ const openGuideL: LText = {
   pt: 'Abrir o guia',
 };
 
-/** Problém: nejdřív majitel, pak Nikol (číslo v podpisu). */
+/** Společné číslo. Bez jména, ať podpis nepadá na jednoho člověka. */
 const helpL: LText = {
-  cs: 'Kdyby cokoli nefungovalo, volejte na +420 604 692 573. V případě, že se nedovoláte, zavolejte Nikol.',
-  en: 'If anything does not work, call +420 604 692 573. If you cannot get through, call Nikol.',
-  de: 'Wenn etwas nicht funktioniert, rufen Sie +420 604 692 573 an. Wenn Sie uns nicht erreichen, rufen Sie Nikol an.',
-  pl: 'Gdyby cokolwiek nie działało, zadzwońcie na +420 604 692 573. Jeśli się nie dodzwonicie, zadzwońcie do Nikol.',
-  uk: 'Якщо щось не працює, телефонуйте на +420 604 692 573. Якщо не додзвонитеся, зателефонуйте Nikol.',
-  'zh-Hant': '如果有任何問題，請撥 +420 604 692 573。若打不通，請打給 Nikol。',
-  sv: 'Om något inte fungerar, ring +420 604 692 573. Om ni inte kommer fram, ring Nikol.',
-  es: 'Si algo no funciona, llamen al +420 604 692 573. Si no contestamos, llamen a Nikol.',
-  hu: "Ha valami nem működik, hívják a +420 604 692 573 számot. Ha nem érik el, hívják Nikolt.",
-  da: 'Hvis noget ikke virker, så ring til +420 604 692 573. Hvis I ikke kommer igennem, så ring til Nikol.',
-  fi: 'Jos jokin ei toimi, soittakaa numeroon +420 604 692 573. Jos ette saa yhteyttä, soittakaa Nikolille.',
-  fr: "Si quelque chose ne fonctionne pas, appelez le +420 604 692 573. Si vous n’arrivez pas à nous joindre, appelez Nikol.",
-  it: "Se qualcosa non funziona, chiamate il +420 604 692 573. Se non riuscite a contattarci, chiamate Nikol.",
-  pt: 'Se algo não funcionar, liguem para +420 604 692 573. Se não conseguirem falar connosco, liguem à Nikol.',
+  cs: 'Kdyby cokoli nefungovalo, volejte na +420 604 692 573.',
+  en: 'If anything does not work, call +420 604 692 573.',
+  de: 'Wenn etwas nicht funktioniert, rufen Sie +420 604 692 573 an.',
+  pl: 'Gdyby cokolwiek nie działało, zadzwońcie na +420 604 692 573.',
+  uk: 'Якщо щось не працює, телефонуйте на +420 604 692 573.',
+  'zh-Hant': '如果有任何問題，請撥 +420 604 692 573。',
+  sv: 'Om något inte fungerar, ring +420 604 692 573.',
+  es: 'Si algo no funciona, llamen al +420 604 692 573.',
+  hu: 'Ha valami nem működik, hívják a +420 604 692 573 számot.',
+  da: 'Hvis noget ikke virker, så ring til +420 604 692 573.',
+  fi: 'Jos jokin ei toimi, soittakaa numeroon +420 604 692 573.',
+  fr: 'Si quelque chose ne fonctionne pas, appelez le +420 604 692 573.',
+  it: 'Se qualcosa non funziona, chiamate il +420 604 692 573.',
+  pt: 'Se algo não funcionar, liguem para +420 604 692 573.',
 };
 
 const familyL: LText = {
-  cs: 'Nikol a rodina VIVIEN',
-  en: 'Nikol and the VIVIEN family',
-  de: 'Nikol und Familie VIVIEN',
-  pl: 'Nikol i rodzina VIVIEN',
-  uk: 'Nikol і родина VIVIEN',
-  'zh-Hant': 'Nikol 與 VIVIEN 全家',
-  sv: 'Nikol och familjen VIVIEN',
-  es: 'Nikol y la familia VIVIEN',
-  hu: "Nikol és a VIVIEN család",
-  da: 'Nikol og familien VIVIEN',
-  fi: 'Nikol ja VIVIEN-perhe',
-  fr: "Nikol et la famille VIVIEN",
-  it: "Nikol e la famiglia VIVIEN",
-  pt: 'Nikol e a família VIVIEN',
+  cs: 'Rodina VIVIEN',
+  en: 'The VIVIEN family',
+  de: 'Familie VIVIEN',
+  pl: 'Rodzina VIVIEN',
+  uk: 'Родина VIVIEN',
+  'zh-Hant': 'VIVIEN 全家',
+  sv: 'Familjen VIVIEN',
+  es: 'La familia VIVIEN',
+  hu: 'A VIVIEN család',
+  da: 'Familien VIVIEN',
+  fi: 'VIVIEN-perhe',
+  fr: 'La famille VIVIEN',
+  it: 'La famiglia VIVIEN',
+  pt: 'A família VIVIEN',
 };
 
 const closingL: LText = {
@@ -620,6 +620,9 @@ export function buildGuestEmail(input: GuestEmailInput): { subject: string; html
   const nameText = lang === 'cs' && !stejnyNazev ? `${nameCs}\n${nameEn}` : lang === 'cs' ? nameCs : nameEn;
   const bezPinu = apt.piny === false;
   const dumVeta = bezPinu ? t(dumV6L, lang) : t(dumNovaL, lang);
+  const helpVeta = t(helpL, lang);
+  const familyVeta = t(familyL, lang);
+  const podpisTel = '+420 702 153 573';
   const cta = ctaHtml({
     href: input.guideUrl,
     label: t(openGuideL, lang),
@@ -773,14 +776,14 @@ export function buildGuestEmail(input: GuestEmailInput): { subject: string; html
                 ${telo}
                 <tr>
                   <td lang="${escapeAttr(lang)}" style="padding:18px 0 0;border-top:1px solid #3d342a;font-family:${serif};font-size:15px;line-height:1.55;color:#cbbba8;${sazbaMobil}">
-                    ${withPhones(t(helpL, lang))}
+                    ${withPhones(helpVeta)}
                   </td>
                 </tr>
                 <tr>
                   <td style="padding:22px 0 0;font-family:${serif};font-size:15px;line-height:1.55;color:#cbbba8;${lom}">
                     <div style="margin:0 0 4px;">${escapeHtml(t(closingL, lang))}</div>
-                    <div style="margin:0 0 2px;font-size:17px;color:#f5efe3;"><strong>${escapeHtml(t(familyL, lang))}</strong></div>
-                    <div style="margin:0 0 14px;">${telAnchor('+420 702 153 573', false)}</div>
+                    <div style="margin:0 0 2px;font-size:17px;color:#f5efe3;"><strong>${escapeHtml(familyVeta)}</strong></div>
+                    <div style="margin:0 0 14px;">${telAnchor(podpisTel, false)}</div>
                     ${
                       podpisSrc
                         ? `<img src="${escapeAttr(podpisSrc)}" width="${PODPIS_WIDTH}" alt="VIVIEN Apartments" style="display:block;width:${PODPIS_WIDTH}px;max-width:100%;height:auto;border:0;" />`
@@ -832,11 +835,11 @@ export function buildGuestEmail(input: GuestEmailInput): { subject: string; html
           vetaEmailu(lang),
           `${tlacitkoEmailu(lang)}: ${odkazSekce(input.guideUrl)}`,
           '',
-          t(helpL, lang),
+          helpVeta,
           '',
           t(closingL, lang),
-          t(familyL, lang),
-          '+420 702 153 573',
+          familyVeta,
+          podpisTel,
           '',
           webTipPlain(lang),
           '',
@@ -866,11 +869,11 @@ export function buildGuestEmail(input: GuestEmailInput): { subject: string; html
           `${t(nightsL, lang)}: ${nociLabel}`,
           `${t(guestsL, lang)}: ${osobLabel}`,
           '',
-          t(helpL, lang),
+          helpVeta,
           '',
           t(closingL, lang),
-          t(familyL, lang),
-          '+420 702 153 573',
+          familyVeta,
+          podpisTel,
           '',
           webTipPlain(lang),
           '',

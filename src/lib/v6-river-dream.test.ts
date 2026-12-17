@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { aptRecord, maPiny, visibleSekce } from './guide-data';
+import { aptRecord, maPiny, visibleKroky, visibleSekce } from './guide-data';
 import { buildGuestEmail } from './email-host';
 import { lokalita, V6_NAV_AUTEM, V6_NAV_PESKY, V6_NAV_ZASTAVKA } from './lokalita';
 import navTexty from '@/data/navigace-texty.json';
@@ -152,7 +152,11 @@ KONEC`);
       'https://www.google.com/maps/dir/?api=1&destination=48.969502,14.467549&travelmode=walking',
     );
     const kontakt = visibleSekce('V6', 'auto').find((s) => s.id === 'kontakt');
-    expect(kontakt?.kroky?.every((k) => !k.apartmany || k.apartmany.includes('V6'))).toBe(true);
+    const kroky = kontakt ? visibleKroky(kontakt, 'V6') : [];
+    const radek = kroky.find((k) => k.id === 'kontakt');
+    expect(radek?.text?.cs).toContain('Rodina VIVIEN');
+    expect(radek?.text?.cs).not.toContain('Nikol');
+    expect(radek?.text?.cs).not.toContain('Edita');
   });
 
   it('navigace k domu V6 míří na souřadnice z 87C', () => {
@@ -181,13 +185,20 @@ KONEC`);
     };
     const v6 = buildGuestEmail({ ...vstup, apt: 'V6' });
     expect(v6.html).toContain('malá rodinná firma');
+    expect(v6.html).toContain('Způsob předání na Volejbalistů ještě není daný.');
+    expect(v6.html).not.toContain('předáme osobně');
     expect(v6.html).not.toContain('pak dostanete PINy');
     expect(v6.html).not.toContain('vstupní PINy');
     expect(v6.html.match(/River Dream/g)).toEqual(['River Dream']);
+    expect(v6.html).toContain('Rodina VIVIEN');
+    expect(v6.html).not.toContain('Nikol');
+    expect(v6.html).not.toContain('Edita');
     expect(v6.text).not.toContain('vstupní PINy');
     const v1 = buildGuestEmail({ ...vstup, apt: 'V1' });
     expect(v1.html).toContain('malý rodinný dům');
     expect(v1.html).toContain('vstupní PINy');
+    expect(v1.html).toContain('Rodina VIVIEN');
+    expect(v1.html).not.toContain('Nikol');
     expect(v1.html).toContain('Jemná harmonie');
   });
 });
