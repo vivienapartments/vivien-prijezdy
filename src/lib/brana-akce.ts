@@ -132,7 +132,7 @@ async function priprav(
   const obsazeno = poziceSCislem(sloty, tel.ulozeny, pozice, now);
   if (obsazeno) return { ok: false, error: `Tohle číslo už je na pozici ${obsazeno}.` };
   const puvodni = sloty.find((s) => s.pozice === pozice) || prazdnySlot(pozice);
-  if (!jeVolna(puvodni, now) && puvodni.rezervace !== rec.rezervace) {
+  if (!jeVolna(puvodni, now) && puvodni.stav !== 'ceka' && puvodni.rezervace !== rec.rezervace) {
     return { ok: false, error: 'Tahle pozice ještě platí.' };
   }
   return {

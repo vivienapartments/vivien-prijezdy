@@ -6,6 +6,7 @@
 
 import type { FirmaZaznam } from './firmy';
 import { NIKOL_PHONE, PARKING_OWNER_PHONE } from './constants';
+import { podpisZpravy } from './podpis-zpravy';
 import { htmlRadekWeb, htmlTlacitkoRecenze } from './recenze-odkaz';
 const SANS = 'Arial,Helvetica,sans-serif';
 const SERIF = "Georgia,'Times New Roman',serif";
@@ -90,7 +91,7 @@ function paticka(base: string): string {
   return `${zlataLinka()}
     ${htmlTlacitkoRecenze('cs', { sans: SANS, padding: '10px 24px 6px' })}
     ${telefony(base)}
-    <tr><td style="padding:10px 24px 2px;font-family:${SERIF};font-size:16px;font-style:italic;color:#c9ced4;text-align:center;">Nikol a rodina VIVIEN</td></tr>
+    <tr><td style="padding:10px 24px 2px;font-family:${SERIF};font-size:16px;font-style:italic;color:#c9ced4;text-align:center;">${podpisZpravy('pripraveno', 'cs')}</td></tr>
     ${htmlRadekWeb({ sans: SANS, padding: '4px 24px 22px' })}`;
 }
 
@@ -190,7 +191,7 @@ export function textEmailFirmy(f: FirmaZaznam, odkaz: string): string {
   } else {
     radky.push('Termín vyberete a poptávku pošlete jedním klepnutím:', '', odkaz);
   }
-  radky.push('', 'Nikol a rodina VIVIEN');
+  radky.push('', podpisZpravy('pripraveno', 'cs'));
   return radky.join('\n');
 }
 
@@ -243,7 +244,7 @@ export function textKartyPoSchvaleni(osloveni: string, odkaz: string, skupina: s
     '',
     odkaz,
     '',
-    'Nikol a rodina VIVIEN',
+    podpisZpravy('pripraveno', 'cs'),
   ].join('\n');
 }
 

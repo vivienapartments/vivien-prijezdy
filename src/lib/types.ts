@@ -53,6 +53,24 @@ export const LANG_LABELS: Record<GuideLang, string> = {
   fi: 'Finština',
 };
 
+/** Názvy jazyků jejich vlastním jménem. Jen pro hosta v kartě Přidat na plochu. */
+export const LANG_NAZVY_VLASTNI: Record<GuideLang, string> = {
+  cs: 'Čeština',
+  en: 'English',
+  de: 'Deutsch',
+  pl: 'Polski',
+  uk: 'Українська',
+  'zh-Hant': '繁體中文',
+  es: 'Español',
+  fr: 'Français',
+  it: 'Italiano',
+  pt: 'Português',
+  sv: 'Svenska',
+  hu: 'Magyar',
+  da: 'Dansk',
+  fi: 'Suomi',
+};
+
 export interface AptRecord {
   id: AptId;
   nazev: { cs: string; en: string };

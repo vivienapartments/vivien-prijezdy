@@ -18,7 +18,7 @@ import {
   vlajkaJazyka,
 } from '@/lib/poptavka-doporucitel-ui';
 import type { GuideLang } from '@/lib/types';
-import { GUIDE_LANGS, LANG_LABELS } from '@/lib/types';
+import { GUIDE_LANGS, LANG_NAZVY_VLASTNI } from '@/lib/types';
 
 function jeMobilZarizeni(): boolean {
   if (typeof window === 'undefined') return false;
@@ -96,21 +96,21 @@ export function usePlochaDotaz({
 
   const vyberJazykaNavodu = (
     <label className="pv-plocha-navod-jazyk">
-      <span className="pv-plocha-navod-jazyk__stitek">Jazyk návodu</span>
+      <span className="pv-plocha-navod-jazyk__stitek">{t(PT.plochaJazykStitek, lang)}</span>
       <span className="pv-plocha-navod-jazyk__ramecek">
         <span className="pv-plocha-navod-jazyk__hodnota" aria-hidden="true">
-          {LANG_LABELS[plochaLang]}
+          {LANG_NAZVY_VLASTNI[plochaLang]}
           <b>▾</b>
         </span>
         <select
           className="pv-plocha-navod-jazyk__select"
           value={plochaLang}
-          aria-label="Jazyk návodu Přidat na plochu"
+          aria-label={t(PT.plochaJazykStitek, lang)}
           onChange={(e) => volbaNavodu(e.target.value as GuideLang)}
         >
           {GUIDE_LANGS.map((l) => (
             <option key={l} value={l}>
-              {LANG_LABELS[l]}
+              {LANG_NAZVY_VLASTNI[l]}
             </option>
           ))}
         </select>

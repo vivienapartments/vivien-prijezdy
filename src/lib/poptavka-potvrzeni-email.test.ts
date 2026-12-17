@@ -24,7 +24,7 @@ describe('poptavka-potvrzeni-email', () => {
     expect(html).toContain('Potvrzení termínu');
     expect(html).toContain('online check-inu');
     expect(html).toContain('osobního příjezdového průvodce');
-    expect(html).toContain('Nikol a rodina VIVIEN');
+    expect(html).toContain('Rodina VIVIEN');
     expect(html).not.toContain('va-logo-192.png');
     expect(html).not.toContain('V1');
   });
@@ -53,7 +53,7 @@ describe('poptavka-potvrzeni-email', () => {
       verze: 4,
     });
     expect(html).toContain('Co píší hosté, kteří u nás bydleli');
-    expect(html.indexOf('Nikol a rodina VIVIEN')).toBeLessThan(
+    expect(html.indexOf('Rodina VIVIEN')).toBeLessThan(
       html.indexOf('Co píší hosté, kteří u nás bydleli'),
     );
     expect(html).toContain('border-radius:28px');

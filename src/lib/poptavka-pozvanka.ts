@@ -31,7 +31,7 @@ export function textPozvankyPoptavky(odkaz: string): string {
       '',
       'Budeme se těšit na Vaši návštěvu.',
       '',
-      'Nikol a rodina VIVIEN',
+      'Rodina VIVIEN',
     ].join('\n'),
     'cs',
   );
@@ -244,7 +244,7 @@ function patickaPozvanky(final: PozvankaFinalVerze, telefon = '+420 604 692 573'
     <a href="${telHref}" style="color:${telBarva};text-decoration:none;white-space:nowrap;font-size:${telVelikost};font-weight:700;">${telNbsp}</a>
   </td></tr>
   <tr><td style="padding:8px 24px 24px;font-family:${serif};font-size:15px;font-style:italic;color:${podpisBarva};text-align:center;">
-    Nikol a rodina VIVIEN
+    Rodina VIVIEN
   </td></tr>`;
 }
 

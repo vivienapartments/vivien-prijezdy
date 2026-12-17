@@ -97,6 +97,24 @@ describe('výběr pozice', () => {
     expect(vyberPozici(uvolnena, 'V3', TED)).toBe(158);
   });
 
+  it('nepotvrzenou pozici přepíše a platnou nechá', () => {
+    const budoucnost = konecZOdjezdu('2026-10-20') || '';
+    const sloty = prazdnaBrana();
+    for (const pozice of [158, 159, 160, 161]) {
+      const i = sloty.findIndex((s) => s.pozice === pozice);
+      sloty[i] = slot(pozice, budoucnost);
+    }
+    sloty[sloty.findIndex((s) => s.pozice === 158)] = {
+      ...slot(158, budoucnost, 'ceka-host'),
+      stav: 'ceka',
+    };
+    expect(vyberPozici(sloty, 'V3', TED)).toBe(158);
+    const jinde = prazdnaBrana().map((s) => slot(s.pozice, budoucnost));
+    const i = jinde.findIndex((s) => s.pozice === 150);
+    jinde[i] = { ...slot(150, budoucnost, 'ceka-host'), stav: 'ceka' };
+    expect(vyberPozici(jinde, 'V3', TED)).toBe(150);
+  });
+
   it('dřív než 7 dní tlačítko neotevře a změna odjezdu chce úpravu', () => {
     expect(registraceOd('2026-10-23')).toBe('2026-10-16');
     expect(smiRegistrovat('2026-10-23', TED)).toBe(false);

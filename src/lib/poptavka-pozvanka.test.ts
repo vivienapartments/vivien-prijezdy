@@ -19,7 +19,7 @@ describe('poptavka-pozvanka', () => {
     const t = textPozvankyPoptavky(odkaz);
     expect(t).toContain('5 % slevu');
     expect(t).toContain(odkaz);
-    expect(t).toContain('Nikol a rodina VIVIEN');
+    expect(t).toContain('Rodina VIVIEN');
     expect(t).toContain('Co píší hosté, kteří u nás bydleli');
     expect(t).toContain('https://www.vivienapartments.cz/cs/recenze');
   });
@@ -38,7 +38,7 @@ describe('poptavka-pozvanka', () => {
     /* Na kartě jen jeden nápis hostovi, ne druhé VIVIEN Klub (je v PNG). */
     expect(html).not.toMatch(/Společná cesta teprve začíná[\s\S]*VIVIEN Klub/);
     expect(html).toContain('Napište nebo zavolejte');
-    expect(html).toContain('Nikol a rodina VIVIEN');
+    expect(html).toContain('Rodina VIVIEN');
     expect(html).toContain('Co píší hosté, kteří u nás bydleli');
     expect(html).toContain('https://www.vivienapartments.cz/cs/recenze');
     /* 2A: zlaté tlačítko recenze před telefonem. */

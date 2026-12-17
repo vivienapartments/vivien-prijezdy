@@ -6,6 +6,7 @@
  */
 
 import { NIKOL_PHONE, PARKING_OWNER_PHONE } from './constants';
+import { podpisZpravy } from './podpis-zpravy';
 import { odkazSmsPodekovani } from './podekovani';
 import { ODKAZ_WEB, TEXT_WEB, odkazRecenze } from './recenze-odkaz';
 import { odkazWhatsApp } from './whatsapp-zprava';
@@ -112,7 +113,7 @@ function podpis(): string {
   const radekTel = (popis: string, cislo: string, href: string) =>
     `<div style="padding-top:4px;"><a href="${href}" style="color:${TEXT};text-decoration:none;white-space:nowrap;"><span style="color:${TAUPE};">${esc(popis)}</span> · ${telNbsp(cislo)}</a></div>`;
   return `<tr><td align="center" style="padding:22px 24px 8px;font-family:${SANS};font-size:16px;line-height:1.6;color:${TEXT};border-top:1px solid ${CARA};">
-    <div style="font-family:${SERIF};font-size:20px;padding-bottom:6px;">Nikol a rodina VIVIEN</div>
+    <div style="font-family:${SERIF};font-size:20px;padding-bottom:6px;">${podpisZpravy('pripraveno', 'cs')}</div>
     ${radekTel('Nikol', NIKOL_PHONE, nikol)}
     ${radekTel('Druhý telefon', PARKING_OWNER_PHONE, druhy)}
     <div style="padding-top:4px;"><a href="mailto:info@vivienapartments.cz" style="color:${TAUPE};text-decoration:none;">info@vivienapartments.cz</a></div>

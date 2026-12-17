@@ -1,4 +1,5 @@
 import { randomBytes } from 'crypto';
+import { podpisZpravy } from './podpis-zpravy';
 import { htmlTlacitkoRecenze } from './recenze-odkaz';
 import { GUIDE_LANGS, type GuideLang } from './types';
 import { adresaKlub, OSTRA_ADRESA_ZALOHA } from './verejna-adresa';
@@ -188,8 +189,7 @@ export function htmlZpravaPoptavkyHostovi(opts: {
       : l === 'cs'
         ? 'Napište nebo zavolejte'
         : 'Write or call';
-  const podpis =
-    l === 'de' ? 'Nikol und Familie VIVIEN' : l === 'cs' ? 'Nikol a rodina VIVIEN' : 'Nikol and the VIVIEN family';
+  const podpis = podpisZpravy('pripraveno', l);
   const vychoziPaticka =
     opts.patickaHtml != null
       ? opts.patickaHtml
@@ -338,7 +338,7 @@ export function nadpisNejdePoptavky(lang: GuideLang | null = 'cs'): string {
 
 /**
  * Tělo e-mailu potvrzení (verze 4). Fakta jsou v boxu.
- * Podpis „Nikol a rodina VIVIEN“ je v patičce šablony, sem ho nedáváme.
+ * Podpis „Rodina VIVIEN“ je v patičce šablony, sem ho nedáváme.
  * CS schválil majitel 28. 11. 2026. DE 3. 12. 2026 (PROMPT-NEMCINA-OPRAVY).
  */
 /** Tělo potvrzení podle německé stavby. cs a en beze změny. */

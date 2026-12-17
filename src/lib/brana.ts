@@ -349,14 +349,30 @@ export function jeVolna(slot: BranaSlot, now: Date): boolean {
   return cas <= now.getTime();
 }
 
+function slotNaPozici(sloty: BranaSlot[], pozice: number): BranaSlot | undefined {
+  return sloty.find((s) => s.pozice === pozice);
+}
+
+/**
+ * Nejdřív volná pozice apartmánu, pak jeho nepotvrzená (tu jde přepsat).
+ * Pak volná jinde, pak nepotvrzená jinde. Platná pozice se nesahá.
+ */
 export function vyberPozici(sloty: BranaSlot[], apt: AptId | null, now: Date): number | null {
   if (apt === 'V6') return null;
-  const poradi = apt ? [...ROZSAH[apt], ...BRANA_POZICE.filter((p) => !ROZSAH[apt].includes(p))] : [...BRANA_POZICE];
-  for (const pozice of poradi) {
-    const slot = sloty.find((s) => s.pozice === pozice);
-    if (slot && jeVolna(slot, now)) return pozice;
-  }
-  return null;
+  const vlastni = apt ? ROZSAH[apt] : BRANA_POZICE;
+  const jinde = apt ? BRANA_POZICE.filter((p) => !vlastni.includes(p)) : [];
+  const volna = (pozice: number) => {
+    const slot = slotNaPozici(sloty, pozice);
+    return Boolean(slot && jeVolna(slot, now));
+  };
+  const nepotvrzena = (pozice: number) => slotNaPozici(sloty, pozice)?.stav === 'ceka';
+  return (
+    vlastni.find(volna) ??
+    vlastni.find(nepotvrzena) ??
+    jinde.find(volna) ??
+    jinde.find(nepotvrzena) ??
+    null
+  );
 }
 
 export function registraceOd(prijezd: string): string {
@@ -571,10 +587,12 @@ export function uplatniSnimek(slot: BranaSlot, snimek: BranaSnimek): BranaSlot {
   };
 }
 
-/** Číslo už drží jiná platná pozice. */
+/** Číslo už drží jiná platná pozice. Nepotvrzený zápis se nepočítá. */
 export function poziceSCislem(sloty: BranaSlot[], telefon: string, krome: number | null, now: Date): number | null {
   const cil = telefonNa00(telefon);
   if (!cil) return null;
-  const nasel = sloty.find((s) => s.pozice !== krome && !jeVolna(s, now) && telefonNa00(s.telefon) === cil);
+  const nasel = sloty.find(
+    (s) => s.pozice !== krome && s.stav !== 'ceka' && !jeVolna(s, now) && telefonNa00(s.telefon) === cil,
+  );
   return nasel ? nasel.pozice : null;
 }

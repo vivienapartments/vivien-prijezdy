@@ -436,6 +436,24 @@ export const plochaHotovo: LText = {
   pt: 'Feito. Da próxima vez não precisam do e-mail. Encontram-nos no ecrã do telemóvel.',
 };
 
+/** Popisek výběru jazyka v kartě Přidat na plochu. V jazyce průvodce. */
+export const plochaJazykStitek: LText = {
+  cs: 'Jazyk návodu',
+  en: 'Instructions language',
+  de: 'Sprache der Anleitung',
+  pl: 'Język instrukcji',
+  uk: 'Мова інструкції',
+  'zh-Hant': '說明語言',
+  es: 'Idioma de las instrucciones',
+  fr: 'Langue des instructions',
+  it: 'Lingua delle istruzioni',
+  pt: 'Idioma das instruções',
+  sv: 'Språk för instruktionerna',
+  hu: 'Az útmutató nyelve',
+  da: 'Sprog for vejledningen',
+  fi: 'Ohjeen kieli',
+};
+
 export const plochaZavrit: LText = {
   cs: 'Zavřít',
   en: 'Close',
