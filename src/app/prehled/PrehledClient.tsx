@@ -5433,7 +5433,7 @@ export function PrehledClient({
               {telefonVstupBlok}
               {kontaktNahoreBlok}
               <div className="ph-nova-dlazdice">
-                {nedojezd ? null : predanoKdy ? (
+                {nedojezd ? null : predanoKdy || (bezBrany && row.prijezd && row.prijezd <= dnes && !odjel) ? (
                   <button
                     type="button"
                     className={`ph-nova-tile${

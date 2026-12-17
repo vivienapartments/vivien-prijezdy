@@ -642,6 +642,8 @@ export function Guide({
         odemceno: false,
         apartman: apt,
       });
+  // V6 nemá kódy ani tlačítko Předáno. Čas odjezdu vyskočí, jakmile je průvodce otevřený.
+  const odjezdNahore = ubytovan || Boolean(ziveKody) || (!maPiny(apt) && uroven !== 'nic');
   const zUrovne: Prijezd | null =
     uroven === 'pesky' ? 'pesky' : uroven === 'auto' || uroven === 'cele' ? 'auto' : null;
   const prijezdSekci = vstup ? zUrovne : zUrovne ?? prijezd;
@@ -993,7 +995,7 @@ export function Guide({
             {renderFakturaDlazdice()}
           </div>
         ) : null}
-        {ubytovan || ziveKody ? (
+        {odjezdNahore ? (
           <>
             <OdjezdRamecek
               lang={lang}
@@ -1567,7 +1569,7 @@ export function Guide({
                           </h2>
                         </div>
                         <p>{tt(TX.odjezdTextL)}</p>
-                        {!ubytovan && !ziveKody && krokyHotove ? (
+                        {krokyHotove && !odjezdNahore ? (
                           <OdjezdRamecek
                             lang={lang}
                             den={odjezd?.den ?? null}

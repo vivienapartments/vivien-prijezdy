@@ -510,4 +510,46 @@ describe('odjezd', () => {
     expect(slozeny).toContain('Odjezd 9:30');
     expect(slozeny).toContain('změnit');
   });
+
+  it('na V6 vyskočí čas odjezdu i bez předání, jakmile je průvodce otevřený', () => {
+    const dnes = denPraha(new Date());
+    const otevreny = renderToStaticMarkup(
+      createElement(Guide, {
+        apt: 'V6',
+        lang: 'cs',
+        secrets,
+        stay: { noci: 2, osob: 2 },
+        kody: null,
+        prijezdDen: dnes,
+        odjezd: { den: dnes, cas: null, rucni: false },
+        vstup: {
+          token: null,
+          uroven: 'auto',
+          hodnoty: {
+            cas: '16:00',
+            zpusob: 'auto',
+            telefon: '',
+            spz: '',
+            pujcene: false,
+            souhlas: true,
+          },
+          predvyplneny: '',
+          ubytovan: false,
+        },
+      }),
+    );
+    expect(otevreny.split('V kolik dnes odjíždíte?').length - 1).toBe(1);
+
+    const zavreny = renderToStaticMarkup(
+      createElement(Guide, {
+        apt: 'V6',
+        lang: 'cs',
+        secrets,
+        stay: { noci: 2, osob: 2 },
+        kody: null,
+        odjezd: { den: dnes, cas: null, rucni: false },
+      }),
+    );
+    expect(zavreny).not.toContain('V kolik dnes odjíždíte?');
+  });
 });
