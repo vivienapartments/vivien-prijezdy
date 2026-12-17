@@ -878,6 +878,16 @@ export function Guide({
               {tt(TX.psApartmany.cta)}
             </a>
           </p>
+          {apt === 'V6' ? null : (
+            <>
+              <p>{tt(TX.psApartmany.river)}</p>
+              <p className="pv-ps__cta">
+                <a className="pv-link" href={TX.RIVER_DREAM_BOOKING} target="_blank" rel="noopener noreferrer">
+                  {tt(TX.psApartmany.riverCta)}
+                </a>
+              </p>
+            </>
+          )}
         </div>
         </details>
       </div>

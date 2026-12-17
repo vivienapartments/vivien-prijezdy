@@ -2,6 +2,10 @@ import type { LText } from './types';
 
 /** Schválené texty z náhledu ve vivien (ne z XLF). */
 
+/** Inzerát River Dream na Bookingu, adresa Volejbalistů. Až bude byt na vivienapartments.cz, tenhle odkaz se vymění. */
+export const RIVER_DREAM_BOOKING =
+  'https://www.booking.com/hotel/cz/vivien-river-dream-ceske-budejovice1.cs.html';
+
 export const fasadaNadpis: LText = {
   cs: 'Náš dům z ulice',
   en: 'Our house from the street',
@@ -2188,6 +2192,38 @@ export const psApartmany = {
     fr: "Beaucoup d’hôtes ne le savent pas. Lors de votre prochain séjour, vous pourrez choisir selon votre humeur.",
     it: "Molti ospiti non lo sanno. Quando pianificherete un altro soggiorno, potrete scegliere in base all’umore.",
     pt: 'Muitos hóspedes não sabem disso. Quando planearem outra estadia, podem escolher consoante o ambiente.',
+  } as LText,
+  river: {
+    cs: 'Máme nově i šestý apartmán, River Dream. Můžete se na něj podívat.',
+    en: 'We now also have a sixth apartment, River Dream. You can take a look.',
+    de: 'Wir haben jetzt auch ein sechstes Apartment, River Dream. Sie können es sich ansehen.',
+    pl: 'Mamy teraz też szósty apartament, River Dream. Możecie się mu przyjrzeć.',
+    uk: 'Маємо тепер і шості апартаменти, River Dream. Можете на них подивитися.',
+    'zh-Hant': '我們現在還有第六間公寓 River Dream。可以看看。',
+    sv: 'Vi har nu också en sjätte lägenhet, River Dream. Ni kan titta på den.',
+    es: 'Ahora también tenemos un sexto apartamento, River Dream. Pueden verlo.',
+    hu: 'Most már van egy hatodik apartmanunk is, a River Dream. Megnézhetik.',
+    da: 'Vi har nu også en sjette lejlighed, River Dream. I kan se på den.',
+    fi: 'Meillä on nyt myös kuudes asunto, River Dream. Voitte katsoa sitä.',
+    fr: 'Nous avons maintenant aussi un sixième appartement, River Dream. Vous pouvez le regarder.',
+    it: 'Ora abbiamo anche un sesto appartamento, River Dream. Potete dargli un’occhiata.',
+    pt: 'Agora temos também um sexto apartamento, o River Dream. Podem dar uma vista de olhos.',
+  } as LText,
+  riverCta: {
+    cs: 'Podívat se na Booking',
+    en: 'See it on Booking',
+    de: 'Auf Booking ansehen',
+    pl: 'Zobaczcie na Bookingu',
+    uk: 'Подивитися на Booking',
+    'zh-Hant': '在 Booking 上看看',
+    sv: 'Titta på Booking',
+    es: 'Verlo en Booking',
+    hu: 'Megnézés a Bookingen',
+    da: 'Se den på Booking',
+    fi: 'Katsokaa Bookingissa',
+    fr: 'Le voir sur Booking',
+    it: 'Vederlo su Booking',
+    pt: 'Ver no Booking',
   } as LText,
   cta: {
     cs: 'Který apartmán by vám seděl',

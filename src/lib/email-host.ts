@@ -8,6 +8,7 @@ import type { ChybejiciKrok } from './vstup-pruvodce';
 import { odkazSekce, tlacitkoEmailu, vetaEmailu } from './okno-pobytu';
 import { htmlTlacitkoRecenze, radekRecenzePlain } from './recenze-odkaz';
 import { textUpominky } from './whatsapp-zprava';
+import { psApartmany, RIVER_DREAM_BOOKING } from './texts';
 
 export type GuestEmailInput = {
   lang: GuideLang;
@@ -224,6 +225,24 @@ const uvodNovaL: LText = {
   fr: "nous vous envoyons le guide d’arrivée. Il est uniquement pour votre appartement et vous y trouverez le chemin jusqu’à nous, le parking et le portail.",
   it: "vi inviamo la guida all’arrivo. È solo per il vostro appartamento e vi trovate la strada per arrivare da noi, il parcheggio e il cancello.",
   pt: 'enviamos-vos o guia de chegada. É só para o vosso apartamento e nele encontram o caminho até nós, o estacionamento e o portão.',
+};
+
+/** V6 nemá bránu. Stejná věta, bez ní. */
+const uvodV6L: LText = {
+  cs: 'posíláme vám průvodce příjezdem. Je jen pro váš apartmán a najdete v něm cestu k nám a parkování.',
+  en: 'we are sending you the arrival guide. It is only for your apartment, and in it you will find the way to us and parking.',
+  de: 'wir schicken Ihnen den Anreiseleitfaden. Er gilt nur für Ihr Apartment, und darin finden Sie den Weg zu uns und das Parken.',
+  pl: 'wysyłamy Wam przewodnik przyjazdu. Jest tylko dla Waszego apartamentu i znajdziecie w nim drogę do nas i parking.',
+  uk: 'надсилаємо вам путівник приїзду. Він лише для ваших апартаментів, і в ньому знайдете шлях до нас і паркування.',
+  'zh-Hant': '我們寄上抵達指南。這份指南只給您的公寓，裡面有來我們這裡的路和停車。',
+  sv: 'vi skickar er ankomstguiden. Den gäller bara er lägenhet, och där finns vägen till oss och parkeringen.',
+  es: 'les enviamos la guía de llegada. Es solo para su apartamento, y en ella está el camino hasta nosotros y el aparcamiento.',
+  hu: 'elküldjük az érkezési útmutatót. Csak az Önök apartmanjához szól, és benne megtalálják az utat hozzánk és a parkolást.',
+  da: 'vi sender jer ankomstguiden. Den er kun til jeres lejlighed, og I finder i den vejen til os og parkeringen.',
+  fi: 'lähetämme teille saapumisoppaan. Se on tehty vain teidän asuntoanne varten, ja siitä löydätte reitin luoksemme ja pysäköinnin.',
+  fr: "nous vous envoyons le guide d’arrivée. Il est uniquement pour votre appartement et vous y trouverez le chemin jusqu’à nous et le parking.",
+  it: "vi inviamo la guida all’arrivo. È solo per il vostro appartamento e vi trovate la strada per arrivare da noi e il parcheggio.",
+  pt: 'enviamos-vos o guia de chegada. É só para o vosso apartamento e nele encontram o caminho até nós e o estacionamento.',
 };
 
 /** Výrazný tučný box. Tlačítka SMS a WhatsApp v něm nejsou. */
@@ -520,15 +539,19 @@ function webTipHtml(lang: GuideLang): string {
   return `${escapeHtml(before)}<a href="${escapeAttr(url)}" style="color:#e8d5a3;text-decoration:underline;font-weight:700;">${escapeHtml(label)}</a>${escapeHtml(after)}`;
 }
 
-function psApartmanyPlain(lang: GuideLang): string {
-  return t(psApartmanyL, lang).replace(/\{\{QUIZ\}\}/g, `${t(psCtaL, lang)} (${quizUrl(lang)})`);
+function psApartmanyPlain(lang: GuideLang, apt: AptId): string {
+  const zaklad = t(psApartmanyL, lang).replace(/\{\{QUIZ\}\}/g, `${t(psCtaL, lang)} (${quizUrl(lang)})`);
+  if (apt === 'V6') return zaklad;
+  return `${zaklad}\n${t(psApartmany.river, lang)}\n${t(psApartmany.riverCta, lang)} (${RIVER_DREAM_BOOKING})`;
 }
 
-function psApartmanyHtml(lang: GuideLang): string {
+function psApartmanyHtml(lang: GuideLang, apt: AptId): string {
   const href = quizUrl(lang);
   const cta = t(psCtaL, lang);
   const [before = '', after = ''] = t(psApartmanyL, lang).split('{{QUIZ}}');
-  return `${escapeHtml(before)}<a href="${escapeAttr(href)}" style="color:#e8d5a3;text-decoration:underline;font-weight:700;">${escapeHtml(cta)}</a>${escapeHtml(after)}`;
+  const quiz = `${escapeHtml(before)}<a href="${escapeAttr(href)}" style="color:#e8d5a3;text-decoration:underline;font-weight:700;">${escapeHtml(cta)}</a>${escapeHtml(after)}`;
+  if (apt === 'V6') return quiz;
+  return `${quiz}<div style="padding-top:14px;">${escapeHtml(t(psApartmany.river, lang))}</div><div style="padding-top:8px;"><a href="${escapeAttr(RIVER_DREAM_BOOKING)}" style="color:#e8d5a3;text-decoration:underline;font-weight:700;">${escapeHtml(t(psApartmany.riverCta, lang))}</a></div>`;
 }
 
 function aptRow(id: AptId): AptRow {
@@ -620,6 +643,7 @@ export function buildGuestEmail(input: GuestEmailInput): { subject: string; html
   const nameText = lang === 'cs' && !stejnyNazev ? `${nameCs}\n${nameEn}` : lang === 'cs' ? nameCs : nameEn;
   const bezPinu = apt.piny === false;
   const dumVeta = bezPinu ? t(dumV6L, lang) : t(dumNovaL, lang);
+  const uvodVeta = input.apt === 'V6' ? t(uvodV6L, lang) : t(uvodNovaL, lang);
   const helpVeta = t(helpL, lang);
   const familyVeta = t(familyL, lang);
   const podpisTel = '+420 702 153 573';
@@ -674,7 +698,7 @@ export function buildGuestEmail(input: GuestEmailInput): { subject: string; html
                 </tr>
                 ${oknoRadek}`
       : `<tr><td style="padding:0 0 18px;font-family:${serif};font-size:17px;line-height:1.55;color:#e8dfc8;">
-                  <div lang="${escapeAttr(lang)}" style="${sazbaMobil}">${escapeHtml(t(uvodNovaL, lang))}</div>
+                  <div lang="${escapeAttr(lang)}" style="${sazbaMobil}">${escapeHtml(uvodVeta)}</div>
                 </td></tr>
                 ${
                   bezPinu
@@ -798,7 +822,7 @@ export function buildGuestEmail(input: GuestEmailInput): { subject: string; html
                 </tr>
                 <tr>
                   <td lang="${escapeAttr(lang)}" style="padding:16px 0 0;font-family:${serif};font-size:14px;line-height:1.55;color:#cbbba8;${sazbaMobil}">
-                    ${psApartmanyHtml(lang)}
+                    ${psApartmanyHtml(lang, input.apt)}
                   </td>
                 </tr>
                 ${htmlTlacitkoRecenze(lang, { sans: 'Arial,Helvetica,sans-serif', padding: '16px 0 0' })}
@@ -843,14 +867,14 @@ export function buildGuestEmail(input: GuestEmailInput): { subject: string; html
           '',
           webTipPlain(lang),
           '',
-          psApartmanyPlain(lang),
+          psApartmanyPlain(lang, input.apt),
           '',
           radekRecenzePlain(lang),
         ].join('\n')
       : [
           greeting,
           '',
-          t(uvodNovaL, lang),
+          uvodVeta,
           '',
           ...(bezPinu ? [] : [t(duleziteNovaL, lang), '']),
           `${t(openGuideL, lang)}: ${input.guideUrl}`,
@@ -877,7 +901,7 @@ export function buildGuestEmail(input: GuestEmailInput): { subject: string; html
           '',
           webTipPlain(lang),
           '',
-          psApartmanyPlain(lang),
+          psApartmanyPlain(lang, input.apt),
           '',
           radekRecenzePlain(lang),
         ].join('\n');
