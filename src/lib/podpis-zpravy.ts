@@ -24,44 +24,28 @@ export type DruhPodpisu =
   | 'pripraveno';
 
 /**
- * Jen Nikol. Ostatní druhy nechávají „Nikol a rodina VIVIEN“.
- * Jde to po sobě v čase pobytu, ne podle čísla rezervace.
+ * Každý vzkaz hostovi končí stejně, bez křestního jména.
  * Stejný druh vzkazu má pořád stejný podpis.
  */
-const JEN_NIKOL = new Set<DruhPodpisu>([
-  'checkin2',
-  'checkinNedojezd',
-  'pruvodceEmail',
-  'denNerozbalen',
-  'pruvodce3',
-  'doklady',
-  'brana2',
-  'nedojezd',
-  'odjezd',
-  'pohoda',
-  'shrnuti',
-]);
-
 const RODINA: Record<GuideLang, string> = {
-  cs: 'Nikol a rodina VIVIEN',
-  en: 'Nikol and the VIVIEN family',
-  de: 'Nikol und Familie VIVIEN',
-  pl: 'Nikol i rodzina VIVIEN',
-  uk: 'Nikol і родина VIVIEN',
-  'zh-Hant': 'Nikol 與 VIVIEN 家人',
-  sv: 'Nikol och familjen VIVIEN',
-  es: 'Nikol y la familia VIVIEN',
-  hu: 'Nikol és a VIVIEN család',
-  da: 'Nikol og familien VIVIEN',
-  fi: 'Nikol ja VIVIEN-perhe',
-  fr: 'Nikol et la famille VIVIEN',
-  it: 'Nikol e la famiglia VIVIEN',
-  pt: 'Nikol e a família VIVIEN',
+  cs: 'Rodina VIVIEN',
+  en: 'The VIVIEN family',
+  de: 'Familie VIVIEN',
+  pl: 'Rodzina VIVIEN',
+  uk: 'Родина VIVIEN',
+  'zh-Hant': 'VIVIEN 全家',
+  sv: 'Familjen VIVIEN',
+  es: 'La familia VIVIEN',
+  hu: 'A VIVIEN család',
+  da: 'Familien VIVIEN',
+  fi: 'VIVIEN-perhe',
+  fr: 'La famille VIVIEN',
+  it: 'La famiglia VIVIEN',
+  pt: 'A família VIVIEN',
 };
 
-export function podpisZpravy(druh: DruhPodpisu, lang: GuideLang | null | undefined): string {
+export function podpisZpravy(_druh: DruhPodpisu, lang: GuideLang | null | undefined): string {
   const l = lang && lang in RODINA ? lang : 'en';
-  if (JEN_NIKOL.has(druh)) return 'Nikol';
   return RODINA[l];
 }
 

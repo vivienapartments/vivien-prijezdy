@@ -71,7 +71,7 @@ describe('tlačítka v přehledu', () => {
     expect(zprava).toContain('čas příjezdu');
     expect(zprava).toContain('PINy aktivujeme až při osobním předání');
     expect(zprava).toContain('https://vivien-prijezdy-six.vercel.app/ukazka');
-    expect(zprava).toContain('Nikol a rodina VIVIEN');
+    expect(zprava).toContain('Rodina VIVIEN');
     const fallback = odkaz.slice(odkaz.indexOf('S.browser_fallback_url=') + 'S.browser_fallback_url='.length, odkaz.lastIndexOf(';end'));
     expect(decodeURIComponent(fallback)).toBe(web);
     expect(web.startsWith('https://wa.me/420777111222?text=')).toBe(true);
@@ -350,7 +350,7 @@ describe('tlačítka v přehledu', () => {
     expect(sCasem.find((z) => z.vychozi)?.id).not.toBe('nedojezd');
     expect(sCasem.find((z) => z.vychozi)?.id).not.toBe('doklady');
     const textSeCasem = sCasem.find((z) => z.id === 'denCas')?.text || '';
-    expect(textSeCasem).toBe(`${textDneSCasem('cs', '16:30')}\n\n${odkaz}\n\nNikol a rodina VIVIEN`);
+    expect(textSeCasem).toBe(`${textDneSCasem('cs', '16:30')}\n\n${odkaz}\n\nRodina VIVIEN`);
     expect(textSeCasem).toContain('16:30');
     expect(textSeCasem).not.toContain('4:30');
     expect(textSeCasem.toLowerCase()).not.toContain('cizineck');
@@ -401,7 +401,7 @@ describe('tlačítka v přehledu', () => {
     const text = zpravaNedojezdu('cs');
     expect(text).toContain('nedojezd (no-show)');
     expect(text).toContain('+420\u00A0604\u00A0692\u00A0573');
-    expect(text.endsWith('\nNikol')).toBe(true);
+    expect(text.endsWith('\nRodina VIVIEN')).toBe(true);
     expect(zpravaNedojezdu('de')).toContain('Nichtanreise (No-Show)');
     expect(zpravaNedojezdu('es')).toContain('no presentado (no-show)');
     expect(zpravaNedojezdu('en')).toContain('no-show');
@@ -489,8 +489,8 @@ describe('tlačítka v přehledu', () => {
     const booking = zpravaCheckinu('cs', 'Booking');
     expect(booking).toContain('Odkaz vám přišel e-mailem');
     expect(booking).toContain('děkujeme, že jste si pro svůj pobyt vybrali');
-    expect(booking.split('Nikol a rodina VIVIEN').length - 1).toBe(1);
-    expect(booking.endsWith('Nikol a rodina VIVIEN')).toBe(true);
+    expect(booking.split('Rodina VIVIEN').length - 1).toBe(1);
+    expect(booking.endsWith('Rodina VIVIEN')).toBe(true);
     expect(booking).not.toContain('https://');
     expect(booking).not.toContain('{');
     expect(zpravaCheckinu('cs', 'Airbnb')).toContain('Odkaz vám přišel e-mailem');
@@ -519,7 +519,7 @@ describe('tlačítka v přehledu', () => {
     expect(sFormularem).not.toContain('odkaz je tady:');
     expect(sFormularem).not.toContain('Odkaz vám přišel e-mailem');
     expect(sFormularem).not.toContain('{');
-    expect(sFormularem).toContain('Nikol a rodina VIVIEN');
+    expect(sFormularem).toContain('Rodina VIVIEN');
   });
 
   it('podpis je pod odkazem a u zprávy bez odkazu hned pod textem', () => {
@@ -527,13 +527,13 @@ describe('tlačítka v přehledu', () => {
     const pruvodce = zpravaHostovi('cs', odkaz);
     const cas = zpravaNerozbalen('cs', ['cas'], null);
     const den = zpravaDneNerozbalen('cs', ['cas'], odkaz);
-    expect(pruvodce).toBe(`${textZpravy('cs')}\n\n${odkaz}\n\nNikol a rodina VIVIEN`);
-    expect(den.indexOf(odkaz)).toBeLessThan(den.lastIndexOf('\nNikol'));
-    expect(den.endsWith('\nNikol')).toBe(true);
-    expect(cas).toBe(`${textNerozbalen('cs', ['cas'])}\n\nNikol a rodina VIVIEN`);
+    expect(pruvodce).toBe(`${textZpravy('cs')}\n\n${odkaz}\n\nRodina VIVIEN`);
+    expect(den.indexOf(odkaz)).toBeLessThan(den.lastIndexOf('\nRodina VIVIEN'));
+    expect(den.endsWith('\nRodina VIVIEN')).toBe(true);
+    expect(cas).toBe(`${textNerozbalen('cs', ['cas'])}\n\nRodina VIVIEN`);
     expect(cas).not.toContain('https://');
-    expect(zpravaHostovi('en', odkaz)).toContain('Nikol and the VIVIEN family');
-    expect(zpravaHostovi('de', odkaz)).toContain('Nikol und Familie VIVIEN');
+    expect(zpravaHostovi('en', odkaz)).toContain('The VIVIEN family');
+    expect(zpravaHostovi('de', odkaz)).toContain('Familie VIVIEN');
   });
 
   it('poplatek ukáže částku, v ceně, nebo otazník', () => {

@@ -159,11 +159,11 @@ describe('shrnuti', () => {
     }
   });
 
-  it('shrnutí končí jen Nikol, check-in nechává rodinu', () => {
+  it('shrnutí končí Rodina VIVIEN', () => {
     const a = textShrnuti(host({ rezervace: '120260731', jazyk: 'cs' }), 'cs', null);
     const b = textShrnuti(host({ rezervace: '120260732', jazyk: 'cs' }), 'cs', null);
-    expect(a.endsWith('\nNikol')).toBe(true);
-    expect(b.endsWith('\nNikol')).toBe(true);
-    expect(a).not.toContain('rodina');
+    expect(a.endsWith('\nRodina VIVIEN')).toBe(true);
+    expect(b.endsWith('\nRodina VIVIEN')).toBe(true);
+    expect(a).not.toContain('Nikol');
   });
 });

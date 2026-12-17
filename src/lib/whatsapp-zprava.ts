@@ -69,7 +69,7 @@ function textHosta(tabulka: Record<GuideLang, string>, lang: GuideLang | null): 
 /**
  * Text, pak prázdný řádek, případně odkaz, pak prázdný řádek a podpis.
  * Odkaz z políčka na check-in se sem nedává.
- * Podpis se střídá podle druhu vzkazu.
+ * Podpis je Rodina VIVIEN, bez křestního jména.
  */
 function sestav(text: string, odkaz: string | null, lang: GuideLang | null, druh: DruhPodpisu): string {
   const dily = [text.trim()];

@@ -13,6 +13,7 @@ import {
   UKLID_MIN,
 } from './constants';
 import { priplatekProCas } from './priplatek-prijezd';
+import { podpisZpravy } from './podpis-zpravy';
 import { maRucni } from './rucni-pole';
 import type { RezervaceRecord, ZadostOkna } from './store';
 import { GUIDE_LANGS, type GuideLang } from './types';
@@ -1628,7 +1629,7 @@ export function vetaOdjezduNavic(lang: GuideLang | null | undefined): string {
 
 export function textPripraveno(lang: GuideLang | null | undefined, odkaz: string): string {
   const t = vety(lang);
-  return `${t.pripravenoUvod}\n${odkaz}\n\n${t.tesime}\n${t.podpis}`;
+  return `${t.pripravenoUvod}\n${odkaz}\n\n${t.tesime}\n${podpisZpravy('pripraveno', lang)}`;
 }
 
 export function predmetPripraveno(lang: GuideLang | null | undefined): string {

@@ -10,6 +10,7 @@ import {
   ukazatPohodu,
   ZPRAVA_POHODA,
 } from './pohoda';
+import { podpisZpravy } from './podpis-zpravy';
 import { zpravyMenu } from './whatsapp-zprava';
 import { GUIDE_LANGS } from './types';
 
@@ -41,9 +42,9 @@ describe('pohoda', () => {
       expect(ZPRAVA_POHODA[lang]).not.toContain('+420');
       expect(ZPRAVA_POHODA[lang]).toContain('Nikol');
       const telo = ZPRAVA_POHODA[lang].slice(0, ZPRAVA_POHODA[lang].lastIndexOf('\n'));
-      expect(textPohody(lang)).toBe(`${telo}\nNikol`);
+      expect(textPohody(lang)).toBe(`${telo}\n${podpisZpravy('pohoda', lang)}`);
     }
-    expect(textPohody(null).endsWith('\nNikol')).toBe(true);
+    expect(textPohody(null).endsWith('\nThe VIVIEN family')).toBe(true);
     expect(ZPRAVA_POHODA.cs).toContain('zda je u vás všechno v pořádku');
     expect(ZPRAVA_POHODA.cs).toContain('neváhejte nám napsat');
     expect(ZPRAVA_POHODA.cs).not.toMatch(/\bVás\b|\bVám\b/);

@@ -2224,6 +2224,28 @@
       "poznamka": "Jen jedna krátká poznámka, žádný návod. Nejmenovat V1/V5 (hosté označení neznají)."
     },
     {
+      "id": "televize-v6",
+      "nadpis": {
+        "cs": "Televize",
+        "en": "Television",
+        "de": "Fernsehen",
+        "pl": "Telewizja",
+        "uk": "Телевізор",
+        "zh-Hant": "電視",
+        "sv": "Tv",
+        "hu": "Televízió",
+        "es": "Televisión",
+        "fr": "Télévision",
+        "it": "Televisione",
+        "pt": "Televisão",
+        "da": "Tv",
+        "fi": "Televisio"
+      },
+      "apartmany": ["V6"],
+      "stav": "hotovo",
+      "kroky": []
+    },
+    {
       "id": "televize",
       "nadpis": {
         "cs": "Televize",

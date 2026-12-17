@@ -154,6 +154,8 @@ KONEC`);
     const kontakt = visibleSekce('V6', 'auto').find((s) => s.id === 'kontakt');
     const kroky = kontakt ? visibleKroky(kontakt, 'V6') : [];
     const radek = kroky.find((k) => k.id === 'kontakt');
+    expect(visibleSekce('V6', 'auto').some((s) => s.id === 'televize-v6')).toBe(true);
+    expect(visibleSekce('V6', 'auto').some((s) => s.id === 'televize')).toBe(false);
     expect(radek?.text?.cs).toContain('Rodina VIVIEN');
     expect(radek?.text?.cs).not.toContain('Nikol');
     expect(radek?.text?.cs).not.toContain('Edita');

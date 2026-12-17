@@ -75,6 +75,24 @@ export const vstupNadpis: LText = {
 };
 
 /** Úplně nahoře, ještě nad časem příjezdu. Po předání se změní na krátkou větu. */
+/** Jen V6. Na Nádražní zůstává predaniNadpis. */
+export const predaniV6Nadpis: LText = {
+  cs: 'Apartmán předáme nejspíš osobně',
+  en: 'We will most likely hand the apartment over in person',
+  de: 'Das Apartment übergeben wir höchstwahrscheinlich persönlich',
+  pl: 'Apartament przekażemy najpewniej osobiście',
+  uk: 'Апартаменти передамо найімовірніше особисто',
+  'zh-Hant': '公寓我們很可能會當面交給您',
+  sv: 'Lägenheten lämnar vi troligen över personligen',
+  es: 'Lo más probable es que el apartamento se lo entreguemos en persona',
+  hu: 'Az apartmant nagy valószínűséggel személyesen adjuk át',
+  da: 'Lejligheden overdrager vi højst sandsynligt personligt',
+  fi: 'Luovutamme asunnon todennäköisesti henkilökohtaisesti',
+  fr: 'Nous vous remettrons l’appartement très probablement en personne',
+  it: 'L’appartamento ve lo consegneremo molto probabilmente di persona',
+  pt: 'O mais provável é entregarmos o apartamento pessoalmente',
+};
+
 export const predaniNadpis: LText = {
   cs: 'Apartmán vám předáme osobně',
   en: 'We hand the apartment over in person',
@@ -1133,6 +1151,42 @@ export const tvTexts = {
   } as LText,
 };
 
+/** Jen V6. Mazaná TV, bez návodu z Nádražní a bez jména. */
+export const tvV6 = {
+  lead: {
+    cs: 'V apartmánu je Mazaná TV, balíček TV Rodina. Přes 90 programů.',
+    en: 'The apartment has Mazaná TV, the TV Rodina package. Over 90 channels.',
+    de: 'Im Apartment gibt es Mazaná TV, das Paket TV Rodina. Über 90 Programme.',
+    pl: 'W apartamencie jest Mazaná TV, pakiet TV Rodina. Ponad 90 programów.',
+    uk: 'В апартаментах є Mazaná TV, пакет TV Rodina. Понад 90 програм.',
+    'zh-Hant': '公寓有 Mazaná TV，方案是 TV Rodina。超過 90 個頻道。',
+    sv: 'I lägenheten finns Mazaná TV, paketet TV Rodina. Över 90 kanaler.',
+    es: 'El apartamento tiene Mazaná TV, el paquete TV Rodina. Más de 90 canales.',
+    hu: 'Az apartmanban Mazaná TV van, a TV Rodina csomag. Több mint 90 csatorna.',
+    da: 'I lejligheden er der Mazaná TV, pakken TV Rodina. Over 90 kanaler.',
+    fi: 'Asunnossa on Mazaná TV, paketti TV Rodina. Yli 90 kanavaa.',
+    fr: 'L’appartement a Mazaná TV, le forfait TV Rodina. Plus de 90 chaînes.',
+    it: 'L’appartamento ha Mazaná TV, il pacchetto TV Rodina. Oltre 90 canali.',
+    pt: 'O apartamento tem Mazaná TV, o pacote TV Rodina. Mais de 90 canais.',
+  } as LText,
+  help: {
+    cs: 'Když něco nefunguje, zavolejte nám na',
+    en: 'If something does not work, call us on',
+    de: 'Wenn etwas nicht funktioniert, rufen Sie uns an unter',
+    pl: 'Jeśli coś nie działa, zadzwońcie do nas na',
+    uk: 'Якщо щось не працює, зателефонуйте нам на',
+    'zh-Hant': '若有問題，請打給我們',
+    sv: 'Om något inte fungerar, ring oss på',
+    es: 'Si algo no funciona, llámennos al',
+    hu: 'Ha valami nem működik, hívjanak minket ezen a számon',
+    da: 'Hvis noget ikke virker, så ring til os på',
+    fi: 'Jos jokin ei toimi, soittakaa meille numeroon',
+    fr: 'Si quelque chose ne fonctionne pas, appelez-nous au',
+    it: 'Se qualcosa non funziona, chiamateci al',
+    pt: 'Se algo não funcionar, liguem-nos para',
+  } as LText,
+};
+
 export const hub = {
   kicker: {
     cs: 'Jak přijíždíte?',
@@ -1592,20 +1646,20 @@ export const expiredDopis: LText = {
 };
 
 export const expiredPodpis: LText = {
-  cs: 'Nikol a rodina VIVIEN',
-  en: 'Nikol and the VIVIEN family',
-  de: 'Nikol und Familie VIVIEN',
-  pl: 'Nikol i rodzina VIVIEN',
-  uk: 'Nikol і родина VIVIEN',
-  'zh-Hant': 'Nikol 與 VIVIEN 全家',
-  sv: 'Nikol och familjen VIVIEN',
-  es: 'Nikol y la familia VIVIEN',
-  hu: 'Nikol és a VIVIEN család',
-  da: 'Nikol og familien VIVIEN',
-  fi: 'Nikol ja VIVIEN-perhe',
-  fr: 'Nikol et la famille VIVIEN',
-  it: 'Nikol e la famiglia VIVIEN',
-  pt: 'Nikol e a família VIVIEN',
+  cs: 'Rodina VIVIEN',
+  en: 'The VIVIEN family',
+  de: 'Familie VIVIEN',
+  pl: 'Rodzina VIVIEN',
+  uk: 'Родина VIVIEN',
+  'zh-Hant': 'VIVIEN 全家',
+  sv: 'Familjen VIVIEN',
+  es: 'La familia VIVIEN',
+  hu: 'A VIVIEN család',
+  da: 'Familien VIVIEN',
+  fi: 'VIVIEN-perhe',
+  fr: 'La famille VIVIEN',
+  it: 'La famiglia VIVIEN',
+  pt: 'A família VIVIEN',
 };
 
 /** Schváleno majitelem 21. 11. 2026 (PROMPT-76): dárek na příští pobyt, sleva 5 %. */

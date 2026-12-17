@@ -6,6 +6,7 @@ import {
   HOUSE_ADDRESS,
   NIKOL_PHONE,
   PARKING_ADDRESS,
+  PARKING_OWNER_PHONE,
   PARKING_DISTANCE,
   WIFI_GARDEN_SSID,
 } from '@/lib/constants';
@@ -975,7 +976,11 @@ export function Guide({
         {plocha.krok}
         {maPiny(apt) ? (
           <PinyNahore lang={lang} kody={ziveKody} hotovo={krokyHotove} skrytVyzvu={ubytovan} />
-        ) : null}
+        ) : (
+          <p className="pv-vstup__vitej" lang={lang}>
+            <strong>{tt(TX.predaniV6Nadpis)}</strong>
+          </p>
+        )}
         {ukazatDokladyRamecek({
           cas: hodnoty.cas,
           zpusob: hodnoty.zpusob,
@@ -1480,6 +1485,19 @@ export function Guide({
                           </article>
                           )}
                         </div>
+                      </>
+                    ) : s.id === 'televize-v6' ? (
+                      <>
+                        <div className="pv-flow__card-head">
+                          <h2 className="pv-flow__title">{tt(TX.SECTION_NAV.televize)}</h2>
+                        </div>
+                        <p>{tt(TX.tvV6.lead)}</p>
+                        <p>
+                          {tt(TX.tvV6.help)}{' '}
+                          <a className="pv-phone" href={toTelHref(PARKING_OWNER_PHONE)}>
+                            {PARKING_OWNER_PHONE.replace(/ /g, '\u00a0')}
+                          </a>
+                        </p>
                       </>
                     ) : s.id === 'televize' ? (
                       <>
