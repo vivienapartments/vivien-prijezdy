@@ -32,9 +32,10 @@ describe('kalendar-denni', () => {
     expect(slevaPctCastka(3540)).toBe(3363);
   });
 
-  it('plno při 5 obsazených', () => {
-    expect(denPlno(den({ V1: true, V2: true, V3: true, V4: true, V5: true }))).toBe(true);
-    expect(denPlno(den({ V1: true }), 4)).toBe(true);
+  it('plno až když jsou obsazené všechny apartmány', () => {
+    expect(denPlno(den({ V1: true, V2: true, V3: true, V4: true, V5: true }))).toBe(false);
+    expect(denPlno(den({ V1: true, V2: true, V3: true, V4: true, V5: true, V6: true }))).toBe(true);
+    expect(denPlno(den({ V1: true }), 5)).toBe(true);
   });
 
   it('rezervace zavře noci, storno ne', () => {
@@ -50,7 +51,7 @@ describe('kalendar-denni', () => {
 
   it('termín přes plný den', () => {
     const mapa: KalendarDenni = {
-      '2026-11-22': den({ V1: true, V2: true, V3: true, V4: true, V5: true }),
+      '2026-11-22': den({ V1: true, V2: true, V3: true, V4: true, V5: true, V6: true }),
       '2026-11-23': den(),
     };
     expect(terminPresPlnyDen(mapa, '2026-11-22', '2026-11-24')).toBe(true);
@@ -59,8 +60,8 @@ describe('kalendar-denni', () => {
 
   it('dosah nocí od příjezdu', () => {
     const mapa: KalendarDenni = {
-      '2026-11-25': den({ V1: true, V2: false, V3: true, V4: true, V5: true }),
-      '2026-11-26': den({ V1: true, V2: true, V3: true, V4: true, V5: true }),
+      '2026-11-25': den({ V1: true, V2: false, V3: true, V4: true, V5: true, V6: true }),
+      '2026-11-26': den({ V1: true, V2: true, V3: true, V4: true, V5: true, V6: true }),
     };
     expect(maxDosahNoci(mapa, '2026-11-25')).toBe(1);
     expect(mozneDnyOdjezdu(mapa, '2026-11-25')).toEqual(['2026-11-26']);

@@ -18,7 +18,7 @@ const BH_IBE_CLIENT = '0f8ac74aa8e08e7ccb2246428b46acff';
 const BH_APP = 'https://app.better-hotel.com/api/ibe4';
 const BH_PONS = 'https://pons.better-hotel.com/api/public/ibe4';
 
-/** Max. nocí v jednom načtení (5 apartmánů × ~93 ≈ ~465 volání). */
+/** Max. nocí v jednom načtení (6 apartmánů × ~93 ≈ ~558 volání). */
 export const IBE_CENY_MAX_DNU = 93;
 
 /** Automat: kolik nocí dopředu (včetně dneška). */
@@ -40,7 +40,17 @@ const NAZEV_NA_APT: Record<string, AptId> = {
   'Ušlechtilý kontrast': 'V4',
   'Pohodlí v tlumených tónech': 'V5',
   'River Dream': 'V6',
+  'VIVIEN River Dream': 'V6',
 };
+
+/** Název pokoje z IBE na V1–V6. */
+export function aptZNazvuIbe(name: string | null | undefined): AptId | null {
+  const n = (name || '').trim();
+  if (!n) return null;
+  if (NAZEV_NA_APT[n]) return NAZEV_NA_APT[n];
+  if (/river\s*dream/i.test(n)) return 'V6';
+  return null;
+}
 
 type IbeRoom = { id: number; apt: AptId };
 
@@ -115,17 +125,17 @@ async function nactiMistnosti(): Promise<{ rooms: IbeRoom[]; guestType: number }
   });
   if (!res.ok) throw new Error(`IBE defaults ${res.status}`);
   const data = (await res.json()) as {
-    room_types?: { id?: number; name?: { cs?: string } }[];
+    room_types?: { id?: number; name?: { cs?: string; en?: string } }[];
     defaults?: { guest_type?: number };
   };
   const rooms: IbeRoom[] = [];
   for (const r of data.room_types || []) {
-    const name = r.name?.cs || '';
-    const apt = NAZEV_NA_APT[name];
+    const apt = aptZNazvuIbe(r.name?.cs || r.name?.en || '');
     if (apt && typeof r.id === 'number') rooms.push({ id: r.id, apt });
   }
-  if (rooms.length < 5) {
-    throw new Error('IBE nevrátilo všech 5 apartmánů.');
+  const chybi = APT_IDS.filter((id) => !rooms.some((r) => r.apt === id));
+  if (chybi.length) {
+    throw new Error(`IBE nevrátilo apartmány: ${chybi.join(', ')}.`);
   }
   const guestType = data.defaults?.guest_type || 715;
   return { rooms, guestType };

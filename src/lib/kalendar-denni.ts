@@ -75,7 +75,7 @@ function jeVolnoStav(raw: string): boolean {
   return s.includes('VOLNO') || s.includes('DOSTUP') || s === '';
 }
 
-/** Parsuje list s hlavičkou Datum / Den / V1…V5 (řádek hlavičky se hledá). */
+/** Parsuje list s hlavičkou Datum / Den / V1…V6 (řádek hlavičky se hledá). */
 function parsujListApt(
   sheet: XLSX.WorkSheet,
   onBunka: (ymd: string, apt: AptId, raw: string, cislo: number | null) => void,
@@ -95,7 +95,7 @@ function parsujListApt(
     if (!r) continue;
     const ymd = excelDatumNaYmd(r[0]);
     if (!ymd) continue;
-    for (let a = 0; a < 5; a++) {
+    for (let a = 0; a < APT_IDS.length; a++) {
       const apt = APT_IDS[a];
       const cell = r[a + 2];
       const cislo = typeof cell === 'number' && Number.isFinite(cell) ? cell : null;
@@ -224,7 +224,7 @@ export function denPlno(den: DenKalendare | undefined, bezApt = 0): boolean {
   for (const id of APT_IDS) {
     if (den[id]?.obsazeno) obs += 1;
   }
-  return obs >= 5;
+  return obs >= APT_IDS.length;
 }
 
 /** Má apartmán v dané noci platnou cenu. */

@@ -694,7 +694,7 @@ export function KalendarPrehled() {
             <p className="ph-okno__stav">
               {denDetail.plno
                 ? 'Plno (všechny apartmány obsazené).'
-                : `Volných ${denDetail.volnych} z 5`}
+                : `Volných ${denDetail.volnych} z ${denDetail.apty.length}`}
               {denDetail.bezApt > 0
                 ? ` · ještě ${denDetail.bezApt} rezervace bez přiřazeného apartmánu`
                 : ''}

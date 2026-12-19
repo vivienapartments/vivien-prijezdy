@@ -10,10 +10,18 @@ import {
   overRozmeziIbe,
   porovnejCenyIbe,
   seznamNociIbe,
+  aptZNazvuIbe,
 } from './kalendar-ibe-ceny';
 import type { KalendarDenni } from './kalendar-denni';
 
 describe('kalendar-ibe-ceny', () => {
+  it('pozná V6 i pod názvem z Better Hotelu', () => {
+    expect(aptZNazvuIbe('VIVIEN River Dream')).toBe('V6');
+    expect(aptZNazvuIbe('River Dream')).toBe('V6');
+    expect(aptZNazvuIbe('Jemná harmonie')).toBe('V1');
+    expect(aptZNazvuIbe('Jiný pokoj')).toBeNull();
+  });
+
   it('automat má 3 hodiny a 90 dní v limitu', () => {
     expect(IBE_AUTO_HODINY).toEqual([7, 14, 21]);
     expect(IBE_AUTO_DNU).toBeLessThanOrEqual(IBE_CENY_MAX_DNU);
