@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { normalizujCasPrijezdu } from '@/lib/cas-prijezdu';
 import { poplatekProRezervaci } from '@/lib/poplatek';
+import { lzeSmazatKartuBezZdroje } from '@/lib/zdroj-rezervace';
 import { zkontrolujCheckinOdkaz } from '@/lib/checkin-odkaz';
 import { duvod, jeVyhrada, problemEmailu } from '@/lib/chyby';
 import { nightsBetween } from '@/lib/dates';
@@ -285,6 +286,7 @@ export async function POST(request: Request): Promise<NextResponse> {
       akce !== 'checkin-neni' &&
       akce !== 'bez-marketingu' &&
       akce !== 'zdroj' &&
+      akce !== 'zdroj-smazat' &&
       akce !== 'nedojezd' &&
       akce !== 'zrusit-nedojezd' &&
       akce !== 'mena' &&
@@ -469,6 +471,14 @@ export async function POST(request: Request): Promise<NextResponse> {
     );
     await store.setRezervace(id, dalsi);
     return NextResponse.json({ ok: true, zdroj, zdrojCeka: false }, { headers: noStore });
+  }
+
+  if (akce === 'zdroj-smazat') {
+    if (!lzeSmazatKartuBezZdroje(rec)) {
+      return chyba(400, 'Smazat jde jen kartu, která ještě čeká na zdroj.');
+    }
+    await store.smazRezervaci(id);
+    return NextResponse.json({ ok: true }, { headers: noStore });
   }
 
   if (akce === 'nedojezd') {

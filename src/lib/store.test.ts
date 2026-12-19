@@ -74,6 +74,19 @@ describe('FileProcessStore', () => {
     expect(rec?.rucniZnacky.map((z) => z.pole).sort()).toEqual(['poplatek', 'telefonBrana']);
   });
 
+  it('smaže kartu a ostatní nechá', async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vivien-store-'));
+    const store = new FileProcessStore(path.join(dir, 'store.json'));
+    await store.setRezervace('chyba', prazdnaRezervace('chyba', '2026-12-19T00:00:00.000Z'));
+    await store.setRezervace('host', {
+      ...prazdnaRezervace('host', '2026-12-19T00:00:00.000Z'),
+      jmeno: 'Eva',
+    });
+    await store.smazRezervaci('chyba');
+    expect(await store.getRezervace('chyba')).toBeNull();
+    expect((await store.getRezervace('host'))?.jmeno).toBe('Eva');
+  });
+
   it('maže zpracovanou zprávu po 90 dnech', async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vivien-store-'));
     const store = new FileProcessStore(path.join(dir, 'store.json'));

@@ -578,8 +578,32 @@ export function ukazkoveZaznamy(now = new Date()): RezervaceRecord[] {
     predano: `${posunDen(dnes, -1)}T16:00:00.000Z`,
   };
 
+  /** Jen náhled Doplnit zdroj. Na ostrém webu se neukáže. */
+  const zdrojCekaHost: RezervaceRecord = {
+    ...prazdnaRezervace('TESTZDROJHOST', `${dnes}T08:00:00.000Z`),
+    apartman: 'V2',
+    prijezd: zitra,
+    odjezd: pozitri,
+    noci: 1,
+    osob: 2,
+    jazyk: 'cs',
+    jmeno: 'Ukázka Host',
+    krestni: 'Ukázka',
+    stav: 'neodeslano',
+    zdroj: null,
+    zdrojCeka: true,
+  };
+  const zdrojChyba: RezervaceRecord = {
+    ...prazdnaRezervace('TESTZDROJCHYBA', `${dnes}T08:05:00.000Z`),
+    stav: 'neodeslano',
+    zdroj: null,
+    zdrojCeka: true,
+  };
+
   return [
     pravoslavZkouska,
+    zdrojCekaHost,
+    zdrojChyba,
     luisa,
     ceka,
     otevrel,

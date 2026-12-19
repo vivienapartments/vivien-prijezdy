@@ -287,6 +287,11 @@ function Pole({ text }: { text: string }) {
   return <>{text}</>;
 }
 
+function lzeSmazatPolozkuZdroje(row: PrehledRadek): boolean {
+  if (row.stav === 'zruseno') return false;
+  return !row.zdroj || row.zdrojCeka;
+}
+
 function PoznamkaUklidPole({
   hodnota,
   disabled,
@@ -7109,6 +7114,16 @@ export function PrehledClient({
                             className="ph-btn ph-btn--maly"
                             disabled={cekam === `${row.rezervace}:zdroj`}
                             onClick={async () => {
+                              if (ukazka) {
+                                setRadky((prev) =>
+                                  prev.map((r) =>
+                                    r.rezervace === row.rezervace
+                                      ? { ...r, zdroj: z, zdrojText: z, zdrojCeka: false }
+                                      : r,
+                                  ),
+                                );
+                                return;
+                              }
                               setCekam(`${row.rezervace}:zdroj`);
                               setHlaska('');
                               const res = await fetch('/api/prehled/akce', {
@@ -7147,6 +7162,42 @@ export function PrehledClient({
                             {z === 'přímá' ? 'Přímá' : z}
                           </button>
                         ))}
+                        {lzeSmazatPolozkuZdroje(row) ? (
+                          <button
+                            type="button"
+                            className="ph-btn ph-btn--maly"
+                            disabled={cekam === `${row.rezervace}:zdroj`}
+                            onClick={async () => {
+                              if (!window.confirm('Opravdu smazat?')) return;
+                              if (ukazka) {
+                                setRadky((prev) => prev.filter((r) => r.rezervace !== row.rezervace));
+                                return;
+                              }
+                              setCekam(`${row.rezervace}:zdroj`);
+                              setHlaska('');
+                              const res = await fetch('/api/prehled/akce', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({
+                                  rezervace: row.rezervace,
+                                  akce: 'zdroj-smazat',
+                                }),
+                              });
+                              const json = (await res.json().catch(() => null)) as {
+                                ok?: boolean;
+                                error?: string;
+                              } | null;
+                              setCekam(null);
+                              if (!res.ok || !json?.ok) {
+                                setHlaska(json?.error || 'Karta se nesmazala.');
+                                return;
+                              }
+                              setRadky((prev) => prev.filter((r) => r.rezervace !== row.rezervace));
+                            }}
+                          >
+                            Smazat
+                          </button>
+                        ) : null}
                       </div>
                     </div>
                   ) : null}
@@ -8537,7 +8588,7 @@ export function PrehledClient({
         </section>
       ) : null}
 
-      {pohledDomu && !ukazka ? (
+      {pohledDomu ? (
         <section className="ph-doplnit-zdroj" style={{ margin: '1rem 0' }}>
           <h2 style={{ fontSize: '1.05rem', marginBottom: '0.5rem' }}>
             Doplnit zdroj
@@ -8562,8 +8613,13 @@ export function PrehledClient({
                     </button>
                     {' · '}
                     {row.termin || 'termín?'}
-                    {row.emailDomena ? ` · ${row.emailDomena}` : ' · bez e-mailu'}
-                    <span className="ph-odjezdy__akce" style={{ display: 'inline-flex', gap: '0.35rem', flexWrap: 'wrap', marginLeft: '0.5rem' }}>
+                    {row.emailDomena ? ` · ${row.emailDomena}` : (
+                      <>
+                        {' · '}
+                        <span style={{ whiteSpace: 'nowrap' }}>bez e-mailu</span>
+                      </>
+                    )}
+                    <span className="ph-odjezdy__akce">
                       {(['přímá', 'Booking', 'Airbnb'] as const).map((z) => (
                         <button
                           key={z}
@@ -8571,6 +8627,16 @@ export function PrehledClient({
                           className="ph-btn ph-btn--maly"
                           disabled={cekam === `${row.rezervace}:zdroj`}
                           onClick={async () => {
+                            if (ukazka) {
+                              setRadky((prev) =>
+                                prev.map((r) =>
+                                  r.rezervace === row.rezervace
+                                    ? { ...r, zdroj: z, zdrojText: z, zdrojCeka: false }
+                                    : r,
+                                ),
+                              );
+                              return;
+                            }
                             setCekam(`${row.rezervace}:zdroj`);
                             setHlaska('');
                             const res = await fetch('/api/prehled/akce', {
@@ -8609,6 +8675,42 @@ export function PrehledClient({
                           {z === 'přímá' ? 'Přímá' : z}
                         </button>
                       ))}
+                      {lzeSmazatPolozkuZdroje(row) ? (
+                        <button
+                          type="button"
+                          className="ph-btn ph-btn--maly"
+                          disabled={cekam === `${row.rezervace}:zdroj`}
+                          onClick={async () => {
+                            if (!window.confirm('Opravdu smazat?')) return;
+                            if (ukazka) {
+                              setRadky((prev) => prev.filter((r) => r.rezervace !== row.rezervace));
+                              return;
+                            }
+                            setCekam(`${row.rezervace}:zdroj`);
+                            setHlaska('');
+                            const res = await fetch('/api/prehled/akce', {
+                              method: 'POST',
+                              headers: { 'Content-Type': 'application/json' },
+                              body: JSON.stringify({
+                                rezervace: row.rezervace,
+                                akce: 'zdroj-smazat',
+                              }),
+                            });
+                            const json = (await res.json().catch(() => null)) as {
+                              ok?: boolean;
+                              error?: string;
+                            } | null;
+                            setCekam(null);
+                            if (!res.ok || !json?.ok) {
+                              setHlaska(json?.error || 'Karta se nesmazala.');
+                              return;
+                            }
+                            setRadky((prev) => prev.filter((r) => r.rezervace !== row.rezervace));
+                          }}
+                        >
+                          Smazat
+                        </button>
+                      ) : null}
                     </span>
                   </li>
                 ))}

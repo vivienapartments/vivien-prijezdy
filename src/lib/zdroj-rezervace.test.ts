@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   emailJeAgenturni,
+  lzeSmazatKartuBezZdroje,
   rozhodniZdroj,
   smíObchodniAktivita,
   smíUtrataKlubu,
@@ -107,6 +108,30 @@ describe('zdroj-rezervace', () => {
     expect(telefonJeZCheckinu('+420604111222', rec)).toBe(true);
     expect(telefonJeZCheckinu('420604111222', rec)).toBe(true);
     expect(telefonJeZCheckinu('+420777000999', rec)).toBe(false);
+  });
+
+  it('smaže kartu, která čeká na zdroj, i se jménem', () => {
+    expect(
+      lzeSmazatKartuBezZdroje({
+        zdroj: null,
+        zdrojCeka: true,
+        stav: 'neodeslano',
+      }),
+    ).toBe(true);
+    expect(
+      lzeSmazatKartuBezZdroje({
+        zdroj: 'Booking',
+        zdrojCeka: false,
+        stav: 'neodeslano',
+      }),
+    ).toBe(false);
+    expect(
+      lzeSmazatKartuBezZdroje({
+        zdroj: null,
+        zdrojCeka: true,
+        stav: 'zruseno',
+      }),
+    ).toBe(false);
   });
 
   it('bez zdroje není obchodní aktivita (staré karty bez Telegramu)', () => {

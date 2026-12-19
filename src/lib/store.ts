@@ -508,6 +508,7 @@ export interface ProcessStore {
   markMessage(record: MessageRecord): Promise<void>;
   getRezervace(id: string): Promise<RezervaceRecord | null>;
   setRezervace(id: string, record: RezervaceRecord): Promise<void>;
+  smazRezervaci(id: string): Promise<void>;
   listRezervace(): Promise<RezervaceEntry[]>;
   listMessages(): Promise<MessageEntry[]>;
   purgeExpired(now?: Date): Promise<number>;
@@ -1234,6 +1235,18 @@ export class FileProcessStore implements ProcessStore {
     this.write(data);
   }
 
+  async smazRezervaci(id: string): Promise<void> {
+    const { smiZapisovatRezervaci } = await import('./klub-klic');
+    if (!smiZapisovatRezervaci(id)) {
+      throw new Error(
+        'Na Preview/local se ostré rezervace nemění. Zkoušejte jen fiktivní hosty (TEST…).',
+      );
+    }
+    const data = this.read();
+    delete data.rezervace[id];
+    this.write(data);
+  }
+
   async listRezervace(): Promise<RezervaceEntry[]> {
     const { jeZkusebniProstredi } = await import('./klub-klic');
     const jenTest = jeZkusebniProstredi();
@@ -1650,6 +1663,18 @@ export class UpstashProcessStore implements ProcessStore {
     const i = this.seznam.findIndex((e) => e.id === id);
     if (i >= 0) this.seznam[i] = zaznam;
     else this.seznam.push(zaznam);
+  }
+
+  async smazRezervaci(id: string): Promise<void> {
+    const { smiZapisovatRezervaci } = await import('./klub-klic');
+    const cid = id.trim();
+    if (!smiZapisovatRezervaci(cid)) {
+      throw new Error(
+        'Na Preview/local se ostré rezervace nemění. Zkoušejte jen fiktivní hosty (TEST…).',
+      );
+    }
+    await this.cmd('DEL', this.rezKey(cid));
+    if (this.seznam) this.seznam = this.seznam.filter((e) => e.id !== cid);
   }
 
   async listRezervace(): Promise<RezervaceEntry[]> {

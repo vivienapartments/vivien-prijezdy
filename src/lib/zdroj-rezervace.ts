@@ -154,6 +154,15 @@ export function rozhodniZdroj(vstup: {
   };
 }
 
+/** Karta čeká na zdroj. Majitel ji smí smazat, i když má jméno. */
+export function lzeSmazatKartuBezZdroje(
+  rec: Pick<RezervaceRecord, 'zdroj' | 'zdrojCeka' | 'stav'>,
+): boolean {
+  if (rec.stav === 'zruseno') return false;
+  if (rec.zdroj && !rec.zdrojCeka) return false;
+  return true;
+}
+
 /** Obchodní zprávy a klubová útrata jen když zdroj je potvrzený (nečeká a není prázdný). */
 export function smíObchodniAktivita(
   rec: Pick<RezervaceRecord, 'zdrojCeka' | 'zdroj'> | null | undefined,
