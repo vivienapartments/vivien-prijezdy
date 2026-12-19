@@ -58,7 +58,7 @@ import { usePoptavkaKalendar } from './usePoptavkaKalendar';
 import { VyberJazyka } from './VyberJazyka';
 import { formatKc, kalendarTexty, radekVolnychVTerminu, tvarNoci } from '@/lib/kalendar-texty';
 import { nociPobytu } from '@/lib/kalendar-denni';
-import { uvodVysledkuVolne, vysledekTexty } from '@/lib/poptavka-vysledek-texty';
+import { novinkaTexty, uvodVysledkuVolne, vysledekTexty } from '@/lib/poptavka-vysledek-texty';
 import {
   slevaDelkaPct,
   vyslednaSlevaPct,
@@ -507,7 +507,7 @@ export function PoptavkaForm(props: PoptavkaVstupni) {
   const ios = typeof navigator !== 'undefined' && /iPhone|iPad|iPod/i.test(navigator.userAgent);
   const sms = odkazSmsPoptavky(zprava, ios);
 
-  /** Při zvoleném termínu jen apartmány volné ve všech nocích. Bez termínu = všech 5. */
+  /** Při zvoleném termínu jen apartmány volné ve všech nocích. Bez termínu = všechny v poptávce. */
   const volneProGalerii = useMemo(() => {
     if (!prijezd || !odjezd) return null;
     return kal.volneApty(prijezd, odjezd);
@@ -1061,6 +1061,7 @@ export function PoptavkaForm(props: PoptavkaVstupni) {
                           ? kal.volneApty(prijezd, odjezd)
                           : ranked.slice();
                       const volnePoradi = ranked.filter((id) => volneIds.includes(id));
+                      const ukazanePoradi = volnePoradi.slice(0, 3);
                       const idealObsazen =
                         Boolean(prijezd && odjezd) && !volneIds.includes(r.primary);
                       let volbaCislo = 0;
@@ -1070,7 +1071,7 @@ export function PoptavkaForm(props: PoptavkaVstupni) {
                             {uvodVysledkuVolne(lang, volnePoradi.length)}
                           </p>
                           <div className="pp__vysledek-karty">
-                            {volnePoradi.map((id) => {
+                            {ukazanePoradi.map((id) => {
                               volbaCislo += 1;
                               const a = POPTAVKA_APARTMANY.find((x) => x.id === id);
                               if (!a) return null;
@@ -1158,6 +1159,72 @@ export function PoptavkaForm(props: PoptavkaVstupni) {
                               </div>
                             ) : null}
                           </div>
+                          {(() => {
+                            const v6 = POPTAVKA_APARTMANY.find((x) => x.id === 'V6');
+                            const v6Volne =
+                              Boolean(v6) &&
+                              (!prijezd ||
+                                !odjezd ||
+                                kal.volneApty(prijezd, odjezd).includes('V6'));
+                            if (!v6 || !v6Volne) return null;
+                            const cenaV6 =
+                              ukazCeny && prijezd && odjezd
+                                ? kal.cenaProVyber(prijezd, odjezd, ['V6'], false, slevaPct)
+                                : null;
+                            const novinka = novinkaTexty(lang);
+                            return (
+                              <div className="pp__novinka">
+                                    <p className="pp__maly-radek pp__novinka-text">
+                                      {novinka.radek1}
+                                      <br />
+                                      {novinka.radek2}
+                                    </p>
+                                    <div className="pp__vysledek-karta">
+                                      <button
+                                        type="button"
+                                        className="pp__vysledek-karta-foto"
+                                        onClick={() =>
+                                          setGalerie({
+                                            druh: 'apt',
+                                            id: 'V6',
+                                            i: 0,
+                                            zpetNa: 'pruvodce',
+                                          })
+                                        }
+                                      >
+                                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                                        <img
+                                          src={coverUrl(webLang, v6)}
+                                          alt=""
+                                          width={400}
+                                          height={260}
+                                        />
+                                        <span className="pp__vysledek-stitok">{novinka.stitek}</span>
+                                      </button>
+                                      <p className="pp__vysledek-karta-nazev">{nazevApt('V6')}</p>
+                                      {cenaV6 ? (
+                                        <p className="pp__vysledek-karta-cena">
+                                          {uzelCenyPobytu(
+                                            cenaV6.suma,
+                                            cenaV6.seSlevou,
+                                            slevaCesty,
+                                            klub.kreditKc,
+                                            true,
+                                          )}{' '}
+                                          {kt.zaPobyt}
+                                        </p>
+                                      ) : null}
+                                      <button
+                                        type="button"
+                                        className="pp__btn pp__btn--sms pp__btn--mensi"
+                                        onClick={() => pokracujSApartmanem('V6')}
+                                      >
+                                        {t.vybratTento}
+                                      </button>
+                                    </div>
+                              </div>
+                            );
+                          })()}
                         </>
                       );
                     })()}

@@ -1,6 +1,7 @@
 /**
- * Fotky a odkazy z veřejného webu (ne kopírujeme do příjezdů).
- * Titulní snímky = stejné jako na vivienapartments.cz.
+ * Fotky V1–V5 z veřejného webu (ne kopírujeme do příjezdů).
+ * Titulní snímky V1–V5 = stejné jako na vivienapartments.cz.
+ * V6 River Dream na webu ještě není, fotky jsou v aplikaci.
  */
 
 import type { AptId } from './types';
@@ -17,6 +18,7 @@ export type PoptavkaAptInfo = {
 };
 
 function asset(langKod: string, path: string): string {
+  if (path.startsWith('/')) return path;
   const cisty = path.replace(/^\//, '');
   return `${WEB}/${langKod}/${cisty}`;
 }
@@ -104,6 +106,20 @@ export const POPTAVKA_APARTMANY: PoptavkaAptInfo[] = [
     ],
     stranka: (l) => `${WEB}/${l}/apartmany/comfort-in-muted-tones`,
   },
+  {
+    id: 'V6',
+    slug: 'river-dream',
+    coverPath: '/poptavka/v6/02-obyvak-celne.webp',
+    galeriePaths: [
+      '/poptavka/v6/01-obyvak.webp',
+      '/poptavka/v6/03-ke-kuchyni.webp',
+      '/poptavka/v6/06-loznice-vyhled.webp',
+      '/poptavka/v6/10-koupelna.webp',
+      '/poptavka/v6/11-rezidence.webp',
+    ],
+    stranka: () =>
+      'https://www.booking.com/hotel/cz/vivien-river-dream-ceske-budejovice1.cs.html',
+  },
 ];
 
 const GALERIE_KOMPLET_COVER_PATH = 'images/apartments/apartments-hero-600.webp';
@@ -124,7 +140,7 @@ export type GalerieKompletPolozka = { url: string; aptId: AptId };
 
 /**
  * Celá galerie: u každé fotky víme, ke kterému apartmánu patří.
- * `jenApty` = jen tyto (volné v termínu). Bez něj / null = všech 5.
+ * `jenApty` = jen tyto (volné v termínu). Bez něj / null = všechny apartmány v poptávce.
  */
 export function galerieKompletPolozky(
   langKod: string,
@@ -134,10 +150,12 @@ export function galerieKompletPolozky(
     jenApty == null
       ? POPTAVKA_APARTMANY
       : POPTAVKA_APARTMANY.filter((a) => jenApty.includes(a.id));
-  return seznam.flatMap((a) => [
-    { url: coverUrl(langKod, a), aptId: a.id },
-    ...galerieUrls(langKod, a).map((url) => ({ url, aptId: a.id })),
-  ]);
+  return seznam.flatMap((a) => {
+    const galerie = galerieUrls(langKod, a).map((url) => ({ url, aptId: a.id }));
+    const cover = coverUrl(langKod, a);
+    if (galerie.some((p) => p.url === cover)) return galerie;
+    return [{ url: cover, aptId: a.id }, ...galerie];
+  });
 }
 
 export function galerieKompletUrls(langKod: string): string[] {

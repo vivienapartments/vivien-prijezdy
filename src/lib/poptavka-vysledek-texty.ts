@@ -171,6 +171,83 @@ export function uvodVysledkuVolne(lang: GuideLang, pocet: number): string {
   return `${t.uvodPred} ${n}${nbsp}${apt}. ${t.uvodPo}`;
 }
 
+const NOVINKA: Record<GuideLang, { radek1: string; radek2: string; stitek: string }> = {
+  cs: {
+    radek1: 'Nově máme apartmán na nejlepší adrese v ČB.',
+    radek2: 'River Dream je přímo u řeky.',
+    stitek: 'Novinka',
+  },
+  en: {
+    radek1: 'We now have an apartment at the best address in České Budějovice.',
+    radek2: 'River Dream is right by the river.',
+    stitek: 'New',
+  },
+  de: {
+    radek1: 'Wir haben jetzt ein Apartment an der besten Adresse in České Budějovice.',
+    radek2: 'River Dream liegt direkt am Fluss.',
+    stitek: 'Neu',
+  },
+  pl: {
+    radek1: 'Mamy nowy apartament pod najlepszym adresem w Czeskich Budziejowicach.',
+    radek2: 'River Dream leży tuż nad rzeką.',
+    stitek: 'Nowość',
+  },
+  uk: {
+    radek1: 'Тепер у нас є апартаменти за найкращою адресою в Чеських Будейовицях.',
+    radek2: 'River Dream розташований просто біля річки.',
+    stitek: 'Новинка',
+  },
+  'zh-Hant': {
+    radek1: '我們新增了一間位於捷克布傑約維采最佳地址的公寓。',
+    radek2: 'River Dream 就在河畔。',
+    stitek: '新推出',
+  },
+  es: {
+    radek1: 'Ahora tenemos un apartamento en la mejor dirección de České Budějovice.',
+    radek2: 'River Dream está justo al lado del río.',
+    stitek: 'Novedad',
+  },
+  fr: {
+    radek1: 'Nous avons désormais un appartement à la meilleure adresse de České Budějovice.',
+    radek2: 'River Dream se trouve juste au bord de la rivière.',
+    stitek: 'Nouveauté',
+  },
+  it: {
+    radek1: 'Ora abbiamo un appartamento al miglior indirizzo di České Budějovice.',
+    radek2: 'River Dream si trova proprio in riva al fiume.',
+    stitek: 'Novità',
+  },
+  pt: {
+    radek1: 'Temos agora um apartamento na melhor morada de České Budějovice.',
+    radek2: 'River Dream fica mesmo junto ao rio.',
+    stitek: 'Novidade',
+  },
+  sv: {
+    radek1: 'Nu har vi en lägenhet på den bästa adressen i České Budějovice.',
+    radek2: 'River Dream ligger precis vid floden.',
+    stitek: 'Nyhet',
+  },
+  hu: {
+    radek1: 'Mostantól apartmanunk van České Budějovice legjobb címén.',
+    radek2: 'A River Dream közvetlenül a folyóparton van.',
+    stitek: 'Újdonság',
+  },
+  da: {
+    radek1: 'Vi har nu en lejlighed på den bedste adresse i České Budějovice.',
+    radek2: 'River Dream ligger lige ved floden.',
+    stitek: 'Nyhed',
+  },
+  fi: {
+    radek1: 'Meillä on nyt huoneisto České Budějovicen parhaassa osoitteessa.',
+    radek2: 'River Dream on aivan joen rannalla.',
+    stitek: 'Uutuus',
+  },
+};
+
+export function novinkaTexty(lang: GuideLang): { radek1: string; radek2: string; stitek: string } {
+  return NOVINKA[lang] || NOVINKA.en;
+}
+
 export function vysledekTexty(lang: GuideLang): T {
   const base = MAPA[lang] || MAPA.en;
   const volby = VOLBA[lang] || VOLBA.en;
