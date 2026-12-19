@@ -119,7 +119,7 @@ export async function ulozVstupHosta(
   }
   if (!overeni.ok) return { ok: false, duvod: 'token' };
   const id = overeni.payload.r;
-  const rec = await store.getRezervace(id);
+  let rec = await store.getRezervace(id);
   if (
     isDepartureExpired(denPlatnostiPruvodce(overeni.payload.d, rec?.odjezd))
   ) {
@@ -314,7 +314,16 @@ export async function ulozVstupHosta(
         }
         spz = v.spz;
       }
-      telefonBrana = tel.ulozeny;
+      telefonBrana = maRucni(rec, 'telefonBrana') ? rec.telefonBrana : tel.ulozeny;
+      if (maRucni(rec, 'telefonBrana') && tel.ulozeny !== rec.telefonBrana) {
+        rec = {
+          ...rec,
+          navrhy: [
+            ...(rec.navrhy || []).filter((n) => n.pole !== 'telefonBrana'),
+            { pole: 'telefonBrana', od: 'host', hodnota: tel.ulozeny },
+          ],
+        };
+      }
     }
     if (jeCasJenIndividualni(cas)) {
       await spalit();
@@ -331,6 +340,7 @@ export async function ulozVstupHosta(
       const zapis = {
         ...v.rec,
         ...souhlas.patch,
+        navrhy: rec.navrhy,
         zpusobPrijezdu: zpusob as 'auto' | 'pesky' | null,
         telefonBrana,
         spz,
@@ -354,6 +364,16 @@ export async function ulozVstupHosta(
     const navrhy = rucniCas
       ? [...(rec.navrhy || []).filter((n) => n.pole !== 'casPrijezdu'), { pole: 'casPrijezdu' as const, od: 'host' as const, hodnota: cas }]
       : (rec.navrhy || []).filter((n) => n.pole !== 'casPrijezdu');
+    if (maRucni(rec, 'telefonBrana') && telefonBrana && telefonBrana !== rec.telefonBrana) {
+      rec = {
+        ...rec,
+        navrhy: [
+          ...(rec.navrhy || []).filter((n) => n.pole !== 'telefonBrana'),
+          { pole: 'telefonBrana', od: 'host', hodnota: telefonBrana },
+        ],
+      };
+      telefonBrana = rec.telefonBrana;
+    }
     const zmenaTelefonu = Boolean(rec.telefonBrana && telefonBrana && rec.telefonBrana !== telefonBrana);
     const uprava = rucniCas ? null : poZmeneCasuPrijezdu(rec, cas, new Date());
     /** Pozdní příjezd žádáme i při ručním čase majitele (žádost čeká, ruční čas držíme). */
@@ -381,7 +401,10 @@ export async function ulozVstupHosta(
         zpravaBranaPrectena: zmenaTelefonu ? null : rec.zpravaBranaPrectena,
         ...(uprava?.patch || { zadostPrijezd: null }),
         ...(pozniPatch || bezplatny || {}),
-        navrhy,
+        navrhy: [
+          ...navrhy.filter((n) => n.pole !== 'telefonBrana'),
+          ...(rec.navrhy || []).filter((n) => n.pole === 'telefonBrana'),
+        ],
         ...souhlas.patch,
       },
     );
@@ -489,13 +512,24 @@ export async function ulozVstupHosta(
       }
       spz = v.spz;
     }
-    const zmenaTelefonu = Boolean(rec.telefonBrana && rec.telefonBrana !== tel.ulozeny);
-    const novyTelefon = !rec.telefonBrana || zmenaTelefonu;
+    const rucniBrana = maRucni(rec, 'telefonBrana');
+    if (rucniBrana && tel.ulozeny !== rec.telefonBrana) {
+      rec = {
+        ...rec,
+        navrhy: [
+          ...(rec.navrhy || []).filter((n) => n.pole !== 'telefonBrana'),
+          { pole: 'telefonBrana', od: 'host', hodnota: tel.ulozeny },
+        ],
+      };
+    }
+    const telefonZapis = rucniBrana ? rec.telefonBrana : tel.ulozeny;
+    const zmenaTelefonu = Boolean(rec.telefonBrana && rec.telefonBrana !== telefonZapis);
+    const novyTelefon = !rucniBrana && (!rec.telefonBrana || zmenaTelefonu);
     await store.setRezervace(
       id,
       poznamenej(rec, zmenaTelefonu ? 'Host změnil telefon pro bránu' : 'Host doplnil údaje k bráně', {
         zpusobPrijezdu: 'auto',
-        telefonBrana: tel.ulozeny,
+        telefonBrana: telefonZapis,
         spz,
         spzPujcene: pujcene,
         branaRegistrovano: zmenaTelefonu ? null : rec.branaRegistrovano,

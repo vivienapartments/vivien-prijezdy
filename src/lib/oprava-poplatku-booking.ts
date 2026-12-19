@@ -1,4 +1,4 @@
-import { kandidatOpravyPoplatkuBooking, POPLATEK_BOOKING_OD_REZ } from './poplatek';
+import { kandidatOpravyPoplatkuBooking, POPLATEK_BEZ_OD } from './poplatek';
 import { maRucni } from './rucni-pole';
 import type { ProcessStore, RezervaceRecord } from './store';
 
@@ -11,7 +11,7 @@ export function maOpravitPoplatekBooking(rec: RezervaceRecord): boolean {
 }
 
 export function vetaOpravyPoplatkuBooking(rec: RezervaceRecord): string {
-  const zaklad = `Poplatek: v ceně (Booking od ${POPLATEK_BOOKING_OD_REZ})`;
+  const zaklad = `Poplatek: v ceně (od ${POPLATEK_BEZ_OD})`;
   if (rec.zaplaceno) return `${zaklad}. Už zapsané platby zůstávají.`;
   return zaklad;
 }

@@ -382,6 +382,7 @@ export type RezervaceRecord = {
 export type RucniPole =
   | 'telefon'
   | 'telefonRezervace'
+  | 'telefonBrana'
   | 'casPrijezdu'
   | 'casOdjezdu'
   | 'checkinUrl'

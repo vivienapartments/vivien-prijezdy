@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  POPLATEK_BOOKING_OD_REZ,
+  POPLATEK_BEZ_OD,
   kandidatOpravyPoplatkuAirbnb,
   kandidatOpravyPoplatkuBooking,
   poplatekProRezervaci,
@@ -12,7 +12,7 @@ import {
 } from './poplatek';
 import { polozkyDluhu } from './odjezd';
 
-describe('městský poplatek podle data a Bookingu', () => {
+describe('městský poplatek podle data vzniku', () => {
   it('před 5. 10. 2026 nevybírá (všechny kanály)', () => {
     expect(poplatekProRezervaci({ vytvoreno: '2026-10-04', zdroj: 'Booking.com', rezervace: '120260500' })).toBe(
       'ne',
@@ -23,24 +23,25 @@ describe('městský poplatek podle data a Bookingu', () => {
 
   it('od 5. 10. 2026 VIVIEN vybírá u přímé; Airbnb nevybírá', () => {
     expect(poplatekProRezervaci({ vytvoreno: '2026-10-05', zdroj: 'Airbnb', rezervace: '120260700' })).toBe('ne');
-    expect(poplatekProRezervaci({ vytvoreno: '2026-11-09', zdroj: 'přímá', rezervace: '120260800' })).toBe('ano');
+    expect(poplatekProRezervaci({ vytvoreno: '2026-11-08', zdroj: 'přímá', rezervace: '120260800' })).toBe('ano');
     expect(poplatekZData('2026-10-05')).toBe('ano');
+    expect(poplatekZData('2026-11-08')).toBe('ano');
   });
 
-  it('Galia 120260623 Booking: VIVIEN vybírá', () => {
-    expect(
-      poplatekProRezervaci({ vytvoreno: '2026-11-09', zdroj: 'Booking.com', rezervace: '120260623' }),
-    ).toBe('ano');
-    expect(poplatekProRezervaci({ vytvoreno: '2026-10-05', zdroj: 'Booking', rezervace: '120260622' })).toBe('ano');
+  it('od 9. 11. 2026 nově zapsaná rezervace poplatek nemá, číslo nerozhoduje', () => {
+    expect(poplatekProRezervaci({ vytvoreno: '2026-11-09', zdroj: 'Booking.com', rezervace: '120260623' })).toBe(
+      'ne',
+    );
+    expect(poplatekProRezervaci({ vytvoreno: '2026-11-09', zdroj: 'přímá', rezervace: '120260800' })).toBe('ne');
+    expect(poplatekProRezervaci({ vytvoreno: '2026-11-08', zdroj: 'Booking', rezervace: '120260622' })).toBe('ano');
+    expect(poplatekProRezervaci({ vytvoreno: '2026-12-17', zdroj: null, rezervace: '120260788' })).toBe('ne');
+    expect(poplatekZData('2026-11-09')).toBe('ne');
+    expect(POPLATEK_BEZ_OD).toBe('2026-11-09');
   });
 
-  it('Bennett 120260625 Booking: VIVIEN nevybírá i bez data', () => {
-    expect(poplatekProRezervaci({ vytvoreno: null, zdroj: 'Booking.com', rezervace: '120260625' })).toBe('ne');
-    expect(
-      poplatekProRezervaci({ vytvoreno: '2026-11-09', zdroj: 'Booking.com', rezervace: '120260625' }),
-    ).toBe('ne');
-    expect(poplatekProRezervaci({ vytvoreno: null, zdroj: 'Booking', rezervace: '120260700' })).toBe('ne');
-    expect(POPLATEK_BOOKING_OD_REZ).toBe(120260625);
+  it('bez data je neznamo, i když je číslo vysoké', () => {
+    expect(poplatekProRezervaci({ vytvoreno: null, zdroj: 'Booking.com', rezervace: '120260625' })).toBe('neznamo');
+    expect(poplatekProRezervaci({ vytvoreno: null, zdroj: 'Booking', rezervace: '120260700' })).toBe('neznamo');
   });
 
   it('Airbnb nevybírá ani s číslem ani bez data', () => {
@@ -50,11 +51,9 @@ describe('městský poplatek podle data a Bookingu', () => {
     expect(poplatekProRezervaci({ vytvoreno: null, zdroj: 'Airbnb' })).toBe('ne');
   });
 
-  it('Booking bez čísla a bez data je neznamo; s datem před 5. 10. je ne', () => {
+  it('Booking bez čísla rozhodne datum; bez data je neznamo', () => {
     expect(poplatekProRezervaci({ vytvoreno: null, zdroj: 'Booking.com', rezervace: null })).toBe('neznamo');
-    expect(poplatekProRezervaci({ vytvoreno: '2026-11-01', zdroj: 'Booking.com', rezervace: 'abc' })).toBe(
-      'neznamo',
-    );
+    expect(poplatekProRezervaci({ vytvoreno: '2026-11-01', zdroj: 'Booking.com', rezervace: 'abc' })).toBe('ano');
     expect(poplatekProRezervaci({ vytvoreno: '2026-10-04', zdroj: 'Booking.com', rezervace: null })).toBe('ne');
   });
 
@@ -131,18 +130,19 @@ describe('městský poplatek podle data a Bookingu', () => {
   it('hraniceRezervace bere jen karty s výsledkem ano', () => {
     expect(
       hraniceRezervace([
-        { rezervace: '120260623', vytvoreno: '2026-11-09', zdroj: 'Booking.com' },
+        { rezervace: '120260623', vytvoreno: '2026-11-08', zdroj: 'Booking.com' },
         { rezervace: '120260625', vytvoreno: '2026-11-09', zdroj: 'Booking.com' },
         { rezervace: '120260700', vytvoreno: '2026-11-09', zdroj: 'Airbnb' },
       ]),
     ).toBe(120260623);
   });
 
-  it('kandidát opravy: Booking od Bennett s ano nebo neznamo', () => {
+  it('kandidát opravy: vznik od 9. 11. s ano nebo neznamo', () => {
     expect(
       kandidatOpravyPoplatkuBooking({
         rezervace: '120260625',
         zdroj: 'Booking.com',
+        vytvoreno: '2026-11-09',
         poplatek: 'ano',
       }),
     ).toBe(true);
@@ -150,6 +150,7 @@ describe('městský poplatek podle data a Bookingu', () => {
       kandidatOpravyPoplatkuBooking({
         rezervace: '120260623',
         zdroj: 'Booking.com',
+        vytvoreno: '2026-11-08',
         poplatek: 'ano',
       }),
     ).toBe(false);

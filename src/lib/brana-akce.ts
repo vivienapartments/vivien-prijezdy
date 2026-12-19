@@ -117,10 +117,17 @@ async function priprav(
   let pozice: number | null = null;
   let ktery: BranaKtery = 'hlavni';
   if (druhy) {
-    if (!hlavni) return { ok: false, error: 'Nejdřív zaregistrujte první číslo.' };
     const stare = sloty.find((s) => s.rezervace === rec.rezervace && s.ktery === 'druhy' && !jeVolna(s, now));
-    pozice = stare ? stare.pozice : vyberPozici(sloty, rec.apartman, now);
-    ktery = 'druhy';
+    if (hlavni && stare) {
+      pozice = stare.pozice;
+      ktery = 'druhy';
+    } else if (hlavni) {
+      pozice = vyberPozici(sloty, rec.apartman, now);
+      ktery = 'druhy';
+    } else {
+      pozice = vyberPozici(sloty, rec.apartman, now);
+      ktery = 'hlavni';
+    }
   } else if (hlavni) {
     pozice = hlavni.pozice;
     ktery = 'hlavni';

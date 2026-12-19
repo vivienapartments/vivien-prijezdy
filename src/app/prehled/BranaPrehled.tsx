@@ -188,6 +188,7 @@ type RadkaProps = {
   onHlaska: (text: string) => void;
   /** Po potvrzení brány (i v ukázce) ať dlaždice přepne na Brána OK. */
   onBranaHotovo?: () => void;
+  onTelefonBrana?: (telefon: string) => void;
   deti: (dil: ParkovaniDil) => ReactNode;
 };
 
@@ -224,13 +225,17 @@ export function ParkovaniRadek({
   onSloty,
   onHlaska,
   onBranaHotovo,
+  onTelefonBrana,
   deti,
 }: RadkaProps) {
   const [sms, setSms] = useState('');
   const [druhe, setDruhe] = useState('');
+  const [cisloBrany, setCisloBrany] = useState(row.telefonBrana || '');
+  const [chybaCisla, setChybaCisla] = useState('');
   const [dotaz, setDotaz] = useState(false);
   const [nahled, setNahled] = useState<NahledBrany | null>(null);
   const [nahledDruhe, setNahledDruhe] = useState<string | undefined>(undefined);
+  const [nahledZParkovani, setNahledZParkovani] = useState(false);
   const [odpoved, setOdpoved] = useState('');
   const [chybaOdpovedi, setChybaOdpovedi] = useState('');
   const [chybaDruhe, setChybaDruhe] = useState('');
@@ -276,7 +281,7 @@ export function ParkovaniRadek({
     return json;
   }
 
-  async function ukazNahled(druh: 'zapis' | 'zneplatnit', extra?: { druhe?: string }) {
+  async function ukazNahled(druh: 'zapis' | 'zneplatnit', extra?: { druhe?: string; telefon?: string }) {
     setChybaOdpovedi('');
     setChybaDruhe('');
     setUkazkaCeka(false);
@@ -285,18 +290,20 @@ export function ParkovaniRadek({
       setNahled({
         druh: druh === 'zneplatnit' ? 'zneplatnit' : 'zapis',
         pozice,
-        telefon: textTelefonu(extra?.druhe || row.telefonBrana || '') || 'telefon hosta',
+        telefon: textTelefonu(extra?.druhe || extra?.telefon || cisloBrany || row.telefonBrana || '') || 'telefon hosta',
         konec: textKonce(konecZOdjezdu(row.odjezd)),
         staryTelefon: null,
         staryKonec: null,
       });
       setNahledDruhe(extra?.druhe);
+      setNahledZParkovani(Boolean(extra?.druhe || extra?.telefon));
       return;
     }
     const json = await zavolej(druh === 'zneplatnit' ? 'nahled-zneplatnit' : 'nahled', extra);
     if (json?.nahled) {
       setNahled(json.nahled);
       setNahledDruhe(extra?.druhe);
+      setNahledZParkovani(Boolean(extra?.druhe || extra?.telefon));
       if (extra?.druhe) {
         requestAnimationFrame(() => {
           document.getElementById(`druhe-nahled-${row.rezervace}`)?.scrollIntoView({ block: 'nearest' });
@@ -374,7 +381,13 @@ export function ParkovaniRadek({
           </p>
         )}
         <div className="ph-nova-rada">
-          <button type="button" onClick={() => setNahled(null)}>
+          <button
+            type="button"
+            onClick={() => {
+              setNahled(null);
+              setNahledZParkovani(false);
+            }}
+          >
             Zrušit
           </button>
           <button
@@ -399,7 +412,6 @@ export function ParkovaniRadek({
       >
         {stav.tlacitko}
       </button>
-      {nahledZapis ? nahledBox(nahledZapis) : null}
       {smsAkce && !potvrzena && !ukazka ? (
         <div className="ph-parkovani__poznamka">Nejdřív dole potvrďte, že stav brány souhlasí.</div>
       ) : null}
@@ -484,7 +496,7 @@ export function ParkovaniRadek({
   ) : (nahledZapis && !nahledDruhe) || cekaOdpoved || (stav.tlacitko && stav.akce !== 'potvrdit') ? (
     <div className="ph-nova-panel ph-nova-panel--brana" id={`brana-${row.rezervace}`}>
       <h3>Registrace do brány</h3>
-      {nahledZapis && !nahledDruhe ? (
+      {nahledZapis && !nahledDruhe && !nahledZParkovani ? (
         <>
           <p className="ph-nova-panel__stupen">Nejdřív zkontrolujte pozici a číslo, pak otevřete SMS.</p>
           {nahledBox(nahledZapis)}
@@ -511,30 +523,91 @@ export function ParkovaniRadek({
     </div>
   ) : null;
 
+  const dalsiCislo = row.apartman !== 'V6' && row.zpusobPrijezdu === 'auto' && row.stav !== 'zruseno';
+  async function opravCislo() {
+    setChybaCisla('');
+    const raw = cisloBrany.trim();
+    if (!raw.startsWith('+') && !raw.startsWith('00')) {
+      setChybaCisla('Číslo napište i s předvolbou, třeba +420.');
+      return;
+    }
+    if (ukazka) {
+      onTelefonBrana?.(raw);
+      await ukazNahled('zapis', { telefon: raw });
+      return;
+    }
+    const res = await fetch('/api/prehled/akce', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ akce: 'telefon-brana', rezervace: row.rezervace, cislo: raw }),
+    });
+    const json = (await res.json().catch(() => null)) as { ok?: boolean; error?: string; hodnota?: string } | null;
+    if (!res.ok || !json?.ok || !json.hodnota) {
+      setChybaCisla(json?.error || 'Číslo se nepodařilo uložit.');
+      return;
+    }
+    setCisloBrany(json.hodnota);
+    onTelefonBrana?.(json.hodnota);
+    await ukazNahled('zapis', { telefon: json.hodnota });
+  }
+
   const detail = (
     <div className="ph-parkovani-detail">
-      {stav.druhe ? (
-        <div className="ph-parkovani__druhe">
-          <label htmlFor={`druhe-${row.rezervace}`}>Druhé číslo</label>
-          <span>
-            <input
-              id={`druhe-${row.rezervace}`}
-              value={druhe}
-              onChange={(e) => {
-                setDruhe(e.target.value);
-                setChybaDruhe('');
-              }}
-              inputMode="tel"
-              autoComplete="off"
-              placeholder="+420…"
-            />
-            <button type="button" disabled={cekam || !druhe.trim()} onClick={() => void otevriSms({ druhe })}>
-              Přidat na další pozici
-            </button>
-          </span>
-          <span className="ph-parkovani__poznamka">Otevře se SMS. Pošlete ji vy, sama neodejde.</span>
-          {chybaDruhe ? <span className="ph-parkovani__chyba">{chybaDruhe}</span> : null}
-        </div>
+      {dalsiCislo ? (
+        <>
+          <div className="ph-parkovani__druhe">
+            <label htmlFor={`brana-cislo-${row.rezervace}`}>Číslo pro bránu</label>
+            {row.branaRegistrovano && stav.pozice == null ? (
+              <span className="ph-parkovani__poznamka">V bráně k uloženému číslu pozice není.</span>
+            ) : null}
+            <span>
+              <input
+                id={`brana-cislo-${row.rezervace}`}
+                value={cisloBrany}
+                onChange={(e) => {
+                  setCisloBrany(e.target.value);
+                  setChybaCisla('');
+                }}
+                inputMode="tel"
+                autoComplete="off"
+                placeholder="+420…"
+              />
+              <button type="button" disabled={cekam || !cisloBrany.trim()} onClick={() => void opravCislo()}>
+                Opravit a poslat znovu
+              </button>
+            </span>
+            <span className="ph-parkovani__poznamka">Když je číslo špatně, opravte ho. SMS půjde na stejnou pozici.</span>
+            {chybaCisla ? <span className="ph-parkovani__chyba">{chybaCisla}</span> : null}
+          </div>
+          <div className="ph-parkovani__druhe">
+            <label htmlFor={`druhe-${row.rezervace}`}>Jiné číslo</label>
+            <span>
+              <input
+                id={`druhe-${row.rezervace}`}
+                value={druhe}
+                onChange={(e) => {
+                  setDruhe(e.target.value);
+                  setChybaDruhe('');
+                }}
+                inputMode="tel"
+                autoComplete="off"
+                placeholder="+420…"
+              />
+              <button
+                type="button"
+                disabled={cekam || !druhe.trim()}
+                onClick={() => void ukazNahled('zapis', { druhe })}
+              >
+                Nová pozice a SMS
+              </button>
+            </span>
+            <span className="ph-parkovani__poznamka">Když první číslo bránu neotevře. Nové číslo dostane další pozici.</span>
+            {chybaDruhe ? <span className="ph-parkovani__chyba">{chybaDruhe}</span> : null}
+          </div>
+          {nahledZapis && nahledZParkovani ? (
+            <div id={`druhe-nahled-${row.rezervace}`}>{nahledBox(nahledZapis)}</div>
+          ) : null}
+        </>
       ) : null}
       {stav.zrusit ? (
         dotaz ? (

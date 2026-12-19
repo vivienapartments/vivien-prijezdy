@@ -170,6 +170,17 @@ describe('uložení čekání', () => {
     expect(veta).toContain('pozice 158');
     expect(veta).not.toContain('1234');
     expect(veta).not.toContain('777');
+    const bezPozice = await otevriSmsBrany(store, {
+      rezervace: '55',
+      ios: false,
+      druhe: '+420777222333',
+      now: TED,
+    });
+    expect(bezPozice.ok).toBe(true);
+    if (bezPozice.ok) {
+      expect(bezPozice.pozice).not.toBe(158);
+      expect(bezPozice.text).toContain('00420777222333');
+    }
     expect(nactiDokument(await store.getBrana()).potvrzeno).toBe(TED.toISOString());
   });
 

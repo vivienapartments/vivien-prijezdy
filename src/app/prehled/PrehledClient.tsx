@@ -5276,6 +5276,9 @@ export function PrehledClient({
         vyzvaRegistrace={branaVyzva[row.rezervace] || 0}
         onSloty={setSloty}
         onHlaska={setHlaska}
+        onTelefonBrana={(telefon) => {
+          setRadky((prev) => prev.map((r) => (r.rezervace === row.rezervace ? { ...r, telefonBrana: telefon } : r)));
+        }}
         onBranaHotovo={() => {
           const ted = new Date().toISOString();
           setRadky((prev) =>

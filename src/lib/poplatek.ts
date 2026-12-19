@@ -1,12 +1,15 @@
 import { parseCzechDate } from './dates';
 
-/** Rezervace vytvořené v tento den a později: výchozí režim VIVIEN vybírá (kromě Booking od hranice níž). */
+/** Rezervace vytvořené v tento den a později: VIVIEN vybírá, dokud nezačne den níž. */
 export const POPLATEK_OD = '2026-10-05';
 
 /**
- * Booking.com: od tohoto BH čísla včetně VIVIEN městský poplatek od hosta nevybírá
- * (vybírá Booking). Sarah Bennett = 120260625. Galia 120260623 ještě vybírá VIVIEN.
+ * Od tohoto dne vzniku včetně nově zapsaná rezervace poplatek nemá.
+ * Je to den vzniku rezervace 120260625 (9. 11. 2026). Číslo rezervace se nepoužívá.
  */
+export const POPLATEK_BEZ_OD = '2026-11-09';
+
+/** Starší hranice podle čísla. Pravidlo už bere jen datum. */
 export const POPLATEK_BOOKING_OD_REZ = 120260625;
 
 export type PoplatekStav = 'ano' | 'ne' | 'neznamo';
@@ -57,28 +60,16 @@ function denVzniku(vytvoreno: string | null | undefined): string | null {
  * Ruční volbu majitele řeší zápis přes vynechRucni, ne tato funkce.
  */
 export function poplatekProRezervaci(v: PoplatekVstup): PoplatekStav {
-  const booking = jeZdrojBooking(v.zdroj);
-  const cislo = cisloRezervaceBh(v.rezervace);
-
   // Airbnb: městský poplatek vybírá Airbnb, VIVIEN od hosta nic.
   if (jeZdrojAirbnb(v.zdroj)) return 'ne';
-
-  // Booking od Bennett včetně: nevybírat, i bez data vzniku.
-  if (booking && cislo != null && cislo >= POPLATEK_BOOKING_OD_REZ) return 'ne';
 
   const den = denVzniku(v.vytvoreno);
   if (!den) return 'neznamo';
   if (den < POPLATEK_OD) return 'ne';
+  // Od 9. 11. 2026 nově zapsaná rezervace poplatek nemá.
+  if (den >= POPLATEK_BEZ_OD) return 'ne';
 
-  // Od 5. 10. 2026.
-  if (booking) {
-    // Booking bez spolehlivého čísla: nerozhodovat automaticky.
-    if (cislo == null) return 'neznamo';
-    // Číslo < 120260625 (např. Galia 623) → VIVIEN vybírá.
-    return 'ano';
-  }
-
-  // Přímá a ostatní: VIVIEN vybírá.
+  // Od 5. 10. 2026 do 8. 11. 2026 VIVIEN vybírá.
   return 'ano';
 }
 
@@ -89,7 +80,9 @@ export function poplatekProRezervaci(v: PoplatekVstup): PoplatekStav {
 export function poplatekZData(vytvoreno: string | null | undefined): PoplatekStav {
   const den = denVzniku(vytvoreno);
   if (!den) return 'neznamo';
-  return den >= POPLATEK_OD ? 'ano' : 'ne';
+  if (den < POPLATEK_OD) return 'ne';
+  if (den >= POPLATEK_BEZ_OD) return 'ne';
+  return 'ano';
 }
 
 /**
@@ -132,11 +125,8 @@ export function ukazatPoplatekVCene(
   if (stav !== 'ne') return false;
   if (!v) return false;
   if (jeZdrojAirbnb(v.zdroj)) return true;
-  if (jeZdrojBooking(v.zdroj)) {
-    const n = cisloRezervaceBh(v.rezervace);
-    if (n != null && n >= POPLATEK_BOOKING_OD_REZ) return true;
-  }
   const den = denVzniku(v.vytvoreno);
+  if (den && den >= POPLATEK_BEZ_OD) return true;
   if (den && den < POPLATEK_OD) return false;
   return true;
 }
@@ -157,13 +147,14 @@ export function tokenPoplatku(stav: PoplatekStav | null | undefined): 0 | 1 | un
 export function kandidatOpravyPoplatkuBooking(rec: {
   rezervace: string;
   zdroj: string | null;
+  vytvoreno?: string | null;
   poplatek: PoplatekStav;
   stav?: string | null;
 }): boolean {
   if (rec.stav === 'zruseno') return false;
   if (!jeZdrojBooking(rec.zdroj)) return false;
-  const n = cisloRezervaceBh(rec.rezervace);
-  if (n == null || n < POPLATEK_BOOKING_OD_REZ) return false;
+  const den = denVzniku(rec.vytvoreno);
+  if (!den || den < POPLATEK_BEZ_OD) return false;
   return rec.poplatek === 'ano' || rec.poplatek === 'neznamo';
 }
 

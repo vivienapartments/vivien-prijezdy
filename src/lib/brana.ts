@@ -501,14 +501,14 @@ export function stavParkovani(host: HostProBranu, sloty: BranaSlot[], now: Date)
 
   if (host.branaRegistrovano) {
     return {
-      text: 'Parkování: má místo',
-      ton: 'zelena',
+      text: 'Parkování: číslo máme, v bráně k němu pozice není',
+      ton: 'oranzova',
       akce: 'nic',
       pozice: null,
       tlacitko: null,
       neaktivni: false,
       zrusit: false,
-      druhe: false,
+      druhe: true,
     };
   }
 

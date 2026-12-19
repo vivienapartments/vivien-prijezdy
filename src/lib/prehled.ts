@@ -2,10 +2,9 @@ import apartmanyJson from '@/data/apartmany.json';
 import type { PoplatekStav } from './poplatek';
 import {
   castkaPoplatku,
-  cisloRezervaceBh,
   jeZdrojBooking,
   poplatekProRezervaci,
-  POPLATEK_BOOKING_OD_REZ,
+  POPLATEK_BEZ_OD,
   poplatekZData,
 } from './poplatek';
 import type { PlatbaPolozky, ProcessStore, RezervaceRecord, RezervaceStav } from './store';
@@ -436,11 +435,9 @@ export function textPoplatku(stav: PoplatekStav, noci: number | null, osob: numb
 
 function zdrojPoplatku(rec: RezervaceRecord): string {
   if (maRucni(rec, 'poplatek')) return 'zvolil majitel';
-  if (jeZdrojBooking(rec.zdroj)) {
-    const n = cisloRezervaceBh(rec.rezervace);
-    if (n != null && n >= POPLATEK_BOOKING_OD_REZ && rec.poplatek === 'ne') {
-      return 'Booking vybírá';
-    }
+  if (jeZdrojBooking(rec.zdroj) && rec.poplatek === 'ne') {
+    const den = (rec.vytvoreno || '').slice(0, 10);
+    if (den >= POPLATEK_BEZ_OD) return 'Booking vybírá';
   }
   if (rec.vytvoreno && poplatekZData(rec.vytvoreno) !== 'neznamo') return 'z data vzniku';
   if (poplatekProRezervaci(rec) !== 'neznamo') return 'z rezervace';

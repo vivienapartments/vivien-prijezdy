@@ -6,6 +6,7 @@ import { duvod, jeVyhrada, problemEmailu } from '@/lib/chyby';
 import { nightsBetween } from '@/lib/dates';
 import { jeRucniPole, maRucni, prevzitNavrh, zapisMajitele } from '@/lib/rucni-pole';
 import { jazykZPredvolby, normalizujTelefon, textTelefonu } from '@/lib/telefon';
+import { telefonProBranu } from '@/lib/vstup-pruvodce';
 import { CAS_PO_23, novyVyjezd, vratPosledniVyjezd, VYJEZD_CASTKA } from '@/lib/priplatek-prijezd';
 import { denPraha } from '@/lib/brana';
 import { isoPrahaZCasu } from '@/lib/prehled';
@@ -218,6 +219,7 @@ export async function POST(request: Request): Promise<NextResponse> {
       akce !== 'shrnuti-neposilat' &&
       akce !== 'checkin' &&
       akce !== 'telefon' &&
+      akce !== 'telefon-brana' &&
       akce !== 'telefon-z-minula-odmitnout' &&
       akce !== 'akceptovat-kontakty-z-minula' &&
       akce !== 'predano' &&
@@ -1670,6 +1672,23 @@ export async function POST(request: Request): Promise<NextResponse> {
       zapisMajitele(rec, 'emailHosta', { emailHosta: email }, 'E-mail z minula'),
     );
     return NextResponse.json({ ok: true, hodnota: email }, { headers: noStore });
+  }
+
+  if (akce === 'telefon-brana') {
+    const tel = telefonProBranu(body?.cislo || '');
+    if (!tel.ok) return chyba(400, 'Číslo napište i s předvolbou, třeba +420.');
+    const stare = rec.telefonBrana ? textTelefonu(rec.telefonBrana) : 'žádné';
+    const nove = textTelefonu(tel.ulozeny);
+    await store.setRezervace(
+      id,
+      zapisMajitele(
+        rec,
+        'telefonBrana',
+        { telefonBrana: tel.ulozeny },
+        stare === nove ? '' : `Telefon pro bránu ${stare} → ${nove}`,
+      ),
+    );
+    return NextResponse.json({ ok: true, hodnota: tel.ulozeny }, { headers: noStore });
   }
 
   if (akce === 'telefon') {

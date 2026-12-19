@@ -24,6 +24,7 @@ const DOPROVOD: Partial<Record<RucniPole, (keyof RezervaceRecord)[]>> = {
 const VSECHNA: RucniPole[] = [
   'telefon',
   'telefonRezervace',
+  'telefonBrana',
   'casPrijezdu',
   'checkinUrl',
   'jmeno',
@@ -130,7 +131,7 @@ export function vetaNavrhu(n: NavrhPole): string {
     const cas = n.hodnota === 'po20' ? 'po 20:00' : n.hodnota;
     return n.od === 'host' ? `Host zadal ${cas}` : `Jiný čas: ${cas}`;
   }
-  if (n.pole === 'telefon' || n.pole === 'telefonRezervace') {
+  if (n.pole === 'telefon' || n.pole === 'telefonRezervace' || n.pole === 'telefonBrana') {
     const kdo =
       n.od === 'host' ? 'Host' : n.od === 'rezervace' ? 'Rezervace' : n.od === 'potvrzeni' ? 'Potvrzení' : 'Check-in';
     return `${kdo} uvádí jiné číslo: ${textTelefonu(n.hodnota)}`;
@@ -163,6 +164,8 @@ export function prevzitNavrh(rec: RezervaceRecord, pole: RucniPole): RezervaceRe
     patch.telefon = n.hodnota;
   } else if (pole === 'telefonRezervace') {
     patch.telefonRezervace = n.hodnota;
+  } else if (pole === 'telefonBrana') {
+    patch.telefonBrana = n.hodnota;
   } else if (pole === 'jmeno') {
     patch.jmeno = n.hodnota;
   } else if (pole === 'emailHosta') {
