@@ -154,6 +154,7 @@ export function sloucitKalendar(zaklad: KalendarDenni, patch: KalendarDenni, pol
       const p = den[apt];
       if (!p) continue;
       if (pole === 'cena') {
+        if (!(typeof p.cena === 'number' && p.cena > 0)) continue;
         cil[apt] = { ...cil[apt], cena: p.cena };
       } else {
         cil[apt] = {

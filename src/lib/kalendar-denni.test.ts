@@ -9,6 +9,7 @@ import {
   nejblizsiVolneTerminy,
   nociPobytu,
   slevaPctCastka,
+  sloucitKalendar,
   terminPresPlnyDen,
   type DenKalendare,
   type KalendarDenni,
@@ -100,5 +101,43 @@ describe('kalendar-denni', () => {
     };
     expect(mozneDnyOdjezduApartmanu(mapa, '2026-12-01', 'V3')).toEqual(['2026-12-02']);
     expect(mozneDnyOdjezduApartmanu(mapa, '2026-12-01', 'V1').length).toBeGreaterThan(1);
+  });
+
+  it('načtení cen nesmaže cenu, která tentokrát nepřišla', () => {
+    const puvodni: KalendarDenni = {
+      '2026-12-25': {
+        V1: { cena: null, obsazeno: false, bezPrijezdu: false },
+        V2: { cena: null, obsazeno: true, bezPrijezdu: false },
+        V3: { cena: null, obsazeno: true, bezPrijezdu: false },
+        V4: { cena: 2150, obsazeno: false, bezPrijezdu: false },
+        V5: { cena: null, obsazeno: false, bezPrijezdu: false },
+        V6: { cena: 3230, obsazeno: false, bezPrijezdu: false },
+      },
+    };
+    const jenCastDne = {
+      '2026-12-25': {
+        V1: { cena: 2150, obsazeno: false, bezPrijezdu: false },
+        V5: { cena: 2150, obsazeno: false, bezPrijezdu: false },
+      },
+    } as KalendarDenni;
+    const poCasti = sloucitKalendar(puvodni, jenCastDne, 'cena');
+    expect(poCasti['2026-12-25'].V1.cena).toBe(2150);
+    expect(poCasti['2026-12-25'].V5.cena).toBe(2150);
+    expect(poCasti['2026-12-25'].V4.cena).toBe(2150);
+    expect(poCasti['2026-12-25'].V6.cena).toBe(3230);
+
+    const prazdneVedle = {
+      '2026-12-25': {
+        V1: { cena: 2150, obsazeno: false, bezPrijezdu: false },
+        V2: { cena: null, obsazeno: false, bezPrijezdu: false },
+        V3: { cena: null, obsazeno: false, bezPrijezdu: false },
+        V4: { cena: null, obsazeno: false, bezPrijezdu: false },
+        V5: { cena: 2150, obsazeno: false, bezPrijezdu: false },
+        V6: { cena: null, obsazeno: false, bezPrijezdu: false },
+      },
+    };
+    const poPrazdnych = sloucitKalendar(puvodni, prazdneVedle, 'cena');
+    expect(poPrazdnych['2026-12-25'].V4.cena).toBe(2150);
+    expect(poPrazdnych['2026-12-25'].V6.cena).toBe(3230);
   });
 });

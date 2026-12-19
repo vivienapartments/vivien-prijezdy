@@ -4,7 +4,7 @@
  */
 import {
   sloucitKalendar,
-  zajistiDen,
+  type DenKalendare,
   type KalendarDenni,
 } from './kalendar-denni';
 import { KLIC_KALENDAR_IBE_AUTO, kalendarKlic } from './kalendar-klic';
@@ -500,8 +500,8 @@ export async function nactiCenyZIbe(
       bezCeny += 1;
       continue;
     }
-    const den = zajistiDen(patch, c.ymd);
-    den[c.apt] = { ...den[c.apt], cena };
+    if (!patch[c.ymd]) patch[c.ymd] = {} as DenKalendare;
+    patch[c.ymd][c.apt] = { cena, obsazeno: false, bezPrijezdu: false };
     nacteno += 1;
   }
 
