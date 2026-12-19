@@ -58,6 +58,22 @@ describe('FileProcessStore', () => {
     expect(await store.getRezervace('stara')).toBeNull();
   });
 
+  it('po načtení nechá ruční zámek poplatku a čísla brány', async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vivien-store-'));
+    const store = new FileProcessStore(path.join(dir, 'store.json'));
+    await store.setRezervace('zamek', {
+      ...prazdnaRezervace('zamek', '2026-12-19T00:00:00.000Z'),
+      poplatek: 'ne',
+      telefonBrana: '+420777000111',
+      rucniZnacky: [
+        { pole: 'poplatek', cas: '2026-12-19T06:00:00.000Z' },
+        { pole: 'telefonBrana', cas: '2026-12-19T06:00:00.000Z' },
+      ],
+    });
+    const rec = await store.getRezervace('zamek');
+    expect(rec?.rucniZnacky.map((z) => z.pole).sort()).toEqual(['poplatek', 'telefonBrana']);
+  });
+
   it('maže zpracovanou zprávu po 90 dnech', async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vivien-store-'));
     const store = new FileProcessStore(path.join(dir, 'store.json'));

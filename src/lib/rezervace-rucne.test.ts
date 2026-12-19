@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { gardenCodeForApt } from './access-codes';
 import { createToken, verifyToken } from './token';
 import { FileProcessStore, prazdnaRezervace } from './store';
+import { poplatekProRezervaci } from './poplatek';
 import { najdiPrekryv, noveCisloRucni, vytvorRucniRezervaci } from './rezervace-rucne';
 
 function tmpStore(): FileProcessStore {
@@ -33,6 +34,8 @@ describe('ruční rezervace', () => {
     expect(rec?.accessPin).toBe('4321');
     expect(rec?.stitek).toBe('rucne');
     expect(rec?.zdroj).toBe('přímá');
+    expect(rec?.vytvoreno).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(rec?.poplatek).toBe(poplatekProRezervaci({ vytvoreno: rec?.vytvoreno, zdroj: 'přímá' }));
     expect(rec?.stav).toBe('bez_checkinu');
     expect(gardenCodeForApt('V2', rec?.accessPin)).toBe('4321');
     expect(gardenCodeForApt('V3', '9999')).toBe('9999');

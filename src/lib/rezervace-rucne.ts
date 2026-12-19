@@ -1,5 +1,6 @@
 import { duvod, problemEmailu } from './chyby';
 import { nightsBetween } from './dates';
+import { poplatekProRezervaci } from './poplatek';
 import { poNoveRezervaci } from './doporuceni';
 import { oznacRucni, vynechRucni } from './rucni-pole';
 import { doplnUdajeZMinulehoPobytu } from './staly-host';
@@ -267,7 +268,14 @@ export async function vytvorRucniRezervaci(
   }
 
   const id = await noveCisloRucni(store);
-  const now = new Date().toISOString();
+  const ted = new Date();
+  const now = ted.toISOString();
+  const vytvoreno = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Europe/Prague',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(ted);
   const tel = vstup.telefon ? normalizujTelefon(vstup.telefon, vstup.narodnost) : null;
   const jazykHotovo = jazyk || (tel ? jazykZPredvolby(tel.ulozeny) : null);
   const pole: RucniPole[] = ['apartman', 'prijezd', 'odjezd', 'noci', 'osob', 'accessPin'];
@@ -292,7 +300,8 @@ export async function vytvorRucniRezervaci(
     stav: 'bez_checkinu',
     narodnost: (vstup.narodnost || '').trim().toUpperCase() || null,
     jazyk: jazykHotovo,
-    poplatek: 'ano',
+    vytvoreno,
+    poplatek: poplatekProRezervaci({ vytvoreno, zdroj: 'přímá' }),
     telefonRezervace: tel?.ulozeny || null,
     telefonRezervaceWa: tel?.wa || null,
     telefonRezervacePuvodni: tel?.puvodni || null,

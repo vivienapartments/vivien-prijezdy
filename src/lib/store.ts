@@ -466,6 +466,7 @@ type StoreData = {
 const RUCNI_KLIC = new Set<RucniPole>([
   'telefon',
   'telefonRezervace',
+  'telefonBrana',
   'casPrijezdu',
   'casOdjezdu',
   'checkinUrl',
@@ -483,6 +484,7 @@ const RUCNI_KLIC = new Set<RucniPole>([
   'dohodaPoznamka',
   'zaplaceno',
   'poplatekVybral',
+  'poplatek',
   'accessPin',
   'poznamkaUklid',
   'cenaPobytu',
