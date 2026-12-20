@@ -38,6 +38,8 @@ export type UpozorneniVolby = {
   zkuseni?: boolean;
   /** Když je vyplněno, pošle se i do Telegramu (jen domluvené druhy). */
   telegram?: TelegramDruh | null;
+  /** Tučný text jen do Telegramu. Přehled a push zůstanou obyčejné. */
+  telegramHtml?: string | null;
 };
 
 export type VysledekUpozorneni = {
@@ -82,7 +84,9 @@ export async function upozorniMajitelePodrobne(
   let telegramOk = false;
   if (!opts?.zkuseni && opts?.telegram) {
     try {
-      telegramOk = await posliTelegram(text, opts.telegram, url);
+      telegramOk = await posliTelegram(opts.telegramHtml || text, opts.telegram, url, {
+        html: Boolean(opts.telegramHtml),
+      });
     } catch (err) {
       console.error('Upozorneni: telegram selhal', err instanceof Error ? err.message : err);
     }

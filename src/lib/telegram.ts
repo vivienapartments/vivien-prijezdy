@@ -50,6 +50,7 @@ export async function posliTelegram(
   text: string,
   druh: TelegramDruh,
   urlPath?: string | null,
+  opts?: { html?: boolean },
 ): Promise<boolean> {
   if (process.env.VITEST) return false;
   if (!POVOLENE.has(druh)) return false;
@@ -72,6 +73,7 @@ export async function posliTelegram(
           chat_id,
           text: body,
           disable_web_page_preview: true,
+          ...(opts?.html ? { parse_mode: 'HTML' } : {}),
         }),
       });
       if (res.ok) ok = true;

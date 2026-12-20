@@ -171,6 +171,8 @@ export async function doplnRezervaci(
   const hotovo = doplnUdajeZMinulehoPobytu(rec, seznam, now);
   await store.setRezervace(id, hotovo);
   if (nova) {
+    const { upozorniNovouRezervaciV6 } = await import('./v6-nova-rezervace');
+    await upozorniNovouRezervaciV6(store, prev, hotovo);
     try {
       const { zajistiKartuPoNoveRezervaci } = await import('./klub-utrata');
       await zajistiKartuPoNoveRezervaci(store, hotovo);
@@ -310,6 +312,8 @@ export async function vytvorRucniRezervaci(
     posledniPokus: now,
   };
   await store.setRezervace(id, rec);
+  const { upozorniNovouRezervaciV6 } = await import('./v6-nova-rezervace');
+  await upozorniNovouRezervaciV6(store, null, rec);
   try {
     const { telegram } = await poNoveRezervaci(store, rec);
     if (telegram) await upozorniMajitele(store, telegram, '/prehled', { telegram: 'zadost' });

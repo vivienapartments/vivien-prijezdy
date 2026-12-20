@@ -43,6 +43,7 @@ import {
 } from './store';
 import { isDepartureExpired } from './token';
 import { upozorniMajitele } from './upozorneni';
+import { upozorniNovouRezervaciV6 } from './v6-nova-rezervace';
 import { inspectVivienMail, type MailInspection } from './vivien-data';
 
 async function zkusDoporuceniPoNove(store: ProcessStore, prev: RezervaceRecord | null, id: string): Promise<void> {
@@ -50,6 +51,7 @@ async function zkusDoporuceniPoNove(store: ProcessStore, prev: RezervaceRecord |
   try {
     const rec = await store.getRezervace(id);
     if (!rec) return;
+    await upozorniNovouRezervaciV6(store, prev, rec);
     const { telegram } = await poNoveRezervaci(store, rec);
     if (telegram) await upozorniMajitele(store, telegram, '/prehled', { telegram: 'zadost' });
   } catch (err) {
@@ -540,6 +542,7 @@ export async function processOneMail(
         }, now, 'E-mail odmítnut, odesílatel není důvěryhodný');
         rec = await upozorniJednou(rec);
         await store.setRezervace(ins.rezervace, rec);
+        await upozorniNovouRezervaciV6(store, prev, rec);
         if (poprve) {
           try {
             await upozorniMajitele(

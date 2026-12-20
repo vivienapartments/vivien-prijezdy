@@ -442,6 +442,31 @@ Original-Message-ID: <x>
     expect(sendGuestEmail).not.toHaveBeenCalled();
   });
 
+  it('nová rezervace River Dream pošle tučné upozornění jen jednou', async () => {
+    const { processOneMail } = await import('./process-inbox');
+    const { formatRozsahPoptavky } = await import('./poptavka-texty');
+    const store = tmpStore();
+    const telo = TELO.replace(
+      'Jemná harmonie (Gentle Harmony) - počet hostů: 2',
+      'River Dream (River Dream) - počet hostů: 2',
+    );
+    const zalozeno = await processOneMail(interni({ messageId: 'nova-v6@test', text: telo }), store);
+    expect(zalozeno.status).toBe('bez_checkinu');
+    const rec = await store.getRezervace('100000001');
+    expect(rec?.apartman).toBe('V6');
+    const ocekavany = `River Dream má novou rezervaci.\n${formatRozsahPoptavky(PRIJEZD2_YMD, ODJEZD2_YMD, 'cs')}, 2 noci, 2 osoby.\nBooking.`;
+    const v6 = upozorniMajitele.mock.calls.filter((c) => String(c[1]).startsWith('River Dream má novou rezervaci.'));
+    expect(v6).toHaveLength(1);
+    expect(v6[0][1]).toBe(ocekavany);
+    expect(v6[0][3]).toMatchObject({ telegram: 'automat', telegramHtml: `<b>${ocekavany}</b>` });
+
+    upozorniMajitele.mockClear();
+    await processOneMail(interni({ messageId: 'nova-v6-znovu@test', text: telo }), store);
+    expect(
+      upozorniMajitele.mock.calls.some((c) => String(c[1]).startsWith('River Dream má novou rezervaci.')),
+    ).toBe(false);
+  });
+
   it('nová rezervace založí záznam a check-in ho doplní a pošle průvodce', async () => {
     const { processOneMail } = await import('./process-inbox');
     const store = tmpStore();
