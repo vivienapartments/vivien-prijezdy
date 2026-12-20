@@ -570,7 +570,7 @@ export function KalendarPrehled() {
 
             <div className="ph-kalendar__ibe">
               <p className="ph-kalendar__meta">
-                Ceny z veřejné rezervace (IBE). Odečteme městský poplatek 100 Kč (2 osoby).
+                Ceny z veřejné rezervace (IBE). Ukládáme stejnou cenu, jakou vrátí Better Hotel.
                 Automat je stahuje 3× denně (7:00, 14:00 a 21:00) na 90 dní dopředu. Ručně nejdřív
                 náhled, pak uložení.
               </p>

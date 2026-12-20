@@ -28,10 +28,9 @@ export const IBE_AUTO_DNU = 90;
 export const IBE_AUTO_HODINY = [7, 14, 21] as const;
 
 /**
- * IBE vrací cenu pro 2 osoby včetně městského poplatku (2 × 50 Kč).
- * Do kalendáře poptávky patří cena ubytování bez poplatku (jako xlsx).
+ * IBE vrací cenu pro 2 osoby. Od 20. 12. 2026 už v ní není městský poplatek.
+ * Do kalendáře poptávky patří stejná částka, jakou vrátí Better Hotel.
  */
-export const IBE_POPLATEK_2_OSOBY_KC = 100;
 
 const NAZEV_NA_APT: Record<string, AptId> = {
   'Jemná harmonie': 'V1',
@@ -194,21 +193,21 @@ async function sazbaPobytu(
   return sPoplatkem > 0 ? sPoplatkem : null;
 }
 
-/** Ubytování bez poplatku za 2 osoby. Částka z IBE je i s poplatkem. */
-export function ubytovaniBezPoplatku(sPoplatkem: number): number | null {
-  if (!(sPoplatkem > 0)) return null;
-  const bez = Math.round(sPoplatkem) - IBE_POPLATEK_2_OSOBY_KC;
-  return bez > 0 ? bez : null;
+/** Cena z IBE do kalendáře. Nic se neodečítá. */
+export function cenaZIbeDoKalendare(castka: number): number | null {
+  if (!(castka > 0)) return null;
+  const cena = Math.round(castka);
+  return cena > 0 ? cena : null;
 }
 
 /**
  * Jedna noc z nabídky nejde. Dvě noci mínus den, který nabídka dala.
- * Obě částky jsou z IBE i s poplatkem. Výsledek je ubytování bez poplatku.
+ * Obě částky jsou z IBE. Výsledek je cena té jedné noci.
  */
 export function cenaDneZRozdilu(cenaDvouNoci: number, cenaZnamehoDne: number): number | null {
   if (!(cenaDvouNoci > 0) || !(cenaZnamehoDne > 0)) return null;
   if (cenaDvouNoci <= cenaZnamehoDne) return null;
-  return ubytovaniBezPoplatku(cenaDvouNoci - cenaZnamehoDne);
+  return cenaZIbeDoKalendare(cenaDvouNoci - cenaZnamehoDne);
 }
 
 /** O kolik dní dopředu se díváme, když jednu noc nabídka nedá. */
@@ -216,7 +215,7 @@ export const IBE_SKOK_DNU = 5;
 
 /**
  * Pobyty od dvou nocí, v řadě za sebou. Rozdíl delšího a kratšího je noc na konci.
- * Částky jsou i s poplatkem. První výsledek je třetí noc pobytu.
+ * Částky jsou z IBE. První výsledek je třetí noc pobytu.
  */
 export function suroveNociNaKonci(delkyOdDvou: (number | null)[]): (number | null)[] {
   const out: (number | null)[] = [];
@@ -315,7 +314,7 @@ export async function nactiCenyZIbe(
 
   const ceny = await mapLimit(ukoly, 6, async (u) => {
     const raw = await sazbaPobytu(u.roomId, u.ymd, pridejDenYmd(u.ymd, 1), guestType);
-    return { ...u, raw, cena: raw == null ? null : ubytovaniBezPoplatku(raw) };
+    return { ...u, raw, cena: raw == null ? null : cenaZIbeDoKalendare(raw) };
   });
 
   const rawDne = new Map<string, number>();
@@ -330,7 +329,7 @@ export async function nactiCenyZIbe(
   }
 
   function zapisRozdil(apt: AptId, ymd: string, raw: number): void {
-    const cena = ubytovaniBezPoplatku(raw);
+    const cena = cenaZIbeDoKalendare(raw);
     if (cena == null) return;
     rawDne.set(klicDne(apt, ymd), raw);
     const uz = stavajici[ymd]?.[apt]?.cena;

@@ -3,8 +3,8 @@ import {
   IBE_AUTO_DNU,
   IBE_AUTO_HODINY,
   IBE_CENY_MAX_DNU,
-  IBE_POPLATEK_2_OSOBY_KC,
   cenaDneZRozdilu,
+  cenaZIbeDoKalendare,
   ibeAutoSlotId,
   suroveNociNaKonci,
   overRozmeziIbe,
@@ -51,13 +51,14 @@ describe('kalendar-ibe-ceny', () => {
     expect(overRozmeziIbe(od, doYmd)).toMatch(/nejvýš/);
   });
 
-  it('poplatek za 2 osoby je 100 Kč', () => {
-    expect(IBE_POPLATEK_2_OSOBY_KC).toBe(100);
+  it('cenu z IBE uloží beze změny', () => {
+    expect(cenaZIbeDoKalendare(1310)).toBe(1310);
+    expect(cenaZIbeDoKalendare(0)).toBeNull();
   });
 
-  it('z dvou nocí odečte známý den a poplatek', () => {
-    expect(cenaDneZRozdilu(4860, 2230)).toBe(2530);
-    expect(cenaDneZRozdilu(4460, 2230)).toBe(2130);
+  it('z dvou nocí odečte známý den', () => {
+    expect(cenaDneZRozdilu(2620, 1310)).toBe(1310);
+    expect(cenaDneZRozdilu(3980, 1830)).toBe(2150);
     expect(cenaDneZRozdilu(2230, 2230)).toBeNull();
     expect(cenaDneZRozdilu(0, 2230)).toBeNull();
   });
