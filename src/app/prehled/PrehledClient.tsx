@@ -99,6 +99,7 @@ import { FakturaDetail, FakturaStitek, FakturyDomu } from './FakturaAdmin';
 import { PraniDetail, PraniRamecekDomu, PraniStitek } from './PraniAdmin';
 import { fakturaProNovyPobyt, type FakturaUdaje } from '@/lib/faktura';
 import { Hledani, Nedoplatky, RadaZalozek } from './ZalozkyPrehledu';
+import { denVzniku, hosteNove } from '@/lib/nove-rezervace';
 import { poctyStitkuDoplnit, type FiltrDoplnit } from '@/lib/co-doplnit';
 import type { PraniRadekPrehled, PraniStitekKarty } from '@/lib/prani';
 import type { JakPlatby, PlatbaPolozky } from '@/lib/store';
@@ -142,6 +143,12 @@ import {
   ukazatCheckinNedojezd,
   type CasovaZpravaId,
 } from '@/lib/pripominky-stupne';
+function denKratceNove(ymd: string | null): string {
+  if (!ymd || !/^\d{4}-\d{2}-\d{2}$/.test(ymd)) return '';
+  const [, m, d] = ymd.split('-');
+  return `${Number(d)}. ${Number(m)}.`;
+}
+
 function stitekDneKarty(prijezd: string | null, dnesDen: string): string {
   if (!prijezd) return 'Bez data';
   if (prijezd === dnesDen) return 'Dnes';
@@ -696,6 +703,7 @@ export function PrehledClient({
   const [odjezdySchvaleniOtevreno, setOdjezdySchvaleniOtevreno] = useState(true);
   const [predaniZpetOtevreno, setPredaniZpetOtevreno] = useState(true);
   const [zalozka, setZalozka] = useState<Zalozka>('prijezdy');
+  const [ukazNove, setUkazNove] = useState(false);
   const [fakturyFocus, setFakturyFocus] = useState(false);
   const [kdoKouka, setKdoKouka] = useState<'pravoslav' | 'nikol'>('pravoslav');
   const [videne, setVidene] = useState<Record<string, Record<string, string>> | null>(null);
@@ -1001,6 +1009,7 @@ export function PrehledClient({
     setVybrana(cislo);
     rozbalDetailKarty(cislo);
     setZalozka('hledat');
+    setUkazNove(false);
     try {
       if (typeof window !== 'undefined') {
         if (!uzNaKarte) {
@@ -7391,6 +7400,20 @@ export function PrehledClient({
     dluhy: jeNove(otiskZalozky('dluhy'), videne?.[kdoKouka]?.dluhy || null),
     hledat: false,
   };
+  const noveRezervace = hosteNove(
+    radky.map((r) => ({
+      rezervace: r.rezervace,
+      jmeno: r.jmeno || '',
+      apartman: r.apartman,
+      prijezd: r.prijezd,
+      odjezd: r.odjezd,
+      stav: r.stav,
+      vytvoreno: denVzniku(r.vytvoreno, r.historie),
+      historie: r.historie,
+      nelzeNacist: r.nelzeNacist,
+    })),
+    dnes,
+  );
   const hostePohoda = seradOdjezdy(radky.filter((r) => jeProPohodu(r, dnes)));
   const hostePohodaCekaji = hostePohoda.filter((r) => !r.pohodaDotaz);
   const hostePohodaHotove = hostePohoda.filter((r) => Boolean(r.pohodaDotaz));
@@ -7531,7 +7554,7 @@ export function PrehledClient({
   }
 
   return (
-    <main className="ph">
+    <main className={ukazNove ? 'ph ph-ukaz-nove' : 'ph'}>
       {poptavkaId ? (
         <PoptavkaDetail
           id={poptavkaId}
@@ -7570,6 +7593,7 @@ export function PrehledClient({
             className={pohledDomu ? 'ph-domu is-on' : 'ph-domu'}
             aria-pressed={pohledDomu}
             onClick={() => {
+              setUkazNove(false);
               setPohledDomu(true);
               setVybranyDen(dnes);
               otevriZalozku('prijezdy');
@@ -7579,7 +7603,24 @@ export function PrehledClient({
           </button>
           <h1>Přehled rezervací</h1>
         </div>
-        <nav className="ph-nav2" aria-label="Poptávky, doporučitelé a firmy">
+        <nav className="ph-nav2" aria-label="Nové, poptávky, doporučitelé a firmy">
+          <button
+            type="button"
+            className={
+              noveRezervace.length
+                ? ukazNove
+                  ? 'ph-nav2__odkaz is-dotaz is-on'
+                  : 'ph-nav2__odkaz is-dotaz'
+                : ukazNove
+                  ? 'ph-nav2__odkaz is-on'
+                  : 'ph-nav2__odkaz'
+            }
+            aria-pressed={ukazNove}
+            onClick={() => setUkazNove((n) => !n)}
+          >
+            Nové
+            {noveRezervace.length ? <span className="ph-nav2__pocet">{noveRezervace.length}</span> : null}
+          </button>
           <Link
             className={poptavkyDotazy > 0 ? 'ph-nav2__odkaz is-dotaz' : 'ph-nav2__odkaz'}
             href="/prehled/poptavky"
@@ -7598,6 +7639,26 @@ export function PrehledClient({
             Firmy
           </Link>
         </nav>
+        {ukazNove ? (
+          <section className="ph-hledat ph-nove" aria-label="Nové rezervace">
+            <h2>Nové rezervace</h2>
+            <p className="ph-nove__popis">Za posledních 7 dní, z karty jste ještě neodeslali zprávu.</p>
+            {noveRezervace.length ? (
+              <ul>
+                {noveRezervace.map((h) => (
+                  <li key={h.rezervace}>
+                    <button type="button" className="ph-jmeno" onClick={() => otevriKartu(h.rezervace)}>
+                      {h.apartman || 'bez apartmánu'} · {h.jmeno || 'Host'} · {denKratceNove(h.prijezd)}–
+                      {denKratceNove(h.odjezd)}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="ph-prazdno">Teď tu nic nového není.</p>
+            )}
+          </section>
+        ) : null}
         <div className="ph-dny" role="tablist" aria-label="Výběr dne">
           {dnyNahled.map((d) => {
             const on = !pohledDomu && d.den === vybranyDen;

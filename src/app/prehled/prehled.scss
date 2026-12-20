@@ -51,6 +51,41 @@
   font-weight: 700;
 }
 
+.ph button.ph-nav2__odkaz {
+  width: 100%;
+  min-height: 2.55rem;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid color-mix(in srgb, var(--color-gold) 55%, transparent);
+  border-radius: 6px;
+  background: rgba(201, 168, 76, 0.12);
+  color: var(--color-gold);
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1.05rem;
+  font-weight: 500;
+}
+
+.ph button.ph-nav2__odkaz.is-dotaz {
+  border-color: #c4554c;
+  background: rgba(196, 85, 76, 0.22);
+  color: #ff8a80;
+  font-weight: 700;
+}
+
+.ph button.ph-nav2__odkaz.is-on {
+  border-color: var(--color-gold);
+  background: rgba(201, 168, 76, 0.32);
+}
+
+.ph-ukaz-nove > *:not(.ph-top):not(.ph-nav2):not(.ph-nove):not(.ph-chyba):not(.ph-ok) {
+  display: none;
+}
+
+.ph-nove__popis {
+  margin: 0 0 0.8rem;
+  text-align: justify;
+  hyphens: auto;
+}
+
 .ph-nav2__pocet {
   display: inline-flex;
   align-items: center;
@@ -2889,6 +2924,14 @@
   font: inherit;
   text-decoration: underline;
   cursor: pointer;
+}
+
+.ph-nove h2 {
+  margin: 0 0 0.35rem;
+  font-family: var(--font-display), Georgia, serif;
+  font-weight: 500;
+  font-size: 1.35rem;
+  color: var(--color-gold);
 }
 
 .ph-dluhy li.is-zruseno,

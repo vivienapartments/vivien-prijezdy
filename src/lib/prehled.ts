@@ -105,6 +105,8 @@ export type PrehledRadek = {
   zadostPozdniPrijezd: RezervaceRecord['zadostPozdniPrijezd'];
   /** Rozbitý záznam z úložiště. V seznamu je jen červená věta, karta se neskládá. */
   nelzeNacist?: boolean;
+  /** Den vzniku rezervace, YYYY-MM-DD. Pro seznam Nové. */
+  vytvoreno: string | null;
   vytvorenoText: string;
   odkaz: string | null;
   zprava: string;
@@ -946,6 +948,9 @@ export function radekZRezervace(rec: RezervaceRecord): PrehledRadek {
     zadostPrijezd: rec.zadostPrijezd,
     zadostOdjezd: rec.zadostOdjezd,
     zadostPozdniPrijezd: rec.zadostPozdniPrijezd,
+    vytvoreno: /^\d{4}-\d{2}-\d{2}$/.test((rec.vytvoreno || '').slice(0, 10))
+      ? (rec.vytvoreno || '').slice(0, 10)
+      : null,
     vytvorenoText: chybi(rec.vytvoreno ? czDenRok(rec.vytvoreno) : '', stary),
     odkaz: null,
     zpravy,
