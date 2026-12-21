@@ -53,6 +53,25 @@ describe('nové rezervace', () => {
     expect(uzPoslanaZprava([{ co: 'E-mailem: Vyplňte check-in' }])).toBe(true);
   });
 
+  it('odeslané Vše připraveno kartu z Nových sundá', () => {
+    expect(uzPoslanaZprava([{ co: 'Shrnutí odesláno · WhatsApp' }])).toBe(true);
+    expect(uzPoslanaZprava([{ co: 'Shrnutí odesláno · SMS' }])).toBe(true);
+    expect(uzPoslanaZprava([{ co: 'Shrnutí odesláno · E-mail' }])).toBe(true);
+    expect(uzPoslanaZprava([{ co: 'Shrnutí odesláno · ručně' }])).toBe(true);
+    expect(uzPoslanaZprava([{ co: 'Shrnutí odesláno znovu · WhatsApp' }])).toBe(true);
+    expect(uzPoslanaZprava([{ co: 'Shrnutí neposílat' }])).toBe(false);
+    const list = hosteNove(
+      [
+        host({
+          rezervace: 'shrnuti',
+          historie: [{ co: 'Shrnutí odesláno · WhatsApp' }],
+        }),
+      ],
+      DNES,
+    );
+    expect(list).toEqual([]);
+  });
+
   it('bez data vzniku vezme první záznam historie', () => {
     expect(denVzniku(null, [{ cas: '2026-12-19T15:00:00.000Z' }])).toBe('2026-12-19');
     expect(denVzniku('2026-12-18', [{ cas: '2026-12-19T15:00:00.000Z' }])).toBe('2026-12-18');

@@ -38,6 +38,7 @@ export function uzPoslanaZprava(historie: { co: string }[] = []): boolean {
   return historie.some((h) => {
     const co = h.co || '';
     if (/Apartmán je připravený \(Miluška\)/i.test(co)) return false;
+    if (/^Shrnutí odesláno\b/.test(co)) return true;
     if (/^(WhatsApp|SMS|E-mailem)\b/.test(co)) return true;
     return /na WhatsApp|na SMS/.test(co);
   });
