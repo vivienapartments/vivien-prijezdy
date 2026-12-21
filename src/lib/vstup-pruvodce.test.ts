@@ -99,7 +99,7 @@ describe('průvodce se otevře až po údajích', () => {
 
   it('bez času nejsou v HTML další kroky', () => {
     const text = html('nic', false);
-    expect(text).toContain('Bez času příjezdu se neubytujete');
+    expect(text).toContain('Kdy se u domu potkáme?');
     expect(text).toContain('Každé z těchto pravidel má svůj příběh.');
     expect(text).not.toContain('bez recepce');
     expect(text).toContain('Když nám napíšete');
@@ -256,7 +256,7 @@ describe('průvodce se otevře až po údajích', () => {
         },
       }),
     );
-    expect(text).not.toContain('Bez času příjezdu se neubytujete');
+    expect(text).not.toContain('Kdy se u domu potkáme?');
     expect(text).not.toContain('Tady budou vaše PINy.');
     expect(text).toContain('id="pv-wifi"');
     expect(text).toContain(PIN);
