@@ -1045,6 +1045,7 @@ export function Guide({
               stavZadosti={stavPrijezduProPruvodce(lang, okno)}
               stavOdjezdu={stavOdjezdu}
               apartman={apt}
+              casyPrijezdu={okno?.casyPrijezdu ?? null}
               onUlozeno={(next) => {
                 if (vstup) onVstup?.(next);
                 else setLokalne(next);
@@ -1075,6 +1076,7 @@ export function Guide({
               stavZadosti={stavPrijezduProPruvodce(lang, okno)}
               stavOdjezdu={stavOdjezdu}
               apartman={apt}
+              casyPrijezdu={okno?.casyPrijezdu ?? null}
               onUlozeno={(next) => {
                 if (vstup) onVstup?.(next);
                 else setLokalne(next);

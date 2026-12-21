@@ -186,10 +186,15 @@ export type VysledekUlozeni =
     }
   | {
       ok: false;
-      duvod: 'token' | 'cas' | 'telefon' | 'spz' | 'zpusob' | 'souhlas' | 'limit' | 'chybi' | 'kanal';
+      duvod: 'token' | 'cas' | 'telefon' | 'spz' | 'zpusob' | 'souhlas' | 'limit' | 'chybi' | 'kanal' | 'cas-neni-volny';
     }
   | {
       ok: false;
       duvod: 'dalsi-host';
       nejpozdeji: string;
+    }
+  | {
+      ok: false;
+      duvod: 'cas-neni-volny';
+      casyPrijezdu: string[] | null;
     };

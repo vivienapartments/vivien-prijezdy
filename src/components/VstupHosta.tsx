@@ -25,6 +25,7 @@ import {
   telefonProBranu,
   type ZpusobPrijezdu,
 } from '@/lib/vstup-pruvodce';
+import { casNeniVolny } from '@/lib/sluceni-casu-texty';
 import * as VT from '@/lib/vstup-texty';
 
 export type VstupHodnoty = {
@@ -51,6 +52,8 @@ type Props = {
   stavOdjezdu?: TextStavu | null;
   /** V6 bránu nemá. Autem se neptá na telefon ani SPZ. */
   apartman?: string | null;
+  /** null = všechny běžné časy. Jinak jen časy, které se ten den nabízejí. */
+  casyPrijezdu?: string[] | null;
 };
 
 function sJednotkou(text: string) {
@@ -117,8 +120,7 @@ function odkazVop(lang: GuideLang, text: string) {
   );
 }
 
-function moznostiCasu(lang: GuideLang, drive: string[]) {
-  const bezne = CASY_VYBERU.filter((h) => !priplatekProCas(h));
+function moznostiCasu(lang: GuideLang, drive: string[], bezne: string[]) {
   const pozdni = CASY_VYBERU.filter((h) => priplatekProCas(h));
   return (
     <>
@@ -195,12 +197,17 @@ export function VstupHosta({
   stavZadosti = null,
   stavOdjezdu = null,
   apartman = null,
+  casyPrijezdu = null,
 }: Props) {
   const tt = (map: Parameters<typeof t>[0]) => t(map, lang);
   const ukazPiny = apartman && (APT_IDS as string[]).includes(apartman) ? maPiny(apartman as AptId) : true;
   const [uprava, setUprava] = useState(false);
   const driveSloty = casyDrive(nejdrive);
-  const [cas, setCas] = useState(hodnoty.cas || '14:00');
+  const [nabidka, setNabidka] = useState<string[] | null>(casyPrijezdu);
+  const bezne = nabidka ?? CASY_VYBERU.filter((h) => !priplatekProCas(h));
+  const vychoziCas = hodnoty.cas || (bezne.includes('14:00') ? '14:00' : bezne[0] || '14:00');
+  const [cas, setCas] = useState(vychoziCas);
+  const [casObsazeny, setCasObsazeny] = useState(false);
   const [zpusob, setZpusob] = useState<ZpusobPrijezdu | null>(hodnoty.zpusob);
   const [telefon, setTelefon] = useState(hodnoty.telefon || predvyplneny || '');
   const [spz, setSpz] = useState(hodnoty.spz || '');
@@ -213,7 +220,7 @@ export function VstupHosta({
   const [cekam, setCekam] = useState(false);
 
   useEffect(() => {
-    setCas(hodnoty.cas || '14:00');
+    setCas(hodnoty.cas || vychoziCas);
     setZpusob(hodnoty.zpusob);
     setTelefon(hodnoty.telefon || predvyplneny || '');
     setSpz(hodnoty.spz || '');
@@ -259,9 +266,19 @@ export function VstupHosta({
         }),
       });
       if (!res.ok) {
+        const json = (await res.json().catch(() => null)) as { duvod?: string; casyPrijezdu?: string[] | null } | null;
+        if (json?.duvod === 'cas-neni-volny') {
+          setCasObsazeny(true);
+          if (json.casyPrijezdu) {
+            setNabidka(json.casyPrijezdu);
+            if (!json.casyPrijezdu.includes(cas)) setCas(json.casyPrijezdu[0] || cas);
+          }
+          return;
+        }
         setSelhani(true);
         return;
       }
+      setCasObsazeny(false);
       onUlozeno(next);
       window.location.reload();
     } catch {
@@ -368,14 +385,15 @@ export function VstupHosta({
           <div className="pv-vstup__pole" id="cas-prijezdu">
             <label>
               {tt(VT.vstupCasPopisek)}
-              <select id="cenik-prijezd" value={cas || '14:00'} onChange={(e) => setCas(e.target.value)} disabled={cteni}>
-                {moznostiCasu(lang, driveSloty)}
+              <select id="cenik-prijezd" value={cas || vychoziCas} onChange={(e) => setCas(e.target.value)} disabled={cteni}>
+                {moznostiCasu(lang, driveSloty, bezne.includes(cas) || !cas ? bezne : [...bezne, cas])}
               </select>
             </label>
             {jeCasDrive(cas) ? <p className="pv-vstup__stav">{poznamkaDrive(lang)}</p> : null}
             {stavZadosti?.kratce ? <p className="pv-vstup__stav">{stavZadosti.kratce}</p> : null}
             {stavZadosti?.veta ? <p className="pv-vstup__stav">{stavZadosti.veta}</p> : null}
             {pokus && !jeCasHosta(cas) ? <p className="pv-vstup__chyba">{tt(VT.vstupChybiCas)}</p> : null}
+            {casObsazeny ? <p className="pv-vstup__chyba">{tt(casNeniVolny)}</p> : null}
           </div>
           <h3>{tt(VT.vstupJak)}</h3>
           <div className="pv-hub__choices">

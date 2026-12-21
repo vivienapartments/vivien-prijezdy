@@ -17,6 +17,7 @@ import { podpisZpravy } from './podpis-zpravy';
 import { maRucni } from './rucni-pole';
 import type { RezervaceRecord, ZadostOkna } from './store';
 import { GUIDE_LANGS, type GuideLang } from './types';
+import { casyPrijezduProHosta, hostSlouceniZ } from './sluceni-casu';
 import type { ZadostPozdniPrijezd } from './zadost-pozni-prijezd';
 import { textCekaPozdni, textSbalenehoRadkuPozdni } from './zadost-pozni-prijezd';
 
@@ -1049,6 +1050,8 @@ export type OknoPohled = {
   zadostPozdniPrijezd: ZadostPozdniPrijezd | null;
   /** Před předáním. Po předání null. */
   stavApartmanu: StavApartmanuPohled | null;
+  /** Časy 14:00–20:00 k nabídnutí. null = ten den ještě nikdo čas nevybral. */
+  casyPrijezdu?: string[] | null;
 };
 
 /** Připravený v den příjezdu: nikdo ten den neodjíždí, nebo už je uklizeno. */
@@ -1105,6 +1108,7 @@ export function oknoProHosta(rec: RezervaceRecord, zaznamy: RezervaceRecord[], n
     zadostOdjezd: rec.zadostOdjezd,
     zadostPozdniPrijezd: rec.zadostPozdniPrijezd,
     stavApartmanu: stavApartmanuProHosta(rec, zaznamy, now),
+    casyPrijezdu: casyPrijezduProHosta(hostSlouceniZ(rec), zaznamy.map(hostSlouceniZ)),
   };
 }
 

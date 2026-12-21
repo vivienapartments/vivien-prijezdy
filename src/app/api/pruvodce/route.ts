@@ -47,6 +47,7 @@ export async function POST(request: Request): Promise<NextResponse> {
         ok: false,
         duvod: vysledek.duvod,
         ...(vysledek.duvod === 'dalsi-host' ? { nejpozdeji: vysledek.nejpozdeji } : {}),
+        ...(vysledek.duvod === 'cas-neni-volny' ? { casyPrijezdu: vysledek.casyPrijezdu } : {}),
       },
       { status, headers: noStore },
     );

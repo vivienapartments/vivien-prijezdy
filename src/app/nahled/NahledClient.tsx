@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { Guide } from '@/components/Guide';
 import { denPraha, posunDen } from '@/lib/brana';
 import { casyDrive } from '@/lib/okno-pobytu';
+import { casyPrijezduProHosta } from '@/lib/sluceni-casu';
 import { parseApt, parseLang } from '@/lib/i18n';
 import { kodyProHosta } from '@/lib/kody-pruvodce';
 import type { GuideSecrets } from '@/lib/secrets';
@@ -29,8 +30,31 @@ export function NahledClient({ secrets, searchParams }: Props) {
   const accessPin = one(searchParams.pin);
   const predano = one(searchParams.predano) !== '0';
   const tvar = one(searchParams.tvar) === 'plny' ? 'plny' : 'dnes';
-
   const casRaw = one(searchParams.cas);
+  const sluc = (one(searchParams.sluc) || '')
+    .split(',')
+    .map((c) => c.trim())
+    .filter((c) => /^([01]\d|2[0-3]):[0-5]\d$/.test(c));
+  const prijezdNahled = one(searchParams.prijezd) || denPraha(new Date());
+  const casyNahled = sluc.length
+    ? casyPrijezduProHosta(
+        {
+          rezervace: 'nahled',
+          apartman: apt,
+          prijezd: prijezdNahled,
+          casPrijezdu: casRaw && /^([01]\d|2[0-3]):[0-5]\d$/.test(casRaw) ? casRaw : null,
+          stav: 'odeslano',
+        },
+        sluc.map((cas, i) => ({
+          rezervace: `sluc-${i}`,
+          apartman: apt,
+          prijezd: prijezdNahled,
+          casPrijezdu: cas,
+          stav: 'odeslano',
+        })),
+      )
+    : null;
+
   const zpusobRaw = one(searchParams.zpusob);
   const zpusob: ZpusobPrijezdu | null = zpusobRaw === 'auto' || zpusobRaw === 'pesky' ? zpusobRaw : null;
   const telefon = one(searchParams.brana) || '';
@@ -151,6 +175,7 @@ export function NahledClient({ secrets, searchParams }: Props) {
               zadostOdjezd: null,
               zadostPozdniPrijezd: null,
               stavApartmanu: { barva: 'zlaty', rozbalit: false },
+              casyPrijezdu: casyNahled,
             }
           : zadostDruh === 'pozni'
             ? {
@@ -172,6 +197,7 @@ export function NahledClient({ secrets, searchParams }: Props) {
                   drziPotvrzeni: null,
                 },
                 stavApartmanu: { barva: 'zlaty', rozbalit: false },
+                casyPrijezdu: casyNahled,
               }
             : one(searchParams.pripraveno) === '1'
               ? {
@@ -186,6 +212,7 @@ export function NahledClient({ secrets, searchParams }: Props) {
                   zadostOdjezd: null,
                   zadostPozdniPrijezd: null,
                   stavApartmanu: { barva: 'zeleny', rozbalit: true },
+                  casyPrijezdu: casyNahled,
                 }
               : {
                   zeleny: false,
@@ -199,6 +226,7 @@ export function NahledClient({ secrets, searchParams }: Props) {
                   zadostOdjezd: null,
                   zadostPozdniPrijezd: null,
                   stavApartmanu: { barva: 'zlaty', rozbalit: false },
+                  casyPrijezdu: casyNahled,
                 }
       }
     />
