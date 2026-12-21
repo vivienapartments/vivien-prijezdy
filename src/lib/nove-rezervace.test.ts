@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { denVzniku, hosteNove, jeVOkneNovych, uzPoslanaZprava, type HostNovy } from './nove-rezervace';
+import {
+  denVzniku,
+  hosteNove,
+  jeBudouciPrijezd,
+  jeVOkneNovych,
+  uzPoslanaZprava,
+  type HostNovy,
+} from './nove-rezervace';
 
 const DNES = '2026-12-20';
 
@@ -44,6 +51,21 @@ describe('nové rezervace', () => {
       DNES,
     );
     expect(list.map((h) => h.rezervace)).toEqual(['a', 'e']);
+  });
+
+  it('vynechá příjezd, který už byl', () => {
+    expect(jeBudouciPrijezd('2026-12-20', DNES)).toBe(true);
+    expect(jeBudouciPrijezd('2026-12-21', DNES)).toBe(true);
+    expect(jeBudouciPrijezd('2026-12-19', DNES)).toBe(false);
+    const list = hosteNove(
+      [
+        host({ rezervace: 'dnes', prijezd: '2026-12-20', odjezd: '2026-12-22' }),
+        host({ rezervace: 'vcera', prijezd: '2026-12-19', odjezd: '2026-12-21' }),
+        host({ rezervace: 'skoncil', prijezd: '2026-12-16', odjezd: '2026-12-18' }),
+      ],
+      DNES,
+    );
+    expect(list.map((h) => h.rezervace)).toEqual(['dnes']);
   });
 
   it('automatický průvodce ani e-mail od úklidu kartu nesundá', () => {

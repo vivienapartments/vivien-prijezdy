@@ -44,11 +44,18 @@ export function uzPoslanaZprava(historie: { co: string }[] = []): boolean {
   });
 }
 
+/** Ještě nepřijel, nebo přijíždí dnes. Skončený pobyt do Nových nepatří. */
+export function jeBudouciPrijezd(prijezd: string | null, dnes: string): boolean {
+  if (!prijezd || !DEN.test(prijezd) || !DEN.test(dnes)) return false;
+  return prijezd >= dnes;
+}
+
 export function hosteNove(radky: HostNovy[], dnes: string): HostNovy[] {
   return radky
     .filter((r) => {
       if (r.nelzeNacist || r.stav === 'zruseno') return false;
       if (uzPoslanaZprava(r.historie || [])) return false;
+      if (!jeBudouciPrijezd(r.prijezd, dnes)) return false;
       return jeVOkneNovych(r.vytvoreno, dnes);
     })
     .sort((a, b) => {

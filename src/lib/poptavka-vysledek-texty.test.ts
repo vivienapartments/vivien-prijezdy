@@ -11,6 +11,12 @@ describe('novinka River Dream', () => {
     });
   });
 
+  it('ukrajinsky mluví o jednom apartmánu', () => {
+    expect(novinkaTexty('uk').radek1).toBe(
+      'Тепер у нас є апартамент за найкращою адресою в Чеських Будейовицях.',
+    );
+  });
+
   it('má všechny jazyky poptávky', () => {
     for (const lang of GUIDE_LANGS) {
       const t = novinkaTexty(lang);

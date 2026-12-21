@@ -193,7 +193,7 @@ const NOVINKA: Record<GuideLang, { radek1: string; radek2: string; stitek: strin
     stitek: 'Nowość',
   },
   uk: {
-    radek1: 'Тепер у нас є апартаменти за найкращою адресою в Чеських Будейовицях.',
+    radek1: 'Тепер у нас є апартамент за найкращою адресою в Чеських Будейовицях.',
     radek2: 'River Dream розташований просто біля річки.',
     stitek: 'Новинка',
   },

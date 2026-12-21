@@ -7642,7 +7642,7 @@ export function PrehledClient({
         {ukazNove ? (
           <section className="ph-hledat ph-nove" aria-label="Nové rezervace">
             <h2>Nové rezervace</h2>
-            <p className="ph-nove__popis">Za posledních 7 dní, z karty jste ještě neodeslali zprávu.</p>
+            <p className="ph-nove__popis">Příjezdy od dneška, vzniklé za posledních 7 dní, z karty jste ještě neodeslali zprávu.</p>
             {noveRezervace.length ? (
               <ul>
                 {noveRezervace.map((h) => (
