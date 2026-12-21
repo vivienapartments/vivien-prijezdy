@@ -17,6 +17,7 @@ import { jeZdrojBooking, poplatekProRezervaci } from './poplatek';
 import { rozhodniZdroj, zdrojZEmailu } from './zdroj-rezervace';
 import {
   cisloZeSubjectu,
+  jeCisloRezervaceBh,
   jePotvrzeniPredmet,
   jeSpatneJmenoPotvrzeni,
   cisloZVyzvy,
@@ -386,7 +387,7 @@ async function potvrzeniBezRadku(mail: InboxMail, store: ProcessStore): Promise<
   const id = vyzva
     ? cisloZVyzvy(mail.subject, mail.html, mail.text)
     : cisloZeSubjectu(mail.subject);
-  if (!id) return false;
+  if (!id || !jeCisloRezervaceBh(id)) return false;
   const rec = await store.getRezervace(id);
   if (!rec) return true;
   if (!potvrzeni) return !rec.checkinUrl && Boolean(odkazCheckinuZVyzvy(mail.html, mail.text));
@@ -409,7 +410,7 @@ async function checkinKDoplneni(mail: InboxMail, store: ProcessStore): Promise<b
   if (!/VIVIEN-DATA/i.test(telo)) return false;
   const body = bodyForParse(mail);
   const ins = inspectVivienMail(body, mail.subject);
-  if (!ins.rezervace) return false;
+  if (!ins.rezervace || !jeCisloRezervaceBh(ins.rezervace)) return false;
   const origin = verifyEmailOrigin({
     from: mail.from,
     authenticationResults: mail.authenticationResults,
@@ -497,9 +498,11 @@ export async function processOneMail(
     const duvod =
       !ins.rezervace
         ? 'TYP: PRIMA bez čísla rezervace'
-        : !primaOrigin.ok
-          ? primaOrigin.reason
-          : null;
+        : !jeCisloRezervaceBh(ins.rezervace)
+          ? 'není host'
+          : !primaOrigin.ok
+            ? primaOrigin.reason
+            : null;
     if (duvod) {
       try {
         await upozorniMajitele(
@@ -528,8 +531,20 @@ export async function processOneMail(
     return zpracujDataPrima(mail, store, now, ins);
   }
 
+  // Dotaz hosta často má v předmětu # a číslo. Bez bloku check-inu to není rezervace.
+  if (!/VIVIEN-DATA\s+v1/i.test(`${mail.subject}\n${mail.text}\n${mail.html}`)) {
+    await store.markMessage({
+      messageId: mail.messageId,
+      uid: mail.uid,
+      processedAt: now,
+      status: 'skipped_no_data',
+      reason: 'není check-in',
+    });
+    return { status: 'skipped_no_data', reason: 'není check-in' };
+  }
+
   if (!origin.ok) {
-    if (ins.rezervace) {
+    if (ins.rezervace && jeCisloRezervaceBh(ins.rezervace)) {
       const prev = await store.getRezervace(ins.rezervace);
       const uzOdeslano = prev?.stav === 'odeslano' || prev?.stav === 'odeslano_s_vyhradou';
       if (!uzOdeslano) {
@@ -577,6 +592,17 @@ export async function processOneMail(
       reason: 'bez čísla rezervace',
     });
     return { status: 'skipped_no_data', reason: 'bez čísla rezervace' };
+  }
+
+  if (!jeCisloRezervaceBh(ins.rezervace)) {
+    await store.markMessage({
+      messageId: mail.messageId,
+      uid: mail.uid,
+      processedAt: now,
+      status: 'skipped_no_data',
+      reason: 'není host',
+    });
+    return { status: 'skipped_no_data', reason: 'není host' };
   }
 
   const id = ins.rezervace;
@@ -871,6 +897,16 @@ async function zpracujDataPrima(
 async function zpracujVyzvuHotel(mail: InboxMail, store: ProcessStore, now: string): Promise<ProcessItem> {
   const id = cisloZVyzvy(mail.subject, mail.html, mail.text);
   const checkinUrl = odkazCheckinuZVyzvy(mail.html, mail.text);
+  if (id && !jeCisloRezervaceBh(id)) {
+    await store.markMessage({
+      messageId: mail.messageId,
+      uid: mail.uid,
+      processedAt: now,
+      status: 'skipped_no_data',
+      reason: 'není host',
+    });
+    return { status: 'skipped_no_data', reason: 'není host' };
+  }
   if (!id || !checkinUrl) {
     await store.markMessage({
       messageId: mail.messageId,
@@ -941,6 +977,16 @@ async function zpracujOdMajitele(
       reason: 'bez čísla rezervace',
     });
     return { status: 'skipped_no_data', reason: 'bez čísla rezervace' };
+  }
+  if (!jeCisloRezervaceBh(vstup.rezervace)) {
+    await store.markMessage({
+      messageId: mail.messageId,
+      uid: mail.uid,
+      processedAt: now,
+      status: 'skipped_no_data',
+      reason: 'není host',
+    });
+    return { status: 'skipped_no_data', reason: 'není host' };
   }
   const email = (vstup.email || '').trim();
   const cisty = email && !problemEmailu(email) ? email : null;
@@ -1013,6 +1059,16 @@ async function zpracujInterni(mail: InboxMail, store: ProcessStore, now: string)
       reason: 'bez čísla rezervace',
     });
     return { status: 'skipped_no_data', reason: 'bez čísla rezervace' };
+  }
+  if (!jeCisloRezervaceBh(u.rezervace)) {
+    await store.markMessage({
+      messageId: mail.messageId,
+      uid: mail.uid,
+      processedAt: now,
+      status: 'skipped_no_data',
+      reason: 'není host',
+    });
+    return { status: 'skipped_no_data', reason: 'není host' };
   }
 
   const id = u.rezervace;

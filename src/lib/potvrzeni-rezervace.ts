@@ -183,6 +183,11 @@ export function cisloZeSubjectu(subject: string): string | null {
   return m ? m[1] : null;
 }
 
+/** Číslo z Better Hotelu. Devět číslic, začíná 120. Jiné číslo není host. */
+export function jeCisloRezervaceBh(id: string | null | undefined): boolean {
+  return /^120\d{6}$/.test((id || '').trim());
+}
+
 /** Číslo z předmětu, nebo z textu odkazu „#120260xxx / online checkin“. */
 export function cisloZVyzvy(subject: string, html = '', text = ''): string | null {
   const zeSubjectu = cisloZeSubjectu(subject);

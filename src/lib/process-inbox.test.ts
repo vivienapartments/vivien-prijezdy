@@ -199,6 +199,72 @@ describe('processOneMail', () => {
     expect(upozorniMajitele).toHaveBeenCalledOnce();
   });
 
+  it('dotaz hosta s číslem v předmětu kartu nezaloží', async () => {
+    const { processOneMail } = await import('./process-inbox');
+    const store = tmpStore();
+    const item = await processOneMail(
+      mail({
+        messageId: 'msg-dotaz@test',
+        from: 'noreply@better-hotel.com',
+        authenticationResults: 'dkim=pass header.d=better-hotel.com; spf=pass',
+        subject: 'Dotaz hosta #1274182',
+        text: 'Dobrý den, můžu přijet dřív?',
+      }),
+      store,
+    );
+    expect(item.status).toBe('skipped_no_data');
+    expect(item.reason).toBe('není check-in');
+    expect(await store.getRezervace('1274182')).toBeNull();
+    expect(upozorniMajitele).not.toHaveBeenCalled();
+    expect(sendGuestEmail).not.toHaveBeenCalled();
+  });
+
+  it('číslo 444444 z info@ kartu hosta nezaloží', async () => {
+    const { processOneMail } = await import('./process-inbox');
+    const store = tmpStore();
+    const item = await processOneMail(
+      mail({
+        messageId: 'msg-444444@test',
+        from: MAJITEL,
+        authenticationResults: 'spf=pass smtp.mailfrom=vivienapartments.cz',
+        subject: 'Rezervace 444444, Test: Potvrzení rezervace',
+        text: 'Číslo rezervace: 444444',
+      }),
+      store,
+    );
+    expect(item.status).toBe('skipped_no_data');
+    expect(item.reason).toBe('není host');
+    expect(await store.getRezervace('444444')).toBeNull();
+    expect(sendGuestEmail).not.toHaveBeenCalled();
+  });
+
+  it('dotaz k už založené rezervaci kartu nezmění', async () => {
+    const { processOneMail } = await import('./process-inbox');
+    const store = tmpStore();
+    const hotovo = prazdnaRezervace('120260798', new Date().toISOString());
+    hotovo.stav = 'bez_checkinu';
+    hotovo.apartman = 'V2';
+    hotovo.prijezd = PRIJEZD_YMD;
+    hotovo.odjezd = ODJEZD_YMD;
+    hotovo.jmeno = 'Jan Novák';
+    await store.setRezervace('120260798', hotovo);
+    const item = await processOneMail(
+      mail({
+        messageId: 'msg-dotaz-798@test',
+        from: 'noreply@better-hotel.com',
+        subject: 'Zpráva k rezervaci #120260798',
+        text: 'Máme dotaz k pobytu.',
+      }),
+      store,
+    );
+    expect(item.status).toBe('skipped_no_data');
+    const rec = await store.getRezervace('120260798');
+    expect(rec?.stav).toBe('bez_checkinu');
+    expect(rec?.apartman).toBe('V2');
+    expect(rec?.jmeno).toBe('Jan Novák');
+    expect(upozorniMajitele).not.toHaveBeenCalled();
+  });
+
   it('u už odeslané karty cizí e-mail kartu nemění a nehlásí', async () => {
     const { processOneMail } = await import('./process-inbox');
     const store = tmpStore();
@@ -245,13 +311,13 @@ describe('processOneMail', () => {
         messageId: 'msg-bad@test',
         from: 'noreply@better-hotel.com',
         authenticationResults: 'dkim=pass header.d=better-hotel.com; spf=pass',
-        text: BLOCK.replace('EMAIL: host@example.com\n', '').replace('REZERVACE: 120260530', 'REZERVACE: 77'),
+        text: BLOCK.replace('EMAIL: host@example.com\n', '').replace('REZERVACE: 120260530', 'REZERVACE: 120260077'),
       }),
       store,
     );
     expect(item.status).toBe('neodeslano');
     expect(item.reason).toBe('chybi_email');
-    expect((await store.getRezervace('77'))?.stav).toBe('neodeslano');
+    expect((await store.getRezervace('120260077'))?.stav).toBe('neodeslano');
     expect(sendGuestEmail).not.toHaveBeenCalled();
   });
 
@@ -263,12 +329,12 @@ describe('processOneMail', () => {
         messageId: 'msg-noci@test',
         from: 'noreply@better-hotel.com',
         authenticationResults: 'dkim=pass header.d=better-hotel.com; spf=pass',
-        text: BLOCK.replace('NOCI: 2', 'NOCI: 1').replace('REZERVACE: 120260530', 'REZERVACE: 88'),
+        text: BLOCK.replace('NOCI: 2', 'NOCI: 1').replace('REZERVACE: 120260530', 'REZERVACE: 120260088'),
       }),
       store,
     );
     expect(item.status).toBe('sent');
-    expect((await store.getRezervace('88'))?.stav).toBe('odeslano_s_vyhradou');
+    expect((await store.getRezervace('120260088'))?.stav).toBe('odeslano_s_vyhradou');
   });
 
   it('smtp selhání zkusí znovu a po třetím pokusu skončí', async () => {
@@ -279,15 +345,15 @@ describe('processOneMail', () => {
       messageId: 'msg-smtp@test',
       from: 'noreply@better-hotel.com',
       authenticationResults: 'dkim=pass header.d=better-hotel.com; spf=pass',
-      text: BLOCK.replace('REZERVACE: 120260530', 'REZERVACE: 66'),
+      text: BLOCK.replace('REZERVACE: 120260530', 'REZERVACE: 120260066'),
     });
     expect((await processOneMail(one, store)).status).toBe('error');
     expect(await store.isMessageProcessed('msg-smtp@test')).toBe(false);
     await processOneMail(one, store);
     await processOneMail(one, store);
     expect(await store.isMessageProcessed('msg-smtp@test')).toBe(true);
-    expect((await store.getRezervace('66'))?.smtpPokusy).toBe(3);
-    expect((await store.getRezervace('66'))?.stav).toBe('neodeslano');
+    expect((await store.getRezervace('120260066'))?.smtpPokusy).toBe(3);
+    expect((await store.getRezervace('120260066'))?.stav).toBe('neodeslano');
   });
 
   it('nedoručený dopis označí rezervaci jako vrácenou', async () => {
@@ -344,14 +410,14 @@ Original-Message-ID: <x>
         messageId: 'msg-bez-pinu@test',
         from: 'noreply@better-hotel.com',
         authenticationResults: 'dkim=pass header.d=better-hotel.com; spf=pass',
-        text: BLOCK.replace('ACCESS_PIN: 1234\n', '').replace('REZERVACE: 120260530', 'REZERVACE: 55'),
+        text: BLOCK.replace('ACCESS_PIN: 1234\n', '').replace('REZERVACE: 120260530', 'REZERVACE: 120260055'),
       }),
       store,
     );
     expect(item.status).toBe('neodeslano');
     expect(item.reason).toBe('chybi_pin');
     expect(sendGuestEmail).not.toHaveBeenCalled();
-    const rec = await store.getRezervace('55');
+    const rec = await store.getRezervace('120260055');
     expect(rec?.stav).toBe('neodeslano');
     expect(rec?.duvody.some((d) => d.kod === 'chybi_pin')).toBe(true);
   });
@@ -394,11 +460,11 @@ Original-Message-ID: <x>
     expect(rec?.historie.some((h) => h.co.startsWith('Doplněno z check-inu'))).toBe(true);
   });
 
-  const NOVA = 'Vivien Apartmens Character and Atmosphere | Nová rezervace - #100000001';
+  const NOVA = 'Vivien Apartmens Character and Atmosphere | Nová rezervace - #120260101';
   const TELO = [
     'Nová rezervace',
     'Číslo',
-    '100000001',
+    '120260101',
     'Zarezervováno',
     '6.10.2026',
     'Příjezd',
@@ -438,7 +504,7 @@ Original-Message-ID: <x>
       store,
     );
     expect(item.status).toBe('rejected');
-    expect(await store.getRezervace('100000001')).toBeNull();
+    expect(await store.getRezervace('120260101')).toBeNull();
     expect(sendGuestEmail).not.toHaveBeenCalled();
   });
 
@@ -452,7 +518,7 @@ Original-Message-ID: <x>
     );
     const zalozeno = await processOneMail(interni({ messageId: 'nova-v6@test', text: telo }), store);
     expect(zalozeno.status).toBe('bez_checkinu');
-    const rec = await store.getRezervace('100000001');
+    const rec = await store.getRezervace('120260101');
     expect(rec?.apartman).toBe('V6');
     const ocekavany = `River Dream má novou rezervaci.\n${formatRozsahPoptavky(PRIJEZD2_YMD, ODJEZD2_YMD, 'cs')}, 2 noci, 2 osoby.\nBooking.`;
     const v6 = upozorniMajitele.mock.calls.filter((c) => String(c[1]).startsWith('River Dream má novou rezervaci.'));
@@ -473,12 +539,12 @@ Original-Message-ID: <x>
     const zalozeno = await processOneMail(interni({ messageId: 'nova@test' }), store);
     expect(zalozeno.status).toBe('bez_checkinu');
     expect(sendGuestEmail).not.toHaveBeenCalled();
-    const pred = await store.getRezervace('100000001');
+    const pred = await store.getRezervace('120260101');
     expect(pred?.stav).toBe('bez_checkinu');
     expect(pred?.telefonRezervace).toBe('+420777123456');
     expect(pred?.apartman).toBe('V1');
 
-    const checkin = BLOCK.replace('REZERVACE: 120260530', 'REZERVACE: 100000001').replace(
+    const checkin = BLOCK.replace('REZERVACE: 120260530', 'REZERVACE: 120260101').replace(
       'EMAIL: host@example.com',
       'EMAIL: jana.mala@example.com\nGUEST_NAME: Jana\nGUEST_SURNAME: Malá\nGUEST_PHONE: +420777999888\nDATE: 6.10.2026',
     );
@@ -493,7 +559,7 @@ Original-Message-ID: <x>
     );
     expect(item.status).toBe('sent');
     expect(sendGuestEmail).toHaveBeenCalledOnce();
-    const po = await store.getRezervace('100000001');
+    const po = await store.getRezervace('120260101');
     expect(po?.stav).toBe('odeslano');
     expect(po?.telefon).toBe('+420777999888');
     expect(po?.telefonRezervace).toBe('+420777123456');
@@ -504,7 +570,7 @@ Original-Message-ID: <x>
     const { prazdnaRezervace } = await import('./store');
     const { zapisMajitele } = await import('./rucni-pole');
     const store = tmpStore();
-    const id = '100000009';
+    const id = '120260109';
     const zaklad = zapisMajitele(
       {
         ...prazdnaRezervace(id, '2026-10-14T08:00:00.000Z'),
@@ -549,8 +615,8 @@ Original-Message-ID: <x>
     await processOneMail(
       interni({
         messageId: 'rucni-rez@test',
-        subject: NOVA.replace('100000001', id),
-        text: TELO.replaceAll('100000001', id).replace('777 123 456', '777 555 666'),
+        subject: NOVA.replace('120260101', id),
+        text: TELO.replaceAll('120260101', id).replace('777 123 456', '777 555 666'),
       }),
       store,
     );
@@ -565,7 +631,7 @@ Original-Message-ID: <x>
     const { prazdnaRezervace } = await import('./store');
     const { zapisMajitele } = await import('./rucni-pole');
     const store = tmpStore();
-    const id = '100000010';
+    const id = '120260110';
     const odjezdDelsi = ymdPrahaOffset(25);
     const zaklad = zapisMajitele(
       {
@@ -590,7 +656,7 @@ Original-Message-ID: <x>
       interni({
         messageId: 'modifikace-termin@test',
         subject: `Vivien Apartmens Character and Atmosphere | Modifikace rezervace - #${id}`,
-        text: TELO.replaceAll('100000001', id),
+        text: TELO.replaceAll('120260101', id),
       }),
       store,
     );
@@ -611,7 +677,7 @@ Original-Message-ID: <x>
     const zruseno = await processOneMail(
       interni({
         messageId: 'zrus@test',
-        subject: 'Vivien Apartmens Character and Atmosphere | Zrušení rezervace - #100000001',
+        subject: 'Vivien Apartmens Character and Atmosphere | Zrušení rezervace - #120260101',
       }),
       store,
     );
@@ -621,17 +687,17 @@ Original-Message-ID: <x>
       messageId: 'checkin-zrus@test',
       from: 'noreply@better-hotel.com',
       authenticationResults: 'dkim=pass header.d=better-hotel.com',
-      text: BLOCK.replace('REZERVACE: 120260530', 'REZERVACE: 100000001'),
+      text: BLOCK.replace('REZERVACE: 120260530', 'REZERVACE: 120260101'),
     });
     const item = await processOneMail(checkin, store);
     expect(item.status).toBe('zruseno');
     expect(sendGuestEmail).not.toHaveBeenCalled();
-    expect((await store.getRezervace('100000001'))?.stav).toBe('zruseno');
-    const historiePoPrvnim = (await store.getRezervace('100000001'))?.historie.length || 0;
+    expect((await store.getRezervace('120260101'))?.stav).toBe('zruseno');
+    const historiePoPrvnim = (await store.getRezervace('120260101'))?.historie.length || 0;
 
     const znovu = await processOneMail(checkin, store);
     expect(znovu.status).toBe('already_done');
-    expect((await store.getRezervace('100000001'))?.historie.length).toBe(historiePoPrvnim);
+    expect((await store.getRezervace('120260101'))?.historie.length).toBe(historiePoPrvnim);
   });
 
   it('ruční přidání založí záznam a stejné číslo ho jen doplní', async () => {
@@ -718,7 +784,7 @@ Original-Message-ID: <x>
     );
     expect(item.status).toBe('bez_checkinu');
     expect(sendGuestEmail).not.toHaveBeenCalled();
-    const rec = await store.getRezervace('100000001');
+    const rec = await store.getRezervace('120260101');
     expect(rec?.stitek).toBe('info');
     expect(rec?.jmeno).toBe('Jana Malá');
     expect(rec?.apartman).toBe('V1');

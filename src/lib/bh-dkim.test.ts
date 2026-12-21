@@ -58,17 +58,17 @@ describe('prošlý podpis DKIM', () => {
           uid: 1,
           messageId: 'prosly-podpis@test',
           from: 'Better Hotel <info@better-hotel.com>',
-          subject: 'Vivien Apartmens Character and Atmosphere | Nová rezervace - #100000099',
+          subject: 'Vivien Apartmens Character and Atmosphere | Nová rezervace - #120260199',
           date: new Date(),
           authenticationResults: null,
           dkimBetterHotel: plati,
-          text: ['Číslo', '100000099', 'Příjezd', '20.11.2026', 'Odjezd', '22.11.2026'].join('\n'),
+          text: ['Číslo', '120260199', 'Příjezd', '20.11.2026', 'Odjezd', '22.11.2026'].join('\n'),
           html: '',
         },
         store,
       );
       expect(item.status).toBe('bez_checkinu');
-      expect((await store.getRezervace('100000099'))?.stav).toBe('bez_checkinu');
+      expect((await store.getRezervace('120260199'))?.stav).toBe('bez_checkinu');
     },
     20_000,
   );
