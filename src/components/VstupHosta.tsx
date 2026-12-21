@@ -228,7 +228,7 @@ export function VstupHosta({
     setSouhlas(hodnoty.souhlas);
     setUprava(false);
     setPokus(false);
-  }, [hodnoty.cas, hodnoty.zpusob, hodnoty.telefon, hodnoty.spz, hodnoty.pujcene, hodnoty.souhlas, predvyplneny]);
+  }, [hodnoty.cas, hodnoty.zpusob, hodnoty.telefon, hodnoty.spz, hodnoty.pujcene, hodnoty.souhlas, predvyplneny, vychoziCas]);
 
   const hotovo =
     pruvodceRozbalen({

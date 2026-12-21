@@ -186,7 +186,7 @@ export type VysledekUlozeni =
     }
   | {
       ok: false;
-      duvod: 'token' | 'cas' | 'telefon' | 'spz' | 'zpusob' | 'souhlas' | 'limit' | 'chybi' | 'kanal' | 'cas-neni-volny';
+      duvod: 'token' | 'cas' | 'telefon' | 'spz' | 'zpusob' | 'souhlas' | 'limit' | 'chybi' | 'kanal';
     }
   | {
       ok: false;

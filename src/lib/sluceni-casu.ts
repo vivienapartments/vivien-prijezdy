@@ -25,12 +25,6 @@ function minuty(cas: string): number | null {
   return h * 60 + m;
 }
 
-function casZMinut(m: number): string {
-  const h = Math.floor(m / 60);
-  const min = m % 60;
-  return `${String(h).padStart(2, '0')}:${String(min).padStart(2, '0')}`;
-}
-
 /** V1 až V5 jsou Nádražní. V6 River Dream se počítá zvlášť. */
 export function stejnaAdresaPrijezdu(a: string | null | undefined, b: string | null | undefined): boolean {
   if (!a || !b) return false;
