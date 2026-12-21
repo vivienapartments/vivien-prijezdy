@@ -79,12 +79,12 @@ function html(
 }
 
 describe('průvodce se otevře až po údajích', () => {
-  it('bez kroků je Faktura nad vstupem (kotva #faktura)', () => {
+  it('bez kroků je Faktura pod vstupem (kotva #faktura)', () => {
     const text = html('nic', false);
     expect(text).toContain('id="pv-faktura-hosta"');
     expect(text).toContain('pv-faktura-pred');
     expect(text).toContain('Faktura na firmu');
-    expect(text.indexOf('id="pv-faktura-hosta"')).toBeLessThan(text.indexOf('id="pv-vstup"'));
+    expect(text.indexOf('id="pv-vstup"')).toBeLessThan(text.indexOf('id="pv-faktura-hosta"'));
     expect(text.split('id="pv-faktura-hosta"').length - 1).toBe(1);
   });
 

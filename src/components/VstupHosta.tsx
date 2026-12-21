@@ -25,7 +25,7 @@ import {
   telefonProBranu,
   type ZpusobPrijezdu,
 } from '@/lib/vstup-pruvodce';
-import { casNeniVolny } from '@/lib/sluceni-casu-texty';
+import { casNeniVolny, skupinaDalsi, skupinaDoporucene } from '@/lib/sluceni-casu-texty';
 import * as VT from '@/lib/vstup-texty';
 
 export type VstupHodnoty = {
@@ -54,6 +54,8 @@ type Props = {
   apartman?: string | null;
   /** null = všechny běžné časy. Jinak jen časy, které se ten den nabízejí. */
   casyPrijezdu?: string[] | null;
+  /** Od druhého hosta dvě skupiny. null = seznam jako dnes. */
+  skupinyCasu?: { doporucene: string[]; dalsi: string[] } | null;
 };
 
 function sJednotkou(text: string) {
@@ -120,7 +122,51 @@ function odkazVop(lang: GuideLang, text: string) {
   );
 }
 
-function moznostiCasu(lang: GuideLang, drive: string[], bezne: string[]) {
+function DlazdiceCasu({
+  nadpis,
+  casy,
+  vybrany,
+  disabled,
+  popisek,
+  onVybrat,
+  doporucene = false,
+  siroke = false,
+}: {
+  nadpis: string;
+  casy: string[];
+  vybrany: string;
+  disabled: boolean;
+  popisek: (hodina: string) => string;
+  onVybrat: (hodina: string) => void;
+  doporucene?: boolean;
+  siroke?: boolean;
+}) {
+  if (!casy.length) return null;
+  return (
+    <div className="pv-vstup__skupina">
+      <p className="pv-vstup__skupina-nazev">{nadpis}</p>
+      <div className={`pv-vstup__casy${siroke ? ' pv-vstup__casy--siroke' : ''}`}>
+        {casy.map((hodina) => (
+          <button
+            key={hodina}
+            type="button"
+            className={`pv-vstup__cas${doporucene ? ' pv-vstup__cas--dop' : ''}${vybrany === hodina ? ' pv-vstup__cas--on' : ''}`}
+            disabled={disabled}
+            onClick={() => onVybrat(hodina)}
+          >
+            {popisek(hodina)}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function moznostiSelect(
+  lang: GuideLang,
+  drive: string[],
+  bezne: string[],
+) {
   const pozdni = CASY_VYBERU.filter((h) => priplatekProCas(h));
   return (
     <>
@@ -153,6 +199,60 @@ function moznostiCasu(lang: GuideLang, drive: string[], bezne: string[]) {
         </optgroup>
       ) : null}
     </>
+  );
+}
+
+function dlazdiceCasu(
+  lang: GuideLang,
+  drive: string[],
+  skupiny: { doporucene: string[]; dalsi: string[] },
+  vybrany: string,
+  disabled: boolean,
+  onVybrat: (hodina: string) => void,
+) {
+  const pozdni = CASY_VYBERU.filter((h) => priplatekProCas(h));
+  const tt = (map: Parameters<typeof t>[0]) => t(map, lang);
+  return (
+    <div className="pv-vstup__vyber" id="cenik-prijezd">
+      <DlazdiceCasu
+        nadpis={skupinaDrive(lang)}
+        casy={drive}
+        vybrany={vybrany}
+        disabled={disabled}
+        popisek={optionDrive}
+        onVybrat={onVybrat}
+        siroke
+      />
+      <DlazdiceCasu
+        nadpis={tt(skupinaDoporucene)}
+        casy={skupiny.doporucene}
+        vybrany={vybrany}
+        disabled={disabled}
+        popisek={(hodina) => hodina}
+        onVybrat={onVybrat}
+        doporucene
+      />
+      <DlazdiceCasu
+        nadpis={tt(skupinaDalsi)}
+        casy={skupiny.dalsi}
+        vybrany={vybrany}
+        disabled={disabled}
+        popisek={(hodina) => hodina}
+        onVybrat={onVybrat}
+      />
+      <DlazdiceCasu
+        nadpis={skupinaPozdni(lang)}
+        casy={pozdni}
+        vybrany={vybrany}
+        disabled={disabled}
+        popisek={(hodina) => {
+          const kc = priplatekProCas(hodina);
+          return kc ? `${hodina} · +${kc} Kč` : hodina;
+        }}
+        onVybrat={onVybrat}
+        siroke
+      />
+    </div>
   );
 }
 
@@ -198,14 +298,18 @@ export function VstupHosta({
   stavOdjezdu = null,
   apartman = null,
   casyPrijezdu = null,
+  skupinyCasu = null,
 }: Props) {
   const tt = (map: Parameters<typeof t>[0]) => t(map, lang);
   const ukazPiny = apartman && (APT_IDS as string[]).includes(apartman) ? maPiny(apartman as AptId) : true;
   const [uprava, setUprava] = useState(false);
   const driveSloty = casyDrive(nejdrive);
   const [nabidka, setNabidka] = useState<string[] | null>(casyPrijezdu);
+  const [skupiny, setSkupiny] = useState(skupinyCasu);
   const bezne = nabidka ?? CASY_VYBERU.filter((h) => !priplatekProCas(h));
-  const vychoziCas = hodnoty.cas || (bezne.includes('14:00') ? '14:00' : bezne[0] || '14:00');
+  const vychoziCas =
+    hodnoty.cas ||
+    (skupiny?.doporucene[0] || (bezne.includes('14:00') ? '14:00' : bezne[0] || '14:00'));
   const [cas, setCas] = useState(vychoziCas);
   const [casObsazeny, setCasObsazeny] = useState(false);
   const [zpusob, setZpusob] = useState<ZpusobPrijezdu | null>(hodnoty.zpusob);
@@ -266,12 +370,21 @@ export function VstupHosta({
         }),
       });
       if (!res.ok) {
-        const json = (await res.json().catch(() => null)) as { duvod?: string; casyPrijezdu?: string[] | null } | null;
+        const json = (await res.json().catch(() => null)) as {
+          duvod?: string;
+          casyPrijezdu?: string[] | null;
+          skupinyCasu?: { doporucene: string[]; dalsi: string[] } | null;
+        } | null;
         if (json?.duvod === 'cas-neni-volny') {
           setCasObsazeny(true);
           if (json.casyPrijezdu) {
             setNabidka(json.casyPrijezdu);
             if (!json.casyPrijezdu.includes(cas)) setCas(json.casyPrijezdu[0] || cas);
+          }
+          if (json.skupinyCasu) {
+            setSkupiny(json.skupinyCasu);
+            const volna = [...json.skupinyCasu.doporucene, ...json.skupinyCasu.dalsi];
+            if (!volna.includes(cas)) setCas(json.skupinyCasu.doporucene[0] || volna[0] || cas);
           }
           return;
         }
@@ -383,12 +496,19 @@ export function VstupHosta({
             </li>
           </ol>
           <div className="pv-vstup__pole" id="cas-prijezdu">
-            <label>
-              {tt(VT.vstupCasPopisek)}
-              <select id="cenik-prijezd" value={cas || vychoziCas} onChange={(e) => setCas(e.target.value)} disabled={cteni}>
-                {moznostiCasu(lang, driveSloty, bezne.includes(cas) || !cas ? bezne : [...bezne, cas])}
-              </select>
-            </label>
+            {skupiny ? (
+              <>
+                <p className="pv-vstup__cas-popisek">{tt(VT.vstupCasPopisek)}</p>
+                {dlazdiceCasu(lang, driveSloty, skupiny, cas || vychoziCas, cteni, setCas)}
+              </>
+            ) : (
+              <label>
+                {tt(VT.vstupCasPopisek)}
+                <select id="cenik-prijezd" value={cas || vychoziCas} onChange={(e) => setCas(e.target.value)} disabled={cteni}>
+                  {moznostiSelect(lang, driveSloty, bezne.includes(cas) || !cas ? bezne : [...bezne, cas])}
+                </select>
+              </label>
+            )}
             {jeCasDrive(cas) ? <p className="pv-vstup__stav">{poznamkaDrive(lang)}</p> : null}
             {stavZadosti?.kratce ? <p className="pv-vstup__stav">{stavZadosti.kratce}</p> : null}
             {stavZadosti?.veta ? <p className="pv-vstup__stav">{stavZadosti.veta}</p> : null}
@@ -396,6 +516,7 @@ export function VstupHosta({
             {casObsazeny ? <p className="pv-vstup__chyba">{tt(casNeniVolny)}</p> : null}
           </div>
           <h3>{tt(VT.vstupJak)}</h3>
+          {!zpusob ? <p className="pv-vstup__stav">{tt(VT.vstupChybiZpusob)}</p> : null}
           <div className="pv-hub__choices">
             <button
               type="button"

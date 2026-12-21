@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import { Guide } from '@/components/Guide';
 import { denPraha, posunDen } from '@/lib/brana';
 import { casyDrive } from '@/lib/okno-pobytu';
-import { casyPrijezduProHosta } from '@/lib/sluceni-casu';
+import { casyPrijezduProHosta, skupinyPrijezduProHosta } from '@/lib/sluceni-casu';
 import { parseApt, parseLang } from '@/lib/i18n';
 import { kodyProHosta } from '@/lib/kody-pruvodce';
 import type { GuideSecrets } from '@/lib/secrets';
@@ -28,7 +28,7 @@ export function NahledClient({ secrets, searchParams }: Props) {
   const lang = parseLang(one(searchParams.lang));
   const vikend = one(searchParams.vikend) === '1';
   const accessPin = one(searchParams.pin);
-  const predano = one(searchParams.predano) !== '0';
+  const predano = one(searchParams.sim) === '1' ? false : one(searchParams.predano) !== '0';
   const tvar = one(searchParams.tvar) === 'plny' ? 'plny' : 'dnes';
   const casRaw = one(searchParams.cas);
   const sluc = (one(searchParams.sluc) || '')
@@ -36,24 +36,27 @@ export function NahledClient({ secrets, searchParams }: Props) {
     .map((c) => c.trim())
     .filter((c) => /^([01]\d|2[0-3]):[0-5]\d$/.test(c));
   const prijezdNahled = one(searchParams.prijezd) || denPraha(new Date());
-  const casyNahled = sluc.length
-    ? casyPrijezduProHosta(
-        {
-          rezervace: 'nahled',
-          apartman: apt,
-          prijezd: prijezdNahled,
-          casPrijezdu: casRaw && /^([01]\d|2[0-3]):[0-5]\d$/.test(casRaw) ? casRaw : null,
-          stav: 'odeslano',
-        },
-        sluc.map((cas, i) => ({
-          rezervace: `sluc-${i}`,
-          apartman: apt,
-          prijezd: prijezdNahled,
-          casPrijezdu: cas,
-          stav: 'odeslano',
-        })),
-      )
-    : null;
+  const sim = one(searchParams.sim) === '1';
+  const krokRaw = Number(one(searchParams.krok) || '1');
+  const krok = Number.isInteger(krokRaw) ? Math.min(5, Math.max(1, krokRaw)) : 1;
+  const simHotovo = sim && one(searchParams.hotovo) === '1';
+  const posledni = one(searchParams.posledni);
+  const hostNahled = {
+    rezervace: 'nahled',
+    apartman: apt,
+    prijezd: prijezdNahled,
+    casPrijezdu: casRaw && /^([01]\d|2[0-3]):[0-5]\d$/.test(casRaw) ? casRaw : null,
+    stav: 'odeslano',
+  };
+  const ostatniNahled = sluc.map((cas, i) => ({
+    rezervace: `sluc-${i}`,
+    apartman: apt,
+    prijezd: prijezdNahled,
+    casPrijezdu: cas,
+    stav: 'odeslano',
+  }));
+  const casyNahled = sluc.length ? casyPrijezduProHosta(hostNahled, ostatniNahled) : null;
+  const skupinyNahled = sim && sluc.length ? skupinyPrijezduProHosta(hostNahled, ostatniNahled) : null;
 
   const zpusobRaw = one(searchParams.zpusob);
   const zpusob: ZpusobPrijezdu | null = zpusobRaw === 'auto' || zpusobRaw === 'pesky' ? zpusobRaw : null;
@@ -97,7 +100,17 @@ export function NahledClient({ secrets, searchParams }: Props) {
     params.set('apt', apt);
     params.set('lang', lang);
     params.set('vikend', vikend ? '1' : '0');
-    params.set('predano', predano ? '1' : '0');
+    params.set('predano', sim ? '0' : predano ? '1' : '0');
+    if (sim) {
+      const dalsi = next.cas && /^([01]\d|2[0-3]):[0-5]\d$/.test(next.cas) ? [...sluc, next.cas] : sluc;
+      params.set('sim', '1');
+      if (dalsi.length) params.set('sluc', dalsi.join(','));
+      if (next.cas) params.set('posledni', next.cas);
+      if (krok >= 5) params.set('hotovo', '1');
+      else params.set('krok', String(krok + 1));
+      window.location.assign(`/nahled?${params.toString()}`);
+      return;
+    }
     if (next.cas) params.set('cas', next.cas);
     if (next.zpusob) params.set('zpusob', next.zpusob);
     if (next.telefon) params.set('brana', next.telefon);
@@ -130,10 +143,37 @@ export function NahledClient({ secrets, searchParams }: Props) {
     if (hodnoty.souhlas) params.set('souhlas', '1');
     if (accessPin) params.set('pin', accessPin);
     if (one(searchParams.tvar)) params.set('tvar', one(searchParams.tvar) || '');
+    if (sim) {
+      params.set('sim', '1');
+      params.set('predano', '0');
+      params.set('krok', String(krok));
+      if (sluc.length) params.set('sluc', sluc.join(','));
+      if (simHotovo) params.set('hotovo', '1');
+    }
     router.replace(`/nahled?${params.toString()}`, { scroll: false });
   };
 
+  if (simHotovo) {
+    return (
+      <main style={{ maxWidth: 390, margin: '0 auto', padding: 20, fontFamily: 'sans-serif' }}>
+        <p>Zkouška je hotová. Hosté uložili tyto časy: {sluc.join(', ') || 'žádný'}.</p>
+        <p>
+          <a href={`/nahled?apt=${apt}&lang=${lang}&predano=0&sim=1`}>Začít znovu</a>
+        </p>
+      </main>
+    );
+  }
+
   return (
+    <>
+      {sim ? (
+        <p style={{ maxWidth: 390, margin: '12px auto', padding: '0 16px', fontFamily: 'sans-serif' }}>
+          {posledni && sluc.length
+            ? `Host ${krok - 1} uložil čas ${posledni}. Teď vyplňujete hosta ${krok} z 5. Nahoře jsou doporučené časy.`
+            : `Zkouška příjezdů. Teď vyplňujete hosta ${krok} z 5. Čas vyberete v seznamu.`}
+          {sluc.length ? ` Už uložené časy: ${sluc.join(', ')}.` : ''}
+        </p>
+      ) : null}
     <Guide
       apt={apt}
       lang={lang}
@@ -146,6 +186,7 @@ export function NahledClient({ secrets, searchParams }: Props) {
       rezervace="nahled"
       vstup={vstup}
       onVstup={zapisVstup}
+      skupinyCasu={skupinyNahled}
       showDevBar
       onDevChange={write}
       odjezd={
@@ -230,5 +271,6 @@ export function NahledClient({ secrets, searchParams }: Props) {
                 }
       }
     />
+    </>
   );
 }

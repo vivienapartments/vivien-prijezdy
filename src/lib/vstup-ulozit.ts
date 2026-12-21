@@ -287,13 +287,14 @@ export async function ulozVstupHosta(
       await spalit();
       return { ok: false, duvod: 'cas' };
     }
-    const { casPrijezduNeniVolny, casyPrijezduProHosta, hostSlouceniZ } = await import('./sluceni-casu');
+    const { casPrijezduNeniVolny, casyPrijezduProHosta, hostSlouceniZ, skupinyPrijezduProHosta } = await import('./sluceni-casu');
     const vsichniSlouceni = (await vsechny()).map(hostSlouceniZ);
     if (casPrijezduNeniVolny(hostSlouceniZ(rec), vsichniSlouceni, cas)) {
       return {
         ok: false,
         duvod: 'cas-neni-volny',
         casyPrijezdu: casyPrijezduProHosta(hostSlouceniZ(rec), vsichniSlouceni),
+        skupinyCasu: skupinyPrijezduProHosta(hostSlouceniZ(rec), vsichniSlouceni),
       };
     }
     const zpusob = telo.zpusob === 'auto' || telo.zpusob === 'pesky' ? telo.zpusob : null;
@@ -438,13 +439,14 @@ export async function ulozVstupHosta(
       await spalit();
       return { ok: false, duvod: 'cas' };
     }
-    const { casPrijezduNeniVolny, casyPrijezduProHosta, hostSlouceniZ } = await import('./sluceni-casu');
+    const { casPrijezduNeniVolny, casyPrijezduProHosta, hostSlouceniZ, skupinyPrijezduProHosta } = await import('./sluceni-casu');
     const vsichniSlouceni = (await vsechny()).map(hostSlouceniZ);
     if (casPrijezduNeniVolny(hostSlouceniZ(rec), vsichniSlouceni, cas)) {
       return {
         ok: false,
         duvod: 'cas-neni-volny',
         casyPrijezdu: casyPrijezduProHosta(hostSlouceniZ(rec), vsichniSlouceni),
+        skupinyCasu: skupinyPrijezduProHosta(hostSlouceniZ(rec), vsichniSlouceni),
       };
     }
     const stary = rec.casPrijezdu || 'žádný';

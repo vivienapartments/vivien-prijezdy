@@ -81,9 +81,31 @@ function vMrtveZone(m: number, stredy: number[]): boolean {
 /**
  * Časy 14:00–20:00, které se hostovi nabídnou.
  * null = ten den ještě nikdo čas nevybral, nabídka zůstane jako dnes.
- * Okno jde první, mrtvá zóna se vynechá. Vlastní uložený čas zůstane vždy.
+ * Časy jdou po sobě od 14:00. Mrtvá zóna se vynechá. Vlastní uložený čas zůstane vždy.
  */
 export function casyPrijezduProHosta(ja: HostSlouceni, zaznamy: HostSlouceni[]): string[] | null {
+  const stredy = stredySlouceni(vybraneCasyDne(ja, zaznamy));
+  if (!stredy.length) return null;
+  const bezne = bezneCasyPrijezdu();
+  const nabidka: string[] = [];
+  for (const cas of bezne) {
+    const m = minuty(cas);
+    if (m == null) continue;
+    if (vOkne(m, stredy) || !vMrtveZone(m, stredy)) nabidka.push(cas);
+  }
+  const vlastni = ja.casPrijezdu && bezne.includes(ja.casPrijezdu) ? ja.casPrijezdu : null;
+  if (vlastni && !nabidka.includes(vlastni)) {
+    nabidka.push(vlastni);
+    nabidka.sort();
+  }
+  return nabidka;
+}
+
+/** Stejná nabídka rozdělená jako v náhledu Clauda. null = první host ten den. */
+export function skupinyPrijezduProHosta(
+  ja: HostSlouceni,
+  zaznamy: HostSlouceni[],
+): { doporucene: string[]; dalsi: string[] } | null {
   const stredy = stredySlouceni(vybraneCasyDne(ja, zaznamy));
   if (!stredy.length) return null;
   const bezne = bezneCasyPrijezdu();
@@ -97,7 +119,7 @@ export function casyPrijezduProHosta(ja: HostSlouceni, zaznamy: HostSlouceni[]):
   }
   const vlastni = ja.casPrijezdu && bezne.includes(ja.casPrijezdu) ? ja.casPrijezdu : null;
   if (vlastni && !doporucene.includes(vlastni) && !dalsi.includes(vlastni)) doporucene.push(vlastni);
-  return [...doporucene, ...dalsi];
+  return { doporucene, dalsi };
 }
 
 /** Nový čas v mrtvé zóně server odmítne. Vlastní uložený čas, po 20:00 a dřívější příjezd ne. */

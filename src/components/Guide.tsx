@@ -531,6 +531,8 @@ export type GuideProps = {
   /** Den odjezdu a uložený čas. Rámeček se sám schová mimo okno. */
   odjezd?: { den: string | null; cas: string | null; rucni?: boolean } | null;
   okno?: OknoPohled | null;
+  /** Dvě skupiny časů po první volbě. Když chybí, bere se z okna pobytu. */
+  skupinyCasu?: { doporucene: string[]; dalsi: string[] } | null;
   onVstup?: (next: VstupHodnoty) => void;
   showDevBar?: boolean;
   onDevChange?: (next: { apt: AptId; lang: GuideLang; vikend: boolean; prijezd: Prijezd | null }) => void;
@@ -563,6 +565,7 @@ export function Guide({
   vstup,
   odjezd = null,
   okno = null,
+  skupinyCasu = null,
   onVstup,
   showDevBar = false,
   onDevChange,
@@ -792,7 +795,7 @@ export function Guide({
     return out;
   }, [kreslene, ukazPrani]);
   const kontaktIndex = osa.findIndex((p) => p.kind === 'sekce' && p.s.id === 'kontakt');
-  /** Bez vyplněných kroků není Faktura v ose. Ukázat ji nad vstupem, ať funguje #faktura. */
+  /** Bez vyplněných kroků není Faktura v ose. Ukázat ji pod vstupem, ať funguje #faktura. */
   const fakturaPredKroky = kreslene.length === 0;
 
   const renderFakturaDlazdice = () => (
@@ -990,11 +993,6 @@ export function Guide({
         }) ? (
           <DokladyRamecek lang={lang} narodnost={narodnost} />
         ) : null}
-        {fakturaPredKroky ? (
-          <div id="pv-faktura-hosta" className="pv-faktura-pred" lang={lang}>
-            {renderFakturaDlazdice()}
-          </div>
-        ) : null}
         {odjezdNahore ? (
           <>
             <OdjezdRamecek
@@ -1046,6 +1044,7 @@ export function Guide({
               stavOdjezdu={stavOdjezdu}
               apartman={apt}
               casyPrijezdu={okno?.casyPrijezdu ?? null}
+              skupinyCasu={skupinyCasu ?? okno?.skupinyCasu ?? null}
               onUlozeno={(next) => {
                 if (vstup) onVstup?.(next);
                 else setLokalne(next);
@@ -1077,6 +1076,7 @@ export function Guide({
               stavOdjezdu={stavOdjezdu}
               apartman={apt}
               casyPrijezdu={okno?.casyPrijezdu ?? null}
+              skupinyCasu={skupinyCasu ?? okno?.skupinyCasu ?? null}
               onUlozeno={(next) => {
                 if (vstup) onVstup?.(next);
                 else setLokalne(next);
@@ -1096,6 +1096,12 @@ export function Guide({
             ) : null}
           </>
         )}
+
+        {fakturaPredKroky ? (
+          <div id="pv-faktura-hosta" className="pv-faktura-pred" lang={lang}>
+            {renderFakturaDlazdice()}
+          </div>
+        ) : null}
 
         {zpravyLokal.length > 0 ? (
           <ZpravyOdNas zpravy={zpravyLokal} onPrecteno={prectiZpravuOdNas} lang={lang} />

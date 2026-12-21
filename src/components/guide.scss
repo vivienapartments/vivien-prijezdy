@@ -1541,6 +1541,71 @@ a.pv-phone.pv-phone--zari:focus-visible {
   }
 }
 
+.pv-vstup__cas-popisek {
+  margin: 0;
+  font-weight: 650;
+}
+
+.pv-vstup__vyber {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.pv-vstup__skupina-nazev {
+  margin: 0 0 0.35rem;
+  color: #8a6a2f;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.pv-vstup__casy {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+
+.pv-vstup__casy--siroke {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.pv-vstup__cas {
+  width: 100%;
+  min-height: 2.35rem;
+  margin: 0;
+  padding: 0.4rem 0.3rem;
+  border: 1px solid #8d3a32;
+  border-radius: 8px;
+  background: #fff;
+  color: #1c1210;
+  font: inherit;
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.pv-vstup__cas--dop {
+  border-color: #8a6a2f;
+}
+
+.pv-vstup__cas--on {
+  border-color: #1c1210;
+  background: #c9a84c;
+  color: #1c1210;
+  font-weight: 700;
+}
+
+.pv-vstup .pv-hub__choice--on {
+  border-color: #1c1210;
+  background: #c9a84c;
+}
+
+.pv-vstup .pv-hub__choice--on .pv-hub__choice-title {
+  color: #1c1210;
+}
+
 .pv-vstup__ulozit {
   align-self: flex-start;
   margin-top: 0.2rem;

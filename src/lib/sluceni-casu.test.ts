@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createToken } from './token';
 import { FileProcessStore, prazdnaRezervace, type RezervaceRecord } from './store';
-import { casPrijezduNeniVolny, casyPrijezduProHosta, type HostSlouceni } from './sluceni-casu';
+import { casPrijezduNeniVolny, casyPrijezduProHosta, skupinyPrijezduProHosta, type HostSlouceni } from './sluceni-casu';
 import { ulozVstupHosta } from './vstup-ulozit';
 import fs from 'fs';
 import os from 'os';
@@ -37,23 +37,29 @@ describe('slouceni casu prijezdu', () => {
 
   it('bez vybraneho casu necha nabidku jako dnes', () => {
     expect(casyPrijezduProHosta(ja, [ja, host({ rezervace: 'b' })])).toBeNull();
+    expect(skupinyPrijezduProHosta(ja, [ja, host({ rezervace: 'b' })])).toBeNull();
   });
 
-  it('vybrano 17:00 a 19:00 schova mrtve zony a okno da prvni', () => {
+  it('od druheho hosta rozdeli doporucene a dalsi casy', () => {
+    const skupiny = skupinyPrijezduProHosta(ja, [ja, host({ rezervace: 'a', casPrijezdu: '17:00' })]);
+    expect(skupiny?.doporucene).toEqual(['16:45', '17:00', '17:15']);
+    expect(skupiny?.dalsi).toEqual([...rozsah('14:00', '15:15'), ...rozsah('18:45', '20:00')]);
+  });
+
+  it('vybrano 17:00 a 19:00 schova mrtve zony a necha poradi od 14:00', () => {
     const nabidka = casyPrijezduProHosta(ja, [
       ja,
       host({ rezervace: 'a', casPrijezdu: '17:00' }),
       host({ rezervace: 'b', apartman: 'V2', casPrijezdu: '19:00' }),
     ]);
-    expect(nabidka?.slice(0, 6)).toEqual(['16:45', '17:00', '17:15', '18:45', '19:00', '19:15']);
     expect(nabidka).toEqual([
+      ...rozsah('14:00', '15:15'),
       '16:45',
       '17:00',
       '17:15',
       '18:45',
       '19:00',
       '19:15',
-      ...rozsah('14:00', '15:15'),
     ]);
     for (const cas of [...rozsah('15:30', '16:30'), ...rozsah('17:30', '18:30'), ...rozsah('19:30', '20:00')]) {
       expect(nabidka).not.toContain(cas);
@@ -66,7 +72,10 @@ describe('slouceni casu prijezdu', () => {
       host({ rezervace: 'a', casPrijezdu: '17:00' }),
       host({ rezervace: 'b', casPrijezdu: '17:15' }),
     ]);
-    expect(nabidka?.slice(0, 3)).toEqual(['16:45', '17:00', '17:15']);
+    expect(nabidka).toContain('16:45');
+    expect(nabidka).toContain('17:00');
+    expect(nabidka).toContain('17:15');
+    expect(nabidka?.[0]).toBe('14:00');
     expect(nabidka).toContain('18:45');
     expect(nabidka).not.toContain('17:30');
   });
@@ -94,13 +103,20 @@ describe('slouceni casu prijezdu', () => {
 
   it('rucni cas majitele se pocita', () => {
     const nabidka = casyPrijezduProHosta(ja, [ja, host({ rezervace: 'r', casPrijezdu: '17:00' })]);
-    expect(nabidka?.slice(0, 3)).toEqual(['16:45', '17:00', '17:15']);
+    expect(nabidka).toEqual([
+      ...rozsah('14:00', '15:15'),
+      '16:45',
+      '17:00',
+      '17:15',
+      ...rozsah('18:45', '20:00'),
+    ]);
   });
 
   it('vlastni ulozeny cas zustane ve vyberu', () => {
     const sam = host({ rezervace: 'ja', casPrijezdu: '16:00' });
     const nabidka = casyPrijezduProHosta(sam, [sam, host({ rezervace: 'a', casPrijezdu: '17:00' })]);
     expect(nabidka).toContain('16:00');
+    expect(nabidka).toEqual([...(nabidka || [])].sort());
   });
 
   it('soubeh odmitne cas v mrtve zone a pusti dalsi i 20:30', async () => {

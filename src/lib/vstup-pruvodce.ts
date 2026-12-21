@@ -197,4 +197,5 @@ export type VysledekUlozeni =
       ok: false;
       duvod: 'cas-neni-volny';
       casyPrijezdu: string[] | null;
+      skupinyCasu: { doporucene: string[]; dalsi: string[] } | null;
     };

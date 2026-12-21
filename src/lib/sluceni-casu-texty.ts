@@ -17,3 +17,38 @@ export const casNeniVolny: LText = {
   da: 'Dette tidspunkt er ikke længere ledigt. Vælg venligst et andet fra listen.',
   fi: 'Tämä aika ei ole enää vapaana. Valitkaa toinen aika listasta.',
 };
+
+/** Přesně z SLUCOVANI-CASU-TEXTY.json. */
+export const skupinaDoporucene: LText = {
+  cs: 'Doporučené časy',
+  en: 'Recommended times',
+  de: 'Empfohlene Zeiten',
+  pl: 'Polecane godziny',
+  uk: 'Рекомендований час',
+  'zh-Hant': '建議時間',
+  es: 'Horas recomendadas',
+  fr: 'Heures recommandées',
+  it: 'Orari consigliati',
+  pt: 'Horas recomendadas',
+  sv: 'Rekommenderade tider',
+  hu: 'Ajánlott időpontok',
+  da: 'Anbefalede tidspunkter',
+  fi: 'Suositellut ajat',
+};
+
+export const skupinaDalsi: LText = {
+  cs: 'Další časy',
+  en: 'Other times',
+  de: 'Weitere Zeiten',
+  pl: 'Inne godziny',
+  uk: 'Інший час',
+  'zh-Hant': '其他時間',
+  es: 'Otras horas',
+  fr: 'Autres heures',
+  it: 'Altri orari',
+  pt: 'Outras horas',
+  sv: 'Andra tider',
+  hu: 'További időpontok',
+  da: 'Andre tidspunkter',
+  fi: 'Muut ajat',
+};
