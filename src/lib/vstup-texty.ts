@@ -7,20 +7,20 @@ const dokonce = casZMinut(PRIPLATEK_DO);
 const kc = String(PRIPLATEK_KC);
 
 export const vstupNadpis: LText = {
-  cs: 'Kdy se u domu potkáme?',
-  en: 'When shall we meet at the house?',
-  de: 'Wann treffen wir uns am Haus?',
-  pl: 'Kiedy spotkamy się przy domu?',
-  uk: 'Коли ми зустрінемося біля будинку?',
-  'zh-Hant': '我們幾點在門口見面？',
-  sv: 'När ses vi vid huset?',
-  es: '¿A qué hora nos vemos en la casa?',
-  hu: 'Mikor találkozunk a háznál?',
-  da: 'Hvornår mødes vi ved huset?',
-  fi: 'Milloin tapaamme talolla?',
-  fr: 'À quelle heure nous retrouvons-nous à la maison ?',
-  it: 'A che ora ci vediamo alla casa?',
-  pt: 'A que horas nos encontramos na casa?',
+  cs: 'Bez času setkání u domu se neubytujete',
+  en: 'Without a meeting time at the house you cannot check in',
+  de: 'Ohne Zeit für das Treffen am Haus können Sie nicht einchecken',
+  pl: 'Bez godziny spotkania przy domu nie zameldujecie się',
+  uk: 'Без часу зустрічі біля будинку ви не заселитеся',
+  'zh-Hant': '沒有約好在門口見面的時間就無法入住',
+  sv: 'Utan en tid då vi ses vid huset kan ni inte checka in',
+  es: 'Sin hora de encuentro en la casa no se alojan',
+  hu: 'A háznál való találkozás ideje nélkül nem tudnak bejelentkezni',
+  da: 'Uden et tidspunkt for mødet ved huset kan I ikke checke ind',
+  fi: 'Ilman tapaamisaikaa talolla ette voi majoittua',
+  fr: 'Sans heure de rendez-vous à la maison, pas d’enregistrement',
+  it: 'Senza orario dell’incontro alla casa non potete fare il check-in',
+  pt: 'Sem a hora do encontro na casa não é possível fazer o check-in',
 };
 
 export const vstupUvod: LText = {

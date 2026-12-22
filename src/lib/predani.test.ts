@@ -76,7 +76,7 @@ describe('kódy až po předání', () => {
         kody: null,
       }),
     );
-    expect(html).toContain('Kdy se u domu potkáme?');
+    expect(html).toContain('Bez času setkání u domu se neubytujete');
     expect(html).toContain('Tady budou vaše PINy.');
     expect(html).not.toContain('Další kroky se ukážou');
     expect(html).not.toContain('Napište nám, v kolik dorazíte');
