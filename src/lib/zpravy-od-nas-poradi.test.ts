@@ -44,12 +44,12 @@ function html(zpravy: ZpravaOdNasData[]): string {
 describe('přečtené zprávy od nás', () => {
   it('jsou až pod kroky průvodce', () => {
     const stranka = html([
-      zprava('cas', 'Zpráva k času příjezdu', false),
+      zprava('cas', 'Zpráva k času setkání', false),
       zprava('shrnuti', 'Shrnutí po vyplnění', false),
       zprava('odjezd', 'Zpráva k času odjezdu', false),
     ]);
     const kroky = stranka.indexOf('Kroky průvodce');
-    const cas = stranka.indexOf('Zpráva k času příjezdu');
+    const cas = stranka.indexOf('Zpráva k času setkání');
     const shrnuti = stranka.indexOf('Shrnutí po vyplnění');
     const odjezd = stranka.indexOf('Zpráva k času odjezdu');
     expect(kroky).toBeGreaterThan(-1);
@@ -68,7 +68,7 @@ describe('přečtené zprávy od nás', () => {
   });
 
   it('nepřečtená zpráva ještě není dole ve sbaleném boxu', () => {
-    const stranka = html([zprava('cas', 'Zpráva k času příjezdu', true)]);
+    const stranka = html([zprava('cas', 'Zpráva k času setkání', true)]);
     expect(stranka).not.toContain('pv-zprava-box');
     expect(stranka).not.toContain('pv-zpravy-dole');
   });

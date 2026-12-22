@@ -145,9 +145,9 @@ export function textEmailuZavad(lang: GuideLang | null | undefined, text: string
     da: `Hej, ved overdragelsen af lejligheden noterede vi:\n\n${zavady}\n\n${skryta}\n\nBekræft gerne med knappen nedenfor.`,
     fi: `Hyvää päivää, asunnon luovutuksessa kirjasimme:
 
-\${zavady}
+${zavady}
 
-\${skryta}
+${skryta}
 
 Vahvistakaa alla olevalla painikkeella.`,
   };

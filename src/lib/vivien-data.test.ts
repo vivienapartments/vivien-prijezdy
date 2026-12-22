@@ -271,7 +271,7 @@ KONEC`,
   });
 
   it('španělský průvodce není anglický text', () => {
-    expect(t(casPrijezduNadpis, 'es')).toBe('Díganos a qué hora llegan');
+    expect(t(casPrijezduNadpis, 'es')).toBe('Díganos a qué hora nos vemos');
     expect(t(kodyCekaji, 'es')).not.toBe(t(kodyCekaji, 'en'));
   });
 

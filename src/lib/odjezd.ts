@@ -281,7 +281,7 @@ function vetaDluhu(lang: GuideLang, polozky: PolozkaDluhu[]): string {
     sv: `När vi tar över lägenheten gör vi upp de återstående ${castka(soucet, j)} (${vnitrni}).`,
     hu: `A lakás átvételekor rendezzük a fennmaradó ${castka(soucet, j)} összeget (${vnitrni}).`,
     da: `Når vi overtager lejligheden, afregner vi det resterende beløb ${castka(soucet, j)} (${vnitrni}).`,
-    fi: `Asunnon luovutuksessa maksetaan vielä \${castka(soucet, j)} (\${vnitrni}).`,
+    fi: `Asunnon luovutuksessa maksetaan vielä ${castka(soucet, j)} (${vnitrni}).`,
   };
   return sablony[j];
 }

@@ -54,20 +54,20 @@ export const ZPRAVA_CAS_TEXT: LText = {
 };
 
 export const ZPRAVA_CAS_SBALENA: LText = {
-  cs: 'Zpráva k času příjezdu',
-  en: 'Message about arrival time',
-  de: 'Nachricht zur Ankunftszeit',
-  pl: 'Wiadomość o godzinie przyjazdu',
-  uk: 'Повідомлення про час приїзду',
-  'zh-Hant': '抵達時間訊息',
-  sv: 'Meddelande om ankomsttid',
-  es: 'Mensaje sobre la hora de llegada',
-  fr: 'Message sur l’heure d’arrivée',
-  it: 'Messaggio sull’orario di arrivo',
-  pt: 'Mensagem sobre a hora de chegada',
-  hu: 'Üzenet az érkezés idejéről',
-  da: 'Besked om ankomsttid',
-  fi: 'Viesti saapumisajasta',
+  cs: "Zpráva k času setkání",
+  en: "Message about the meeting time",
+  de: "Nachricht zur Zeit des Treffens",
+  pl: "Wiadomość o godzinie spotkania",
+  uk: "Повідомлення про час зустрічі",
+  'zh-Hant': "見面時間訊息",
+  sv: "Meddelande om tiden då vi ses",
+  es: "Mensaje sobre la hora del encuentro",
+  fr: "Message sur l’heure du rendez-vous",
+  it: "Messaggio sull’orario dell’incontro",
+  pt: "Mensagem sobre a hora do encontro",
+  hu: "Üzenet a találkozás idejéről",
+  da: "Besked om tidspunktet for mødet",
+  fi: "Viesti tapaamisajasta",
 };
 
 export const ZPRAVA_BRANA_NADPIS: LText = {
