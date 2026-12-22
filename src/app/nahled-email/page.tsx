@@ -7,7 +7,14 @@ import { textSouhrnu, zpravaOdjezdu } from '@/lib/odjezd';
 import { sestavDnesek, textRano, textZmenyPoradi, type HostDne } from '@/lib/dnesek';
 import { textCasNeznamy, textHodinuPred } from '@/lib/prijezd-upozorneni';
 import { GUIDE_LANGS, type AptId, type GuideLang } from '@/lib/types';
-import { zpravaNedojezdu } from '@/lib/whatsapp-zprava';
+import {
+  textNeotevrel,
+  zpravaDneNerozbalen,
+  zpravaHostovi,
+  zpravaNedojezdu,
+  zpravaNerozbalen,
+  zpravaPruvodce3,
+} from '@/lib/whatsapp-zprava';
 import { NahledEmail } from './NahledEmail';
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
@@ -142,6 +149,36 @@ export default async function NahledEmailPage({ searchParams }: Props) {
           <p style={{ margin: '0 0 0.25rem', fontSize: '0.78rem' }}>VIVIEN</p>
           <p style={{ margin: 0, lineHeight: 1.4 }}>{souhrn}</p>
         </article>
+      </main>
+    );
+  }
+  if (druh === 'zpravy') {
+    const langRaw = jeden(q.lang) || 'cs';
+    const lang: GuideLang = GUIDE_LANGS.includes(langRaw as GuideLang) ? (langRaw as GuideLang) : 'cs';
+    const aptRaw = jeden(q.apt) || 'V1';
+    const apt: AptId = aptRaw === 'V2' || aptRaw === 'V3' || aptRaw === 'V4' || aptRaw === 'V5' || aptRaw === 'V6' ? aptRaw : 'V1';
+    const odkaz = 'https://pruvodce.example/host';
+    const bloky = [
+      { nazev: 'Neotevřel průvodce', text: zpravaHostovi(lang, odkaz, 1, apt) },
+      { nazev: 'Průvodce · 1. stupeň', text: zpravaNerozbalen(lang, ['cas', 'zpusob', 'pravidla'], odkaz, apt) },
+      { nazev: 'Průvodce · 2. stupeň', text: zpravaDneNerozbalen(lang, ['cas', 'zpusob', 'pravidla'], odkaz, apt) },
+      { nazev: 'Průvodce · 3. stupeň', text: zpravaPruvodce3(lang, odkaz, apt) },
+      { nazev: 'NEOTEVREL', text: textNeotevrel(lang, apt) },
+    ];
+    return (
+      <main style={{ minHeight: '100vh', margin: 0, padding: '1.2rem', background: '#1c1712', color: '#f5efe3', fontFamily: 'Georgia, serif' }}>
+        <p style={{ margin: '0 0 1rem' }}>
+          {apt} · {lang}
+        </p>
+        {bloky.map((blok) => (
+          <article
+            key={blok.nazev}
+            style={{ maxWidth: '36rem', marginBottom: '0.9rem', padding: '1rem 1.1rem', borderRadius: '14px', background: '#f6f1e8', color: '#1c1712' }}
+          >
+            <p style={{ margin: '0 0 0.6rem', color: '#6b5b45', fontSize: '0.9rem' }}>{blok.nazev}</p>
+            <p style={{ margin: 0, whiteSpace: 'pre-wrap', lineHeight: 1.45 }}>{blok.text}</p>
+          </article>
+        ))}
       </main>
     );
   }

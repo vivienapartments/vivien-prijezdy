@@ -1,3 +1,4 @@
+import apartmanyJson from '@/data/apartmany.json';
 import { posunDen } from './brana';
 import { odkazPripraveno, textPripraveno } from './okno-pobytu';
 import { ukazatDotazOdjezdu, zpravaOdjezdu, type PolozkaDluhu } from './odjezd';
@@ -34,6 +35,10 @@ import {
   ZPRAVA_PRUVODCE_1,
   ZPRAVA_PRUVODCE_2,
   ZPRAVA_PRUVODCE_3,
+  ZPRAVA_PRUVODCE_1_V6,
+  ZPRAVA_PRUVODCE_2_V6,
+  ZPRAVA_PRUVODCE_3_V6,
+  NEOTEVREL_V6,
   ZPRAVA_PRUVODCE_EMAIL,
   ZPRAVA_PRUVODCE_EMAIL_BEZ,
 } from './zpravy-stupne';
@@ -554,6 +559,21 @@ const PRUVODCE_STUPEN: Record<1 | 2 | 3, Record<GuideLang, string>> = {
   3: ZPRAVA_PRUVODCE_3,
 };
 
+const PRUVODCE_STUPEN_V6: Record<1 | 2 | 3, Record<GuideLang, string>> = {
+  1: ZPRAVA_PRUVODCE_1_V6,
+  2: ZPRAVA_PRUVODCE_2_V6,
+  3: ZPRAVA_PRUVODCE_3_V6,
+};
+
+type AptPiny = { id: string; piny?: boolean };
+
+/** Stejně jako e-mail: byt bez PINů má `piny === false`. Bez apartmánu zůstanou texty V1–V5. */
+function bytBezPinu(apartman?: string | null): boolean {
+  if (!apartman) return false;
+  const row = (apartmanyJson as { apartmany: AptPiny[] }).apartmany.find((a) => a.id === apartman);
+  return row?.piny === false;
+}
+
 const BRANA_STUPEN: Record<1 | 2 | 3, Record<GuideLang, string>> = {
   1: ZPRAVA_BRANA_1,
   2: ZPRAVA_BRANA_2,
@@ -578,13 +598,20 @@ function vetaCheckinu(lang: GuideLang | null, zdroj: string | null | undefined, 
   return `${uvod} ${textHosta(CHECKIN_CHVILKA, lang)}\n\n${odkaz}\n\n${konec}`;
 }
 
-export function textPruvodceStupne(lang: GuideLang | null, stupen: 1 | 2 | 3): string {
-  return textHosta(PRUVODCE_STUPEN[stupen], lang);
+export function textPruvodceStupne(lang: GuideLang | null, stupen: 1 | 2 | 3, apartman?: string | null): string {
+  const tabulka = bytBezPinu(apartman) ? PRUVODCE_STUPEN_V6[stupen] : PRUVODCE_STUPEN[stupen];
+  return textHosta(tabulka, lang);
 }
 
 /** Neotevřel průvodce = 1. stupeň (pevný text). */
-export function textZpravy(lang: GuideLang | null): string {
-  return textPruvodceStupne(lang, 1);
+export function textZpravy(lang: GuideLang | null, apartman?: string | null): string {
+  return textPruvodceStupne(lang, 1, apartman);
+}
+
+/** Starší tabulka NEOTEVREL. Byt bez PINů bere NEOTEVREL_V6. */
+export function textNeotevrel(lang: GuideLang | null, apartman?: string | null): string {
+  if (bytBezPinu(apartman)) return textHosta(NEOTEVREL_V6, lang);
+  return textVJazyce(NEOTEVREL, lang);
 }
 
 export function textCheckinu(
@@ -603,20 +630,20 @@ export function textCheckinu(
   return nahradCheckinOdkaz(sablona, lang, url || null);
 }
 
-export function textNerozbalen(lang: GuideLang | null, _chybi?: ChybejiciKrok[]): string {
-  return textPruvodceStupne(lang, 1);
+export function textNerozbalen(lang: GuideLang | null, _chybi?: ChybejiciKrok[], apartman?: string | null): string {
+  return textPruvodceStupne(lang, 1, apartman);
 }
 
 export function textBrany(lang: GuideLang | null, stupen: 1 | 2 | 3 = 1): string {
   return textHosta(BRANA_STUPEN[stupen], lang);
 }
 
-export function textDneNerozbalen(lang: GuideLang | null, _chybi?: ChybejiciKrok[]): string {
-  return textPruvodceStupne(lang, 2);
+export function textDneNerozbalen(lang: GuideLang | null, _chybi?: ChybejiciKrok[], apartman?: string | null): string {
+  return textPruvodceStupne(lang, 2, apartman);
 }
 
-export function textPruvodce3(lang: GuideLang | null): string {
-  return textPruvodceStupne(lang, 3);
+export function textPruvodce3(lang: GuideLang | null, apartman?: string | null): string {
+  return textPruvodceStupne(lang, 3, apartman);
 }
 
 export function textUpominky(lang: GuideLang | null, chybi: ChybejiciKrok[]): string {
@@ -650,9 +677,14 @@ export function zpravaCheckinNedojezdu(lang: GuideLang | null, url?: string | nu
   return sestav(text, null, lang, 'checkinNedojezd');
 }
 
-export function zpravaHostovi(lang: GuideLang | null, odkaz: string | null, stupen: 1 | 2 | 3 = 1): string {
+export function zpravaHostovi(
+  lang: GuideLang | null,
+  odkaz: string | null,
+  stupen: 1 | 2 | 3 = 1,
+  apartman?: string | null,
+): string {
   const druh = stupen === 3 ? 'pruvodce3' : stupen === 2 ? 'denNerozbalen' : 'neotevrel';
-  return sestav(textPruvodceStupne(lang, stupen), odkaz, lang, druh);
+  return sestav(textPruvodceStupne(lang, stupen, apartman), odkaz, lang, druh);
 }
 
 /** Varianta B po odeslání e-mailu. `{jméno}` = křestní. */
@@ -668,8 +700,13 @@ export function zpravaPruvodceEmail(
   return sestav(text, odkaz, lang, 'pruvodceEmail');
 }
 
-export function zpravaNerozbalen(lang: GuideLang | null, _chybi: ChybejiciKrok[], odkaz: string | null): string {
-  return sestav(textPruvodceStupne(lang, 1), odkaz, lang, 'nerozbalen');
+export function zpravaNerozbalen(
+  lang: GuideLang | null,
+  _chybi: ChybejiciKrok[],
+  odkaz: string | null,
+  apartman?: string | null,
+): string {
+  return sestav(textPruvodceStupne(lang, 1, apartman), odkaz, lang, 'nerozbalen');
 }
 
 export function zpravaBrany(lang: GuideLang | null, stupen: 1 | 2 | 3 = 1): string {
@@ -677,12 +714,17 @@ export function zpravaBrany(lang: GuideLang | null, stupen: 1 | 2 | 3 = 1): stri
   return sestav(textBrany(lang, stupen), null, lang, druh);
 }
 
-export function zpravaDneNerozbalen(lang: GuideLang | null, _chybi: ChybejiciKrok[], odkaz: string | null): string {
-  return sestav(textPruvodceStupne(lang, 2), odkaz, lang, 'denNerozbalen');
+export function zpravaDneNerozbalen(
+  lang: GuideLang | null,
+  _chybi: ChybejiciKrok[],
+  odkaz: string | null,
+  apartman?: string | null,
+): string {
+  return sestav(textPruvodceStupne(lang, 2, apartman), odkaz, lang, 'denNerozbalen');
 }
 
-export function zpravaPruvodce3(lang: GuideLang | null, odkaz: string | null): string {
-  return sestav(textPruvodceStupne(lang, 3), odkaz, lang, 'pruvodce3');
+export function zpravaPruvodce3(lang: GuideLang | null, odkaz: string | null, apartman?: string | null): string {
+  return sestav(textPruvodceStupne(lang, 3, apartman), odkaz, lang, 'pruvodce3');
 }
 
 export function zpravaDneSCasem(lang: GuideLang | null, cas: string | null, odkaz: string | null): string {
@@ -851,11 +893,11 @@ export function zpravyMenu(opts: {
     checkin2: zpravaCheckinu(opts.lang, opts.zdroj, opts.checkinUrl, 2),
     checkin3: zpravaCheckinu(opts.lang, opts.zdroj, opts.checkinUrl, 3),
     checkinNedojezd: zpravaCheckinNedojezdu(opts.lang, opts.checkinUrl),
-    neotevrel: zpravaHostovi(opts.lang, opts.pruvodce, 1),
+    neotevrel: zpravaHostovi(opts.lang, opts.pruvodce, 1, opts.apartman),
     pruvodceEmail: zpravaPruvodceEmail(opts.lang, opts.pruvodce, opts.krestni),
-    nerozbalen: zpravaNerozbalen(opts.lang, chybi, opts.pruvodce),
-    denNerozbalen: zpravaDneNerozbalen(opts.lang, chybi, opts.pruvodce),
-    pruvodce3: zpravaPruvodce3(opts.lang, opts.pruvodce),
+    nerozbalen: zpravaNerozbalen(opts.lang, chybi, opts.pruvodce, opts.apartman),
+    denNerozbalen: zpravaDneNerozbalen(opts.lang, chybi, opts.pruvodce, opts.apartman),
+    pruvodce3: zpravaPruvodce3(opts.lang, opts.pruvodce, opts.apartman),
     denCas: zpravaDneSCasem(opts.lang, opts.casPrijezdu, opts.pruvodce),
     doklady: zpravaDokladu(opts.lang, opts.narodnost),
     brana: zpravaBrany(opts.lang, 1),
