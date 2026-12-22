@@ -33,7 +33,7 @@ function pocetNoci(rec: Pick<RezervaceRecord, 'noci' | 'prijezd' | 'odjezd'>): n
 export function textNoveRezervaceV6(
   rec: Pick<RezervaceRecord, 'prijezd' | 'odjezd' | 'noci' | 'osob' | 'zdroj'>,
 ): string {
-  const radky = ['River Dream má novou rezervaci.'];
+  const radky = ['River Dream má novou rezervaci!'];
   const termin =
     rec.prijezd && rec.odjezd ? formatRozsahPoptavky(rec.prijezd, rec.odjezd, 'cs') : null;
   const noci = pocetNoci(rec);
@@ -53,19 +53,27 @@ export function htmlTucne(text: string): string {
   return `<b>${bezpecne}</b>`;
 }
 
-/** Jen první založení karty V6. Staré karty a ostatní apartmány nic neposílají. */
+const KOD_V6_NOVA = 'v6-nova';
+
+/** Nová karta V6, nebo karta která se teprve stala V6. Jednou. Ostatní apartmány nic neposílají. */
 export async function upozorniNovouRezervaciV6(
   store: ProcessStore,
   prev: RezervaceRecord | null,
   rec: RezervaceRecord,
 ): Promise<void> {
-  if (prev) return;
   if (rec.apartman !== 'V6' || rec.stav === 'zruseno') return;
-  const text = textNoveRezervaceV6(rec);
+  if (prev?.apartman === 'V6') return;
+  const aktualni = (await store.getRezervace(rec.rezervace)) || rec;
+  if (aktualni.upozorneneKody.includes(KOD_V6_NOVA)) return;
+  const text = textNoveRezervaceV6(aktualni);
   try {
-    await upozorniMajitele(store, text, `/prehled#${rec.rezervace}`, {
+    await upozorniMajitele(store, text, `/prehled#${aktualni.rezervace}`, {
       telegram: 'automat',
       telegramHtml: htmlTucne(text),
+    });
+    await store.setRezervace(aktualni.rezervace, {
+      ...aktualni,
+      upozorneneKody: [...aktualni.upozorneneKody, KOD_V6_NOVA],
     });
   } catch (err) {
     console.error('v6: nova rezervace', err instanceof Error ? err.message : err);

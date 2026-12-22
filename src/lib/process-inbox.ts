@@ -48,11 +48,11 @@ import { upozorniNovouRezervaciV6 } from './v6-nova-rezervace';
 import { inspectVivienMail, type MailInspection } from './vivien-data';
 
 async function zkusDoporuceniPoNove(store: ProcessStore, prev: RezervaceRecord | null, id: string): Promise<void> {
-  if (prev) return;
   try {
     const rec = await store.getRezervace(id);
     if (!rec) return;
     await upozorniNovouRezervaciV6(store, prev, rec);
+    if (prev) return;
     const { telegram } = await poNoveRezervaci(store, rec);
     if (telegram) await upozorniMajitele(store, telegram, '/prehled', { telegram: 'zadost' });
   } catch (err) {

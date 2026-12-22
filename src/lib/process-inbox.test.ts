@@ -520,8 +520,8 @@ Original-Message-ID: <x>
     expect(zalozeno.status).toBe('bez_checkinu');
     const rec = await store.getRezervace('120260101');
     expect(rec?.apartman).toBe('V6');
-    const ocekavany = `River Dream má novou rezervaci.\n${formatRozsahPoptavky(PRIJEZD2_YMD, ODJEZD2_YMD, 'cs')}, 2 noci, 2 osoby.\nBooking.`;
-    const v6 = upozorniMajitele.mock.calls.filter((c) => String(c[1]).startsWith('River Dream má novou rezervaci.'));
+    const ocekavany = `River Dream má novou rezervaci!\n${formatRozsahPoptavky(PRIJEZD2_YMD, ODJEZD2_YMD, 'cs')}, 2 noci, 2 osoby.\nBooking.`;
+    const v6 = upozorniMajitele.mock.calls.filter((c) => String(c[1]).startsWith('River Dream má novou rezervaci!'));
     expect(v6).toHaveLength(1);
     expect(v6[0][1]).toBe(ocekavany);
     expect(v6[0][3]).toMatchObject({ telegram: 'automat', telegramHtml: `<b>${ocekavany}</b>` });
@@ -529,7 +529,7 @@ Original-Message-ID: <x>
     upozorniMajitele.mockClear();
     await processOneMail(interni({ messageId: 'nova-v6-znovu@test', text: telo }), store);
     expect(
-      upozorniMajitele.mock.calls.some((c) => String(c[1]).startsWith('River Dream má novou rezervaci.')),
+      upozorniMajitele.mock.calls.some((c) => String(c[1]).startsWith('River Dream má novou rezervaci!')),
     ).toBe(false);
   });
 

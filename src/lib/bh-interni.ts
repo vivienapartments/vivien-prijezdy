@@ -2,7 +2,7 @@ import { nightsBetween, parseCzechDate } from './dates';
 import { parsujCenuBh, type MenaFaktury } from './faktura-doklad';
 import { normalizujTelefon } from './telefon';
 import type { AptId } from './types';
-import { aptFromCzechName } from './vivien-data';
+import { aptZTextu } from './vivien-data';
 import { zdrojZAgentury as zdrojZAgenturySdilene } from './zdroj-rezervace';
 
 export type InterniDruh = 'nova' | 'zmena' | 'zruseni';
@@ -166,7 +166,7 @@ function pokoj(lines: string[]): { apartman: AptId | null; osob: number | null }
     if (!m) continue;
     const osob = Number(m[2]);
     const name = m[1].replace(/\s*\[stornováno\]\s*/gi, '').trim();
-    const apartman = aptFromCzechName(name) || aptFromCzechName(name.split('(')[0]?.trim() || '');
+    const apartman = aptZTextu(name) || aptZTextu(name.split('(')[0]?.trim() || '');
     return { apartman, osob: Number.isFinite(osob) && osob > 0 ? Math.floor(osob) : null };
   }
   return { apartman: null, osob: null };

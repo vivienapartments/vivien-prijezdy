@@ -72,6 +72,14 @@ describe('původ interního e-mailu', () => {
 });
 
 describe('čtení nové rezervace', () => {
+  it('pozná River Dream i když je v názvu navíc VIVIEN', () => {
+    const telo = TELO.replace(
+      'Jemná harmonie (Gentle Harmony) - počet hostů: 2',
+      'VIVIEN River Dream (River Dream) - počet hostů: 2',
+    );
+    expect(parsujInterni(PREDMET, '', telo)?.apartman).toBe('V6');
+  });
+
   it('vytáhne údaje ve tvaru mailu z Better Hotelu', () => {
     const u = parsujInterni(PREDMET, '', TELO);
     expect(u?.druh).toBe('nova');
