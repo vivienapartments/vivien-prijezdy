@@ -3,9 +3,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { UklidKarta } from '@/lib/uklid-den';
 import {
+  UKLID_PRIPOMINKA_DOTAZ,
+  UKLID_PRIPOMINKA_KARTA,
   UKLID_PRIPOMINKA_TEXT,
-  oznacPripominkuUklidu,
-  pripominkaUkliduOdkliknuta,
+  dalsiOknoPripominky,
+  textPripominkyHotovo,
 } from '@/lib/uklid-pripominka';
 
 type DenVolba = 'dnes' | 'zitra' | 'pozitri';
@@ -37,6 +39,14 @@ function datumCesky(ymd: string): string {
   return `${d}. ${m}. ${y}`;
 }
 
+function sbaleneZKaret(karty: UklidKarta[]): Record<string, boolean> {
+  const sbal: Record<string, boolean> = {};
+  for (const k of karty) {
+    if (k.uklizeno && !(k.pripominka && !k.pripominkaHotovo)) sbal[k.rezervace] = true;
+  }
+  return sbal;
+}
+
 export function UklidClient({ nahled }: { nahled?: DenOdpoved } = {}) {
   const [volba, setVolba] = useState<DenVolba>('dnes');
   const [data, setData] = useState<DenOdpoved | null>(nahled ?? null);
@@ -47,6 +57,8 @@ export function UklidClient({ nahled }: { nahled?: DenOdpoved } = {}) {
   const [sbalene, setSbalene] = useState<Record<string, boolean>>({});
   const [pushHlaska, setPushHlaska] = useState('');
   const [pripominka, setPripominka] = useState<UklidKarta | null>(null);
+  const [odlozene, setOdlozene] = useState<string[]>([]);
+  const [dotazPoUklidu, setDotazPoUklidu] = useState<UklidKarta | null>(null);
 
   const nacti = useCallback(async (ktery: DenVolba) => {
     if (nahled) return;
@@ -62,11 +74,7 @@ export function UklidClient({ nahled }: { nahled?: DenOdpoved } = {}) {
         return;
       }
       setData(json);
-      const sbal: Record<string, boolean> = {};
-      for (const k of json.karty || []) {
-        if (k.uklizeno) sbal[k.rezervace] = true;
-      }
-      setSbalene(sbal);
+      setSbalene(sbaleneZKaret(json.karty || []));
     } finally {
       setCekam(false);
     }
@@ -97,17 +105,68 @@ export function UklidClient({ nahled }: { nahled?: DenOdpoved } = {}) {
         return;
       }
       setData(json);
-      const sbal: Record<string, boolean> = {};
-      for (const k of json.karty || []) {
-        if (k.uklizeno) sbal[k.rezervace] = true;
-      }
-      setSbalene(sbal);
+      setSbalene(sbaleneZKaret(json.karty || []));
     } finally {
       setCekam(false);
     }
   }
 
+  function upravNahled(rezervace: string, patch: Partial<UklidKarta>) {
+    setData((stav) => {
+      if (!stav) return stav;
+      const karty = (stav.karty || []).map((k) => (k.rezervace === rezervace ? { ...k, ...patch } : k));
+      return {
+        ...stav,
+        karty,
+        pocetKUklidu: karty.filter((k) => !k.uklizeno).length,
+        pocty: stav.pocty
+          ? { ...stav.pocty, dnes: karty.filter((k) => !k.uklizeno).length }
+          : stav.pocty,
+      };
+    });
+  }
+
   async function akce(body: Record<string, unknown>) {
+    if (nahled) {
+      const id = String(body.rezervace || '');
+      const nazev = String(body.akce || '');
+      const karta = (data?.karty || []).find((k) => k.rezervace === id);
+      if (!karta) return false;
+      if (nazev === 'pripominka-udelano') {
+        const kdy = new Date().toISOString();
+        upravNahled(id, {
+          pripominkaHotovo: true,
+          pripominkaKdy: kdy,
+          pripominkaText: textPripominkyHotovo(kdy, 'miluska'),
+        });
+        return true;
+      }
+      if (nazev === 'vratit-pripominka') {
+        upravNahled(id, { pripominkaHotovo: false, pripominkaKdy: null, pripominkaText: null });
+        return true;
+      }
+      if (nazev === 'uklid') {
+        upravNahled(id, {
+          uklizeno: true,
+          uklizenoKdy: new Date().toISOString(),
+          uklizenoText: 'Uklizeno · Miluška',
+          muzeUklidit: false,
+          poradiStitek: 'Uklizeno',
+        });
+        return true;
+      }
+      if (nazev === 'vratit-uklid') {
+        upravNahled(id, {
+          uklizeno: false,
+          uklizenoKdy: null,
+          uklizenoText: null,
+          muzeUklidit: true,
+          poradiStitek: karta.poradi === 0 ? 'Uklidit první' : `${(karta.poradi ?? 0) + 1}. v pořadí`,
+        });
+        return true;
+      }
+      return true;
+    }
     setCekam(true);
     setChyba('');
     try {
@@ -186,40 +245,65 @@ export function UklidClient({ nahled }: { nahled?: DenOdpoved } = {}) {
   const pocty = data?.pocty || { dnes: 0, zitra: 0, pozitri: 0 };
 
   useEffect(() => {
-    const den = data?.den;
-    if (!den) {
-      setPripominka(null);
-      return;
-    }
-    const dalsi = (data.karty || []).find(
-      (k) => k.pripominka && !pripominkaUkliduOdkliknuta(den, k.rezervace),
-    );
-    setPripominka(dalsi || null);
-  }, [data]);
+    setPripominka(dalsiOknoPripominky(volba, data?.karty || [], odlozene));
+  }, [data, volba, odlozene]);
 
-  function odklikniPripominku() {
-    if (!data?.den || !pripominka) return;
-    oznacPripominkuUklidu(data.den, pripominka.rezervace);
-    const dalsi = (data.karty || []).find(
-      (k) =>
-        k.pripominka &&
-        k.rezervace !== pripominka.rezervace &&
-        !pripominkaUkliduOdkliknuta(data.den!, k.rezervace),
-    );
-    setPripominka(dalsi || null);
+  async function ulozUdelano(karta: UklidKarta) {
+    return akce({ rezervace: karta.rezervace, akce: 'pripominka-udelano' });
+  }
+
+  function pozdejiPripominka() {
+    if (!pripominka) return;
+    setOdlozene((stav) => (stav.includes(pripominka.rezervace) ? stav : [...stav, pripominka.rezervace]));
+    setPripominka(null);
+  }
+
+  async function uklidni(karta: UklidKarta) {
+    const ok = await akce({ rezervace: karta.rezervace, akce: 'uklid' });
+    if (!ok) return;
+    if (karta.pripominka && !karta.pripominkaHotovo) {
+      setDotazPoUklidu(karta);
+    }
   }
 
   return (
     <main className="uk">
-      {pripominka ? (
+      {pripominka && !dotazPoUklidu ? (
         <div className="uk-pripominka" role="dialog" aria-modal="true" aria-labelledby="uk-pripominka-nadpis">
           <div className="uk-pripominka__karta">
             <p className="uk-pripominka__byt" id="uk-pripominka-nadpis">
               {pripominka.apartman}
             </p>
             <p className="uk-pripominka__text">{UKLID_PRIPOMINKA_TEXT}</p>
-            <button type="button" onClick={odklikniPripominku}>
-              Rozumím
+            <button type="button" disabled={cekam} onClick={() => void ulozUdelano(pripominka)}>
+              Uděláno
+            </button>
+            <button type="button" className="uk-pripominka__pozdeji" onClick={pozdejiPripominka}>
+              Později
+            </button>
+          </div>
+        </div>
+      ) : null}
+      {dotazPoUklidu ? (
+        <div className="uk-pripominka" role="dialog" aria-modal="true" aria-labelledby="uk-pripominka-dotaz">
+          <div className="uk-pripominka__karta">
+            <p className="uk-pripominka__byt">{dotazPoUklidu.apartman}</p>
+            <p className="uk-pripominka__text" id="uk-pripominka-dotaz">
+              {UKLID_PRIPOMINKA_DOTAZ}
+            </p>
+            <button
+              type="button"
+              disabled={cekam}
+              onClick={() => {
+                void ulozUdelano(dotazPoUklidu).then((ok) => {
+                  if (ok) setDotazPoUklidu(null);
+                });
+              }}
+            >
+              Ano
+            </button>
+            <button type="button" className="uk-pripominka__pozdeji" onClick={() => setDotazPoUklidu(null)}>
+              Ještě ne
             </button>
           </div>
         </div>
@@ -285,6 +369,35 @@ export function UklidClient({ nahled }: { nahled?: DenOdpoved } = {}) {
                 Další host: <b>{k.dalsiText}</b>
               </div>
               {k.poznamka ? <div className="uk-poznamka">{k.poznamka}</div> : null}
+              {k.pripominka ? (
+                <div className="uk-pripominka-radek">
+                  {k.pripominkaHotovo ? (
+                    <>
+                      <p>{k.pripominkaText || `${UKLID_PRIPOMINKA_KARTA} ✓`}</p>
+                      {dnesni ? (
+                        <button
+                          type="button"
+                          disabled={cekam}
+                          onClick={() => void akce({ rezervace: k.rezervace, akce: 'vratit-pripominka' })}
+                        >
+                          Vrátit
+                        </button>
+                      ) : null}
+                    </>
+                  ) : (
+                    <>
+                      <p>{UKLID_PRIPOMINKA_KARTA}</p>
+                      <button
+                        type="button"
+                        disabled={cekam || !dnesni}
+                        onClick={() => void ulozUdelano(k)}
+                      >
+                        Uděláno
+                      </button>
+                    </>
+                  )}
+                </div>
+              ) : null}
 
               <div className="uk-tl">
                 {k.uklizeno ? (
@@ -338,7 +451,7 @@ export function UklidClient({ nahled }: { nahled?: DenOdpoved } = {}) {
                       type="button"
                       className="is-hl"
                       disabled={cekam || !dnesni || !k.muzeUklidit}
-                      onClick={() => void akce({ rezervace: k.rezervace, akce: 'uklid' })}
+                      onClick={() => void uklidni(k)}
                     >
                       Uklizeno
                     </button>

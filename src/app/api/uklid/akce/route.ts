@@ -7,6 +7,7 @@ import { dnesVPraze } from '@/lib/prehled';
 import { odkazNaPruvodce } from '@/lib/posli-pruvodce';
 import { createProcessStore, type RezervaceRecord } from '@/lib/store';
 import { casPrahaKratky, uzPoslanPripravenoEmail } from '@/lib/uklid-den';
+import { maPripominkuUklidu, oznacPripominkuUklidu, vratPripominkuUklidu } from '@/lib/uklid-pripominka';
 import { uklidPrihlasen } from '@/lib/uklid-session';
 import { upozorniMajitele } from '@/lib/upozorneni';
 import { jeKdoZavad, normalizujTextZavad } from '@/lib/zavady-predani';
@@ -52,6 +53,8 @@ export async function POST(request: Request): Promise<NextResponse> {
     !id ||
     (akce !== 'uklid' &&
       akce !== 'vratit-uklid' &&
+      akce !== 'pripominka-udelano' &&
+      akce !== 'vratit-pripominka' &&
       akce !== 'zavady' &&
       akce !== 'email-pripraveno')
   ) {
@@ -104,6 +107,30 @@ export async function POST(request: Request): Promise<NextResponse> {
   if (akce === 'vratit-uklid') {
     if (rec.odjezd !== dnes) return chyba(400, 'Vrátit jde jen pro dnešek.');
     const dalsi = vratUklid(rec);
+    await store.setRezervace(id, dalsi);
+    return NextResponse.json({ ok: true }, { headers: noStore });
+  }
+
+  if (akce === 'pripominka-udelano') {
+    if (rec.odjezd !== dnes) return chyba(400, 'Uděláno jde jen pro dnešek.');
+    if (!maPripominkuUklidu(dnes, rec.prijezd, rec.odjezd)) {
+      return chyba(400, 'Dnes tu připomínka není.');
+    }
+    const dalsi = oznacPripominkuUklidu(rec, 'miluska');
+    await store.setRezervace(id, dalsi);
+    return NextResponse.json(
+      {
+        ok: true,
+        pripominkaUkliduKdy: dalsi.pripominkaUkliduKdy,
+        pripominkaUkliduKdo: dalsi.pripominkaUkliduKdo,
+      },
+      { headers: noStore },
+    );
+  }
+
+  if (akce === 'vratit-pripominka') {
+    if (rec.odjezd !== dnes) return chyba(400, 'Vrátit jde jen pro dnešek.');
+    const dalsi = vratPripominkuUklidu(rec);
     await store.setRezervace(id, dalsi);
     return NextResponse.json({ ok: true }, { headers: noStore });
   }

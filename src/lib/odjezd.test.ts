@@ -30,6 +30,30 @@ import {
 } from './odjezd';
 import { zpravyMenu } from './whatsapp-zprava';
 
+/** Změnit se v den příjezdu schová hodinu před setkáním. Test proto drží čas víc než hodinu dopředu. */
+function casSetkaniVicNezHodinu(now: Date): { prijezdDen: string; cas: string } {
+  const dnes = denPraha(now);
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Europe/Prague',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(now);
+  const hod = Number(parts.find((p) => p.type === 'hour')?.value);
+  const min = Number(parts.find((p) => p.type === 'minute')?.value);
+  const cil = hod * 60 + min + 90;
+  if (Number.isFinite(cil) && cil < 24 * 60) {
+    const hh = String(Math.floor(cil / 60)).padStart(2, '0');
+    const mm = String(cil % 60).padStart(2, '0');
+    return { prijezdDen: dnes, cas: `${hh}:${mm}` };
+  }
+  const vcera = new Date(Date.UTC(Number(dnes.slice(0, 4)), Number(dnes.slice(5, 7)) - 1, Number(dnes.slice(8, 10)) - 1));
+  const y = vcera.getUTCFullYear();
+  const m = String(vcera.getUTCMonth() + 1).padStart(2, '0');
+  const d = String(vcera.getUTCDate()).padStart(2, '0');
+  return { prijezdDen: `${y}-${m}-${d}`, cas: '16:00' };
+}
+
 const SECRET = 'test-secret-at-least-32-bytes-long!!';
 process.env.PRUVODCE_TOKEN_SECRET = SECRET;
 
@@ -512,7 +536,9 @@ describe('odjezd', () => {
   });
 
   it('na V6 vyskočí čas odjezdu i bez předání, jakmile je průvodce otevřený', () => {
-    const dnes = denPraha(new Date());
+    const ted = new Date();
+    const dnes = denPraha(ted);
+    const casSetkani = casSetkaniVicNezHodinu(ted);
     const otevreny = renderToStaticMarkup(
       createElement(Guide, {
         apt: 'V6',
@@ -520,13 +546,13 @@ describe('odjezd', () => {
         secrets,
         stay: { noci: 2, osob: 2 },
         kody: null,
-        prijezdDen: dnes,
+        prijezdDen: casSetkani.prijezdDen,
         odjezd: { den: dnes, cas: null, rucni: false },
         vstup: {
           token: null,
           uroven: 'auto',
           hodnoty: {
-            cas: '16:00',
+            cas: casSetkani.cas,
             zpusob: 'auto',
             telefon: '',
             spz: '',

@@ -8,7 +8,7 @@ import {
 } from './dnesek';
 import { jeHodina, zobrazCas } from './odjezd';
 import type { RezervaceRecord } from './store';
-import { maPripominkuUklidu } from './uklid-pripominka';
+import { maPripominkuUklidu, textPripominkyHotovo } from './uklid-pripominka';
 
 export type UklidEmailStav = 'muze' | 'odeslano' | 'bez_emailu' | 'skryt';
 
@@ -31,6 +31,9 @@ export type UklidKarta = {
   };
   /** Čistička, mýdlo a šampon. V pondělí a ve čtvrtek, nebo v den odjezdu když ten den úklid nešel. */
   pripominka: boolean;
+  pripominkaHotovo: boolean;
+  pripominkaKdy: string | null;
+  pripominkaText: string | null;
 };
 
 export type UklidDenOdpoved = {
@@ -187,6 +190,10 @@ export function sestavUklidDen(
     const ix = aktivniIndexy.get(r.rezervace);
     const email = emailStav(uklizeno, dalsi, den);
     const casUklidu = r.uklizenoKdy ? casPrahaKratky(r.uklizenoKdy) : '';
+    const pripominka = maPripominkuUklidu(den, odjezd?.prijezd, odjezd?.odjezd);
+    const pripominkaKdy = odjezd?.pripominkaUkliduKdy || null;
+    const pripominkaKdo = (odjezd?.pripominkaUkliduKdo || null) as KdoUklidil | null;
+    const pripominkaHotovo = Boolean(pripominka && pripominkaKdy);
     return {
       apartman: r.apartman,
       rezervace: r.rezervace,
@@ -206,7 +213,13 @@ export function sestavUklidDen(
       muzeUklidit: !uklizeno,
       dalsiRezervace: r.dalsiRezervace,
       emailHostovi: email,
-      pripominka: maPripominkuUklidu(den, odjezd?.prijezd, odjezd?.odjezd),
+      pripominka,
+      pripominkaHotovo,
+      pripominkaKdy: pripominkaHotovo ? pripominkaKdy : null,
+      pripominkaText:
+        pripominkaHotovo && pripominkaKdy && pripominkaKdo
+          ? textPripominkyHotovo(pripominkaKdy, pripominkaKdo)
+          : null,
     };
   });
 
@@ -228,7 +241,12 @@ export function obsahujeZakazanaPole(data: unknown): string[] {
 }
 
 export function textRanoUklid(karty: UklidKarta[]): string | null {
-  const apt = karty.filter((k) => !k.uklizeno).map((k) => k.apartman);
+  const zbyva = karty.filter((k) => !k.uklizeno);
+  const apt = zbyva.map((k) => k.apartman);
   if (!apt.length) return null;
-  return `Dnes uklidit: ${apt.join(', ')}`;
+  const zaklad = `Dnes uklidit: ${apt.join(', ')}`;
+  if (zbyva.some((k) => k.pripominka && !k.pripominkaHotovo)) {
+    return `${zaklad} · čistička a mýdlo`;
+  }
+  return zaklad;
 }

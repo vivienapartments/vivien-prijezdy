@@ -11,11 +11,11 @@ export default function NahledUklidPage() {
     <UklidClient
       nahled={{
         ok: true,
-        dnes: '2026-12-22',
-        den: '2026-12-22',
+        dnes: '2026-12-21',
+        den: '2026-12-21',
         pocetKUklidu: 2,
         pocty: { dnes: 2, zitra: 0, pozitri: 0 },
-        dny: { dnes: '2026-12-22', zitra: '2026-12-23', pozitri: '2026-12-24' },
+        dny: { dnes: '2026-12-21', zitra: '2026-12-22', pozitri: '2026-12-23' },
         karty: [
           {
             apartman: 'V2',
@@ -32,6 +32,9 @@ export default function NahledUklidPage() {
             dalsiRezervace: null,
             emailHostovi: { stav: 'skryt', odeslanoText: null },
             pripominka: true,
+            pripominkaHotovo: false,
+            pripominkaKdy: null,
+            pripominkaText: null,
           },
           {
             apartman: 'V5',
@@ -48,6 +51,9 @@ export default function NahledUklidPage() {
             dalsiRezervace: null,
             emailHostovi: { stav: 'skryt', odeslanoText: null },
             pripominka: true,
+            pripominkaHotovo: false,
+            pripominkaKdy: null,
+            pripominkaText: null,
           },
         ],
       }}

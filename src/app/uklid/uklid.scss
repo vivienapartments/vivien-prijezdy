@@ -227,6 +227,46 @@
   cursor: pointer;
 }
 
+.uk-pripominka button.uk-pripominka__pozdeji {
+  margin-top: 0.5rem;
+  background: transparent;
+  border: 1px solid var(--color-gold);
+  color: var(--color-gold);
+  font-weight: 600;
+}
+
+.uk-pripominka-radek {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.4rem;
+  margin: 0.55rem 0 0.15rem;
+}
+
+.uk-pripominka-radek p {
+  margin: 0;
+  font-size: 0.92rem;
+  color: #d9cdb8;
+}
+
+.uk-pripominka-radek button {
+  margin: 0;
+  flex: 0 0 auto;
+  border: 1px solid var(--color-gold);
+  color: var(--color-gold);
+  background: transparent;
+  border-radius: 6px;
+  padding: 0.45rem 0.7rem;
+  font: inherit;
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+
+.uk-pripominka-radek button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
 .uk-login {
   display: flex;
   flex-direction: column;

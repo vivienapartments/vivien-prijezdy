@@ -100,6 +100,8 @@ export type PrehledRadek = {
   prevzatoKdy: string | null;
   uklizenoKdy: string | null;
   uklizenoKdo: 'miluska' | 'nikol' | 'pravoslav' | null;
+  pripominkaUkliduKdy: string | null;
+  pripominkaUkliduKdo: 'miluska' | 'nikol' | 'pravoslav' | null;
   zadostPrijezd: RezervaceRecord['zadostPrijezd'];
   zadostOdjezd: RezervaceRecord['zadostOdjezd'];
   zadostPozdniPrijezd: RezervaceRecord['zadostPozdniPrijezd'];
@@ -962,6 +964,8 @@ export function radekZRezervace(rec: RezervaceRecord): PrehledRadek {
     prevzatoKdy: rec.prevzatoKdy,
     uklizenoKdy: rec.uklizenoKdy,
     uklizenoKdo: rec.uklizenoKdo,
+    pripominkaUkliduKdy: rec.pripominkaUkliduKdy,
+    pripominkaUkliduKdo: rec.pripominkaUkliduKdo,
     zadostPrijezd: rec.zadostPrijezd,
     zadostOdjezd: rec.zadostOdjezd,
     zadostPozdniPrijezd: rec.zadostPozdniPrijezd,

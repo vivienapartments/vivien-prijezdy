@@ -3,6 +3,12 @@
 import { useEffect, useState } from 'react';
 import { stavParkovani, type BranaSlot } from '@/lib/brana';
 import { sestavDnesek, textUklizeno, type HostDne, type KdoUklidil, type UklidRadek } from '@/lib/dnesek';
+import {
+  UKLID_PRIPOMINKA_DOTAZ,
+  UKLID_PRIPOMINKA_ZBYVA,
+  maPripominkuUklidu,
+  textPripominkyHotovo,
+} from '@/lib/uklid-pripominka';
 import { odkazPripraveno, textPripraveno } from '@/lib/okno-pobytu';
 import type { PrehledRadek } from '@/lib/prehled';
 import { hodinaPraha } from '@/lib/prehled';
@@ -118,7 +124,10 @@ export function Dnesek({
   );
   const chybyKaret = vPrehledu ? pohled.chyby : [...chybne, ...pohled.chyby];
   const [misto, setMisto] = useState<Record<string, { kdy: string; kdo: KdoUklidil } | null>>({});
+  const [mistoPripominka, setMistoPripominka] = useState<Record<string, { kdy: string; kdo: KdoUklidil } | null>>({});
   const [ptam, setPtam] = useState<string | null>(null);
+  const [ptamPripominka, setPtamPripominka] = useState<string | null>(null);
+  const [dotazPripominka, setDotazPripominka] = useState<{ id: string; kdo: KdoUklidil } | null>(null);
   const [chyba, setChyba] = useState('');
   const [nabidka, setNabidka] = useState<{ id: string; jmeno: string } | null>(null);
   const [nabidkaStav, setNabidkaStav] = useState('');
@@ -221,6 +230,42 @@ export function Dnesek({
       setNabidka(dalsi);
       setNabidkaStav('');
     }
+    const row = radky.find((x) => x.rezervace === id);
+    if (row && maPripominkuUklidu(dnes, row.prijezd, row.odjezd) && !pripominkaHotovo(id, row)) {
+      setDotazPripominka({ id, kdo });
+    }
+  }
+
+  function pripominkaHotovo(rezervace: string, row: PrehledRadek) {
+    if (Object.prototype.hasOwnProperty.call(mistoPripominka, rezervace)) return mistoPripominka[rezervace];
+    if (row.pripominkaUkliduKdy && row.pripominkaUkliduKdo) {
+      return { kdy: row.pripominkaUkliduKdy, kdo: row.pripominkaUkliduKdo };
+    }
+    return null;
+  }
+
+  async function zapisPripominku(id: string, akce: 'pripominka-udelano' | 'vratit-pripominka', kdo?: KdoUklidil) {
+    setChyba('');
+    if (!ukazka) {
+      const res = await fetch('/api/prehled/akce', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ rezervace: id, akce, kdo }),
+      });
+      if (!res.ok) {
+        setChyba('Připomínku se nepodařilo zapsat.');
+        return;
+      }
+    }
+    if (akce === 'vratit-pripominka') {
+      setMistoPripominka((stav) => ({ ...stav, [id]: null }));
+      setPtamPripominka(null);
+      return;
+    }
+    if (!kdo) return;
+    setMistoPripominka((stav) => ({ ...stav, [id]: { kdy: new Date().toISOString(), kdo } }));
+    setPtamPripominka(null);
+    setDotazPripominka(null);
   }
 
   async function odeslatNabidku(jak: 'email' | 'whatsapp' | 'ne') {
@@ -508,6 +553,61 @@ export function Dnesek({
                         </button>
                       ) : null}
                     </p>
+                    {(() => {
+                      const row = radky.find((x) => x.rezervace === r.rezervace);
+                      if (!row || !maPripominkuUklidu(dnes, row.prijezd, row.odjezd)) return null;
+                      const hotovoPrip = pripominkaHotovo(r.rezervace, row);
+                      if (hotovoPrip) {
+                        return (
+                          <p className="ph-dnesek__akce">
+                            <span>{textPripominkyHotovo(hotovoPrip.kdy, hotovoPrip.kdo)}</span>
+                            {operacePovolene ? (
+                              <button type="button" onClick={() => void zapisPripominku(r.rezervace, 'vratit-pripominka')}>
+                                Vrátit
+                              </button>
+                            ) : null}
+                          </p>
+                        );
+                      }
+                      if (!operacePovolene) return <p>{UKLID_PRIPOMINKA_ZBYVA}</p>;
+                      if (ptamPripominka === r.rezervace) {
+                        return (
+                          <p className="ph-dnesek__akce">
+                            Kdo to udělal?
+                            <button type="button" onClick={() => void zapisPripominku(r.rezervace, 'pripominka-udelano', 'miluska')}>
+                              Miluška
+                            </button>
+                            <button type="button" onClick={() => void zapisPripominku(r.rezervace, 'pripominka-udelano', 'nikol')}>
+                              Nikol
+                            </button>
+                          </p>
+                        );
+                      }
+                      return (
+                        <p className="ph-dnesek__akce">
+                          <span>{UKLID_PRIPOMINKA_ZBYVA}</span>
+                          <button type="button" onClick={() => setPtamPripominka(r.rezervace)}>
+                            Uděláno
+                          </button>
+                        </p>
+                      );
+                    })()}
+                    {dotazPripominka?.id === r.rezervace ? (
+                      <div className="ph-predano-dotaz">
+                        <p>{UKLID_PRIPOMINKA_DOTAZ}</p>
+                        <p className="ph-dnesek__akce">
+                          <button
+                            type="button"
+                            onClick={() => void zapisPripominku(r.rezervace, 'pripominka-udelano', dotazPripominka.kdo)}
+                          >
+                            Ano
+                          </button>
+                          <button type="button" onClick={() => setDotazPripominka(null)}>
+                            Ještě ne
+                          </button>
+                        </p>
+                      </div>
+                    ) : null}
                   </li>
                 );
               }
@@ -573,6 +673,63 @@ export function Dnesek({
                         : 'čas neznámý'
                       : 'dnes nikdo nepřijede'}
                   </p>
+                  {(() => {
+                    const row = radky.find((x) => x.rezervace === r.rezervace);
+                    if (!row || !maPripominkuUklidu(dnes, row.prijezd, row.odjezd)) return null;
+                    const hotovoPrip = pripominkaHotovo(r.rezervace, row);
+                    if (hotovoPrip) {
+                      return (
+                        <p className="ph-dnesek__akce">
+                          <span>{textPripominkyHotovo(hotovoPrip.kdy, hotovoPrip.kdo)}</span>
+                          {operacePovolene ? (
+                            <button type="button" onClick={() => void zapisPripominku(r.rezervace, 'vratit-pripominka')}>
+                              Vrátit
+                            </button>
+                          ) : null}
+                        </p>
+                      );
+                    }
+                    if (!operacePovolene) {
+                      return <p>{UKLID_PRIPOMINKA_ZBYVA}</p>;
+                    }
+                    if (ptamPripominka === r.rezervace) {
+                      return (
+                        <p className="ph-dnesek__akce">
+                          Kdo to udělal?
+                          <button type="button" onClick={() => void zapisPripominku(r.rezervace, 'pripominka-udelano', 'miluska')}>
+                            Miluška
+                          </button>
+                          <button type="button" onClick={() => void zapisPripominku(r.rezervace, 'pripominka-udelano', 'nikol')}>
+                            Nikol
+                          </button>
+                        </p>
+                      );
+                    }
+                    return (
+                      <p className="ph-dnesek__akce">
+                        <span>{UKLID_PRIPOMINKA_ZBYVA}</span>
+                        <button type="button" onClick={() => setPtamPripominka(r.rezervace)}>
+                          Uděláno
+                        </button>
+                      </p>
+                    );
+                  })()}
+                  {dotazPripominka?.id === r.rezervace ? (
+                    <div className="ph-predano-dotaz">
+                      <p>{UKLID_PRIPOMINKA_DOTAZ}</p>
+                      <p className="ph-dnesek__akce">
+                        <button
+                          type="button"
+                          onClick={() => void zapisPripominku(r.rezervace, 'pripominka-udelano', dotazPripominka.kdo)}
+                        >
+                          Ano
+                        </button>
+                        <button type="button" onClick={() => setDotazPripominka(null)}>
+                          Ještě ne
+                        </button>
+                      </p>
+                    </div>
+                  ) : null}
                   {zavadyId === r.rezervace ? (
                     <div className="ph-predano-dotaz">
                       <p>

@@ -1,5 +1,14 @@
+import { jmenoUklidu, type KdoUklidil } from './dnesek';
+import type { RezervaceRecord } from './store';
+
 /** Pondělí a čtvrtek. Čistička vzduchu, mýdlo a šampon. */
 export const UKLID_PRIPOMINKA_TEXT = 'Použijte čističku vzduchu. Doplňte mýdlo a šampon.';
+
+export const UKLID_PRIPOMINKA_KARTA = 'Čistička, mýdlo a šampon';
+
+export const UKLID_PRIPOMINKA_ZBYVA = 'čistička a mýdlo zbývá';
+
+export const UKLID_PRIPOMINKA_DOTAZ = 'Čistička, mýdlo a šampon hotové?';
 
 export function jeDenPripominkyUklidu(ymd: string): boolean {
   const parts = ymd.split('-').map(Number);
@@ -36,22 +45,67 @@ export function maPripominkuUklidu(
   return false;
 }
 
-export function klicPripominkyUklidu(den: string, rezervace: string): string {
-  return `uklid-pripominka:${den}:${rezervace}`;
+function casPrahaKratky(iso: string): string {
+  const t = Date.parse(iso);
+  if (!Number.isFinite(t)) return '';
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Europe/Prague',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(new Date(t));
+  const hod = parts.find((p) => p.type === 'hour')?.value || '';
+  const min = parts.find((p) => p.type === 'minute')?.value || '';
+  if (!hod || !min) return '';
+  return `${Number(hod)}:${min}`;
 }
 
-export function pripominkaUkliduOdkliknuta(den: string, rezervace: string): boolean {
-  try {
-    return localStorage.getItem(klicPripominkyUklidu(den, rezervace)) === '1';
-  } catch {
-    return false;
-  }
+export function textPripominkyHotovo(kdy: string, kdo: KdoUklidil): string {
+  const cas = casPrahaKratky(kdy);
+  const jmeno = jmenoUklidu(kdo);
+  return cas
+    ? `${UKLID_PRIPOMINKA_KARTA} ✓ ${cas} · ${jmeno}`
+    : `${UKLID_PRIPOMINKA_KARTA} ✓ · ${jmeno}`;
 }
 
-export function oznacPripominkuUklidu(den: string, rezervace: string): void {
-  try {
-    localStorage.setItem(klicPripominkyUklidu(den, rezervace), '1');
-  } catch {
-    /* soukromý režim */
-  }
+/** Stejné určení kdo jako u Uklizeno: pravoslav se ukládá jako Miluška. */
+export function oznacPripominkuUklidu(
+  rec: RezervaceRecord,
+  kdo: KdoUklidil,
+  now = new Date(),
+): RezervaceRecord {
+  const ulozit: KdoUklidil = kdo === 'pravoslav' ? 'miluska' : kdo;
+  const co = ulozit === 'nikol' ? 'Čistička, mýdlo a šampon označila Nikol' : 'Čistička, mýdlo a šampon označila Miluška';
+  return {
+    ...rec,
+    pripominkaUkliduKdy: now.toISOString(),
+    pripominkaUkliduKdo: ulozit,
+    historie: [...rec.historie, { cas: now.toISOString(), co }].slice(-40),
+  };
+}
+
+export function vratPripominkuUklidu(rec: RezervaceRecord, now = new Date()): RezervaceRecord {
+  return {
+    ...rec,
+    pripominkaUkliduKdy: null,
+    pripominkaUkliduKdo: null,
+    historie: [...rec.historie, { cas: now.toISOString(), co: 'Čistička, mýdlo a šampon vráceno' }].slice(-40),
+  };
+}
+
+export type KartaPripominky = {
+  rezervace: string;
+  pripominka: boolean;
+  pripominkaHotovo?: boolean;
+};
+
+/** Okno jen na záložce Dnes a jen dokud není Uděláno. Později schová byt do obnovení stránky. */
+export function dalsiOknoPripominky<T extends KartaPripominky>(
+  volba: 'dnes' | 'zitra' | 'pozitri',
+  karty: T[],
+  odlozene: Iterable<string> = [],
+): T | null {
+  if (volba !== 'dnes') return null;
+  const skip = new Set(odlozene);
+  return karty.find((k) => k.pripominka && !k.pripominkaHotovo && !skip.has(k.rezervace)) || null;
 }

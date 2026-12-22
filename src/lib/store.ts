@@ -214,6 +214,10 @@ export type RezervaceRecord = {
   uklizenoKdy: string | null;
   /** Kdo úklid označil. */
   uklizenoKdo: 'miluska' | 'nikol' | 'pravoslav' | null;
+  /** Kdy byla hotová připomínka čistička, mýdlo a šampon. null = ještě ne. */
+  pripominkaUkliduKdy: string | null;
+  /** Kdo připomínku označil. Stejné hodnoty jako u úklidu. */
+  pripominkaUkliduKdo: 'miluska' | 'nikol' | 'pravoslav' | null;
   /** Žádost o dřívější příjezd. Platí až po potvrzení majitele. */
   zadostPrijezd: ZadostOkna | null;
   /** Žádost o pozdější odjezd. Platí až po potvrzení majitele. */
@@ -925,6 +929,14 @@ function asRezervace(id: string, raw: unknown): RezervaceRecord | null {
         : r.uklizenoKdo === 'miluska' || r.uklizenoKdo === 'pravoslav'
           ? 'miluska'
           : null,
+    pripominkaUkliduKdy:
+      typeof r.pripominkaUkliduKdy === 'string' && r.pripominkaUkliduKdy ? r.pripominkaUkliduKdy : null,
+    pripominkaUkliduKdo:
+      r.pripominkaUkliduKdo === 'nikol'
+        ? 'nikol'
+        : r.pripominkaUkliduKdo === 'miluska' || r.pripominkaUkliduKdo === 'pravoslav'
+          ? 'miluska'
+          : null,
     zadostPrijezd: nactiZadost(r.zadostPrijezd),
     zadostOdjezd: nactiZadost(r.zadostOdjezd),
     zadostPozdniPrijezd: nactiZadostPozdni(r.zadostPozdniPrijezd),
@@ -1130,6 +1142,8 @@ export function prazdnaRezervace(id: string, cas: string): RezervaceRecord {
     zpravaOdjezdCekaPrectena: null,
     uklizenoKdy: null,
     uklizenoKdo: null,
+    pripominkaUkliduKdy: null,
+    pripominkaUkliduKdo: null,
     zadostPrijezd: null,
     zadostOdjezd: null,
     zadostPozdniPrijezd: null,

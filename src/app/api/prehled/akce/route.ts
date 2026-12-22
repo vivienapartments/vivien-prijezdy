@@ -10,7 +10,7 @@ import { jazykZPredvolby, normalizujTelefon, textTelefonu } from '@/lib/telefon'
 import { telefonProBranu } from '@/lib/vstup-pruvodce';
 import { CAS_PO_23, novyVyjezd, vratPosledniVyjezd, VYJEZD_CASTKA } from '@/lib/priplatek-prijezd';
 import { denPraha } from '@/lib/brana';
-import { isoPrahaZCasu } from '@/lib/prehled';
+import { dnesVPraze, isoPrahaZCasu } from '@/lib/prehled';
 import { CASY_VYBERU } from '@/lib/vstup-pruvodce';
 import { posliEmailZpravy, predmetZpravy } from '@/lib/email-zprava';
 import { posliEmailDokladu } from '@/lib/email-doklad';
@@ -30,6 +30,7 @@ import {
 import { odkazNaPruvodce, posliPruvodce } from '@/lib/posli-pruvodce';
 import { upozorniPoOdeslaniPruvodce } from '@/lib/pruvodce-wa';
 import { oznacUklid, vratUklid } from '@/lib/dnesek';
+import { maPripominkuUklidu, oznacPripominkuUklidu, vratPripominkuUklidu } from '@/lib/uklid-pripominka';
 import {
   jeKdoZavad,
   normalizujTextZavad,
@@ -230,6 +231,8 @@ export async function POST(request: Request): Promise<NextResponse> {
       akce !== 'priplatek' &&
       akce !== 'uklid' &&
       akce !== 'vratit-uklid' &&
+      akce !== 'pripominka-udelano' &&
+      akce !== 'vratit-pripominka' &&
       akce !== 'potvrdit-prijezd' &&
       akce !== 'nelze-prijezd' &&
       akce !== 'potvrdit-odjezd' &&
@@ -1127,6 +1130,34 @@ export async function POST(request: Request): Promise<NextResponse> {
 
   if (akce === 'vratit-uklid') {
     const dalsi = vratUklid(rec);
+    await store.setRezervace(id, dalsi);
+    return NextResponse.json({ ok: true }, { headers: noStore });
+  }
+
+  if (akce === 'pripominka-udelano') {
+    const kdo =
+      body?.kdo === 'miluska' || body?.kdo === 'pravoslav' || body?.kdo === 'nikol' ? body.kdo : null;
+    if (!kdo) return chyba(400, 'Chybí, kdo to udělal.');
+    const dnes = dnesVPraze();
+    if (rec.odjezd !== dnes) return chyba(400, 'Uděláno jde jen pro dnešek.');
+    if (!maPripominkuUklidu(dnes, rec.prijezd, rec.odjezd)) {
+      return chyba(400, 'Dnes tu připomínka není.');
+    }
+    const dalsi = oznacPripominkuUklidu(rec, kdo);
+    await store.setRezervace(id, dalsi);
+    return NextResponse.json(
+      {
+        ok: true,
+        pripominkaUkliduKdy: dalsi.pripominkaUkliduKdy,
+        pripominkaUkliduKdo: dalsi.pripominkaUkliduKdo,
+      },
+      { headers: noStore },
+    );
+  }
+
+  if (akce === 'vratit-pripominka') {
+    if (rec.odjezd !== dnesVPraze()) return chyba(400, 'Vrátit jde jen pro dnešek.');
+    const dalsi = vratPripominkuUklidu(rec);
     await store.setRezervace(id, dalsi);
     return NextResponse.json({ ok: true }, { headers: noStore });
   }
