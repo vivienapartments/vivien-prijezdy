@@ -27,6 +27,9 @@ import {
   ZPRAVA_BRANA_2,
   ZPRAVA_BRANA_3,
   CHECKIN_1_VETA,
+  CHECKIN_1_BEZ_PINU,
+  CHECKIN_2_BEZ_PINU,
+  NEDOJEZD_BEZ_PINU_PARKOVANI,
   ZPRAVA_CHECKIN_1,
   ZPRAVA_CHECKIN_2,
   ZPRAVA_CHECKIN_3,
@@ -622,10 +625,20 @@ export function textCheckinu(
   apartman?: string | null,
 ): string {
   let sablona = textHosta(CHECKIN_STUPEN[stupen], lang);
+  const jazyk = lang && lang in CHECKIN_1_VETA ? lang : 'en';
   if (stupen === 1 && apartman === 'V6') {
-    const jazyk = lang && lang in CHECKIN_1_VETA ? lang : 'en';
     const veta = CHECKIN_1_VETA[jazyk];
     sablona = sablona.replace(veta.apartmany, veta.river);
+  }
+  if (bytBezPinu(apartman)) {
+    if (stupen === 1) {
+      const nahrada = CHECKIN_1_BEZ_PINU[jazyk];
+      sablona = sablona.replace(nahrada.pin.stare, nahrada.pin.nove).replace(nahrada.brana.stare, nahrada.brana.nove);
+    }
+    if (stupen === 2) {
+      const nahrada = CHECKIN_2_BEZ_PINU[jazyk];
+      sablona = sablona.replace(nahrada.stare, nahrada.nove);
+    }
   }
   return nahradCheckinOdkaz(sablona, lang, url || null);
 }
@@ -651,7 +664,7 @@ export function textUpominky(lang: GuideLang | null, chybi: ChybejiciKrok[]): st
   return veta;
 }
 
-export function textDneSCasem(lang: GuideLang | null, cas: string | null): string {
+export function textDneSCasem(lang: GuideLang | null, cas: string | null, _apartman?: string | null): string {
   const cisty = cas && /^([01]\d|2[0-3]):[0-5]\d$/.test(cas) ? cas : '';
   const zaklad = textHosta(ZPRAVA_DEN_CAS, lang).replaceAll('{čas}', cisty);
   const kc = cisty ? priplatekProCas(cisty) : null;
@@ -671,9 +684,14 @@ export function zpravaCheckinu(
   return sestav(textCheckinu(lang, zdroj, url, stupen, apartman), null, lang, druh);
 }
 
-export function zpravaCheckinNedojezdu(lang: GuideLang | null, url?: string | null): string {
-  const text = nahradCheckinOdkaz(textHosta(ZPRAVA_CHECKIN_NEDOJEZD, lang), lang, url)
-    .replaceAll('{telefon}', TELEFON);
+export function zpravaCheckinNedojezdu(lang: GuideLang | null, url?: string | null, apartman?: string | null): string {
+  let sablona = textHosta(ZPRAVA_CHECKIN_NEDOJEZD, lang);
+  if (bytBezPinu(apartman)) {
+    const jazyk = lang && lang in NEDOJEZD_BEZ_PINU_PARKOVANI ? lang : 'en';
+    const nahrada = NEDOJEZD_BEZ_PINU_PARKOVANI[jazyk];
+    sablona = sablona.replace(nahrada.stare, nahrada.nove);
+  }
+  const text = nahradCheckinOdkaz(sablona, lang, url).replaceAll('{telefon}', TELEFON);
   return sestav(text, null, lang, 'checkinNedojezd');
 }
 
@@ -727,8 +745,13 @@ export function zpravaPruvodce3(lang: GuideLang | null, odkaz: string | null, ap
   return sestav(textPruvodceStupne(lang, 3, apartman), odkaz, lang, 'pruvodce3');
 }
 
-export function zpravaDneSCasem(lang: GuideLang | null, cas: string | null, odkaz: string | null): string {
-  return sestav(textDneSCasem(lang, cas), odkaz, lang, 'denCas');
+export function zpravaDneSCasem(
+  lang: GuideLang | null,
+  cas: string | null,
+  odkaz: string | null,
+  apartman?: string | null,
+): string {
+  return sestav(textDneSCasem(lang, cas, apartman), odkaz, lang, 'denCas');
 }
 
 export function zpravaDokladu(
@@ -890,15 +913,15 @@ export function zpravyMenu(opts: {
     (opts.stav === 'odeslano' || opts.stav === 'odeslano_s_vyhradou');
   const texty: Record<DruhZpravy, string> = {
     checkin: zpravaCheckinu(opts.lang, opts.zdroj, opts.checkinUrl, 1, opts.apartman),
-    checkin2: zpravaCheckinu(opts.lang, opts.zdroj, opts.checkinUrl, 2),
-    checkin3: zpravaCheckinu(opts.lang, opts.zdroj, opts.checkinUrl, 3),
-    checkinNedojezd: zpravaCheckinNedojezdu(opts.lang, opts.checkinUrl),
+    checkin2: zpravaCheckinu(opts.lang, opts.zdroj, opts.checkinUrl, 2, opts.apartman),
+    checkin3: zpravaCheckinu(opts.lang, opts.zdroj, opts.checkinUrl, 3, opts.apartman),
+    checkinNedojezd: zpravaCheckinNedojezdu(opts.lang, opts.checkinUrl, opts.apartman),
     neotevrel: zpravaHostovi(opts.lang, opts.pruvodce, 1, opts.apartman),
     pruvodceEmail: zpravaPruvodceEmail(opts.lang, opts.pruvodce, opts.krestni),
     nerozbalen: zpravaNerozbalen(opts.lang, chybi, opts.pruvodce, opts.apartman),
     denNerozbalen: zpravaDneNerozbalen(opts.lang, chybi, opts.pruvodce, opts.apartman),
     pruvodce3: zpravaPruvodce3(opts.lang, opts.pruvodce, opts.apartman),
-    denCas: zpravaDneSCasem(opts.lang, opts.casPrijezdu, opts.pruvodce),
+    denCas: zpravaDneSCasem(opts.lang, opts.casPrijezdu, opts.pruvodce, opts.apartman),
     doklady: zpravaDokladu(opts.lang, opts.narodnost),
     brana: zpravaBrany(opts.lang, 1),
     brana2: zpravaBrany(opts.lang, 2),

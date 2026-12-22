@@ -9,7 +9,10 @@ import { textCasNeznamy, textHodinuPred } from '@/lib/prijezd-upozorneni';
 import { GUIDE_LANGS, type AptId, type GuideLang } from '@/lib/types';
 import {
   textNeotevrel,
+  zpravaCheckinNedojezdu,
+  zpravaCheckinu,
   zpravaDneNerozbalen,
+  zpravaDneSCasem,
   zpravaHostovi,
   zpravaNedojezdu,
   zpravaNerozbalen,
@@ -158,7 +161,13 @@ export default async function NahledEmailPage({ searchParams }: Props) {
     const aptRaw = jeden(q.apt) || 'V1';
     const apt: AptId = aptRaw === 'V2' || aptRaw === 'V3' || aptRaw === 'V4' || aptRaw === 'V5' || aptRaw === 'V6' ? aptRaw : 'V1';
     const odkaz = 'https://pruvodce.example/host';
+    const checkin = 'https://checkin.example/host';
     const bloky = [
+      { nazev: 'Check-in · 1. výzva', text: zpravaCheckinu(lang, 'Booking', checkin, 1, apt) },
+      { nazev: 'Check-in · 2. upomínka', text: zpravaCheckinu(lang, 'Booking', checkin, 2, apt) },
+      { nazev: 'Check-in · 3. upomínka', text: zpravaCheckinu(lang, 'Booking', checkin, 3, apt) },
+      { nazev: 'Check-in · nedojezd', text: zpravaCheckinNedojezdu(lang, checkin, apt) },
+      { nazev: 'Den příjezdu · čas známe', text: zpravaDneSCasem(lang, '16:30', odkaz, apt) },
       { nazev: 'Neotevřel průvodce', text: zpravaHostovi(lang, odkaz, 1, apt) },
       { nazev: 'Průvodce · 1. stupeň', text: zpravaNerozbalen(lang, ['cas', 'zpusob', 'pravidla'], odkaz, apt) },
       { nazev: 'Průvodce · 2. stupeň', text: zpravaDneNerozbalen(lang, ['cas', 'zpusob', 'pravidla'], odkaz, apt) },

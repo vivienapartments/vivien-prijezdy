@@ -119,7 +119,7 @@ describe('tlačítka v přehledu', () => {
     expect(textNerozbalen('cs', ['cas'])).toContain('PINy aktivujeme až při osobním předání');
     expect(textBrany('cs')).toContain('telefon, ze kterého budete otevírat bránu, a SPZ');
     expect(textDneNerozbalen('cs', ['cas', 'pravidla'])).toContain('stále chybí čas setkání u domu, způsob příjezdu');
-    expect(textDneSCasem('cs', '16:30')).toContain('kolem 16:30');
+    expect(textDneSCasem('cs', '16:30')).toContain('v 16:30');
     expect(textDneSCasem('cs', '16:30')).toContain('10 minut');
     expect(textDneSCasem('cs', '21:00')).toContain('teď by to bylo 200\u00A0Kč');
     expect(textDneSCasem('cs', '21:00')).toContain('100\u00A0Kč za každou započatou půlhodinu');
@@ -391,7 +391,7 @@ describe('tlačítka v přehledu', () => {
     expect(textSeCasem).toContain('16:30');
     expect(textSeCasem).not.toContain('4:30');
     expect(textSeCasem.toLowerCase()).not.toContain('cizineck');
-    expect(zpravaDneSCasem('en', '16:30', odkaz)).toContain('around 16:30');
+    expect(zpravaDneSCasem('en', '16:30', odkaz)).toContain('at 16:30');
   });
 
   it('Vše připraveno je v menu, i když brána ještě není potvrzená', () => {

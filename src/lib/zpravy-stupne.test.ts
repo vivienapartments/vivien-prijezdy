@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { GUIDE_LANGS } from './types';
 import {
+  CHECKIN_1_BEZ_PINU,
   CHECKIN_1_VETA,
+  CHECKIN_2_BEZ_PINU,
+  NEDOJEZD_BEZ_PINU_PARKOVANI,
   ODKAZ_UNIVERZALNI,
   ZPRAVA_BRANA_1,
   ZPRAVA_BRANA_2,
@@ -23,7 +26,9 @@ import {
   ZPRAVA_PRUVODCE_EMAIL_BEZ,
 } from './zpravy-stupne';
 import {
+  textCheckinu,
   textDneNerozbalen,
+  textDneSCasem,
   textNeotevrel,
   textNerozbalen,
   textPruvodce3,
@@ -149,4 +154,104 @@ describe('zprávy stupně', () => {
     expect(menuV1.find((z) => z.id === 'neotevrel')?.text).toContain('PINy aktivujeme až při osobním předání');
     expect(menuV1.find((z) => z.id === 'denNerozbalen')?.text).toContain('vstupní PINy');
   });
+
+  it('check-in se ptá na setkání u domu, V6 bez PINů a bez brány, V1 s PINy', () => {
+    for (const lang of GUIDE_LANGS) {
+      const v1a = textCheckinu(lang, 'Booking', null, 1, 'V1');
+      const v6a = textCheckinu(lang, 'Booking', null, 1, 'V6');
+      const v1b = textCheckinu(lang, 'Booking', null, 2, 'V1');
+      const v6b = textCheckinu(lang, 'Booking', null, 2, 'V6');
+      const v1c = textCheckinu(lang, 'Booking', null, 3, 'V1');
+      const v6c = textCheckinu(lang, 'Booking', null, 3, 'V6');
+      const v1n = zpravaCheckinNedojezdu(lang, null, 'V1');
+      const v6n = zpravaCheckinNedojezdu(lang, null, 'V6');
+      expect(v1a).toContain(CHECKIN_1_BEZ_PINU[lang].pin.stare.trim());
+      expect(v1a).toContain(CHECKIN_1_BEZ_PINU[lang].brana.stare);
+      expect(v6a).toContain(CHECKIN_1_VETA[lang].river);
+      expect(v6a).not.toContain(CHECKIN_1_BEZ_PINU[lang].pin.stare.trim());
+      expect(v6a).not.toContain(CHECKIN_1_BEZ_PINU[lang].brana.stare);
+      expect(v6a).not.toMatch(/PIN/i);
+      expect(v1b).toContain(CHECKIN_2_BEZ_PINU[lang].stare);
+      expect(v6b).toContain(CHECKIN_2_BEZ_PINU[lang].nove);
+      expect(v6b).not.toContain(CHECKIN_2_BEZ_PINU[lang].stare);
+      expect(v6b).not.toMatch(/PIN/i);
+      expect(v1c).toBe(v6c);
+      expect(v1n).toContain(NEDOJEZD_BEZ_PINU_PARKOVANI[lang].stare);
+      expect(v6n).not.toContain(NEDOJEZD_BEZ_PINU_PARKOVANI[lang].stare);
+      expect(v6n).not.toMatch(/PIN/i);
+      expect(ZPRAVA_CHECKIN_2[lang]).toContain(
+        lang === 'cs' ? 'v kolik se u domu potkáme' : CHECKIN_2_MEETING[lang],
+      );
+      expect(ZPRAVA_CHECKIN_3[lang]).toContain(
+        lang === 'cs' ? 'v kolik se u domu potkáme' : CHECKIN_2_MEETING[lang],
+      );
+      expect(ZPRAVA_CHECKIN_NEDOJEZD[lang]).toContain(
+        lang === 'cs' ? 'v kolik se u domu potkáme' : NEDOJEZD_MEETING[lang],
+      );
+      expect(textDneSCasem(lang, '16:30', 'V1')).toBe(ZPRAVA_DEN_CAS[lang].replaceAll('{čas}', '16:30'));
+      expect(textDneSCasem(lang, '16:30', 'V6')).toBe(textDneSCasem(lang, '16:30', 'V1'));
+    }
+    expect(textCheckinu('cs', 'Booking', null, 1, 'V1')).toContain('Později v něm najdete také přístupové PINy.');
+    expect(textCheckinu('cs', 'Booking', null, 1, 'V1')).toContain('případně aktivovat parkovací bránu');
+    expect(textCheckinu('cs', 'Booking', null, 1, 'V6')).toContain(
+      'děkujeme, že jste si pro svůj pobyt vybrali VIVIEN River Dream ze série ubytování VIVIEN Apartments.',
+    );
+    expect(textCheckinu('cs', 'Booking', null, 1, 'V6')).not.toMatch(/PIN|brán/i);
+    expect(textCheckinu('cs', 'Booking', null, 2, 'V1')).toContain('průvodce s PINy');
+    expect(textCheckinu('cs', 'Booking', null, 2, 'V6')).toContain('průvodce k příjezdu');
+    expect(textCheckinu('cs', 'Booking', null, 2, 'V6')).not.toMatch(/PIN/i);
+    expect(zpravaCheckinNedojezdu('cs', null, 'V1')).toContain('zajistit parkování');
+    expect(zpravaCheckinNedojezdu('cs', null, 'V6')).not.toContain('parkování');
+    expect(textDneSCasem('cs', '16:30')).toContain('dnes se u domu potkáme v 16:30');
+    expect(textDneSCasem('cs', '16:30')).not.toContain('příjezdu');
+    const menuV6 = zpravyMenu({
+      stav: 'bez_checkinu',
+      lang: 'cs',
+      zdroj: 'Booking',
+      pruvodce: null,
+      checkinUrl: 'https://example.com/c',
+      otevrenoPocet: 0,
+      casPrijezdu: null,
+      prijezd: '2026-12-30',
+      dnes: '2026-12-22',
+      apartman: 'V6',
+    });
+    const menuV1 = zpravyMenu({
+      stav: 'bez_checkinu',
+      lang: 'cs',
+      zdroj: 'Booking',
+      pruvodce: null,
+      checkinUrl: 'https://example.com/c',
+      otevrenoPocet: 0,
+      casPrijezdu: null,
+      prijezd: '2026-12-30',
+      dnes: '2026-12-22',
+      apartman: 'V1',
+    });
+    expect(menuV6.find((z) => z.id === 'checkin')?.text).not.toMatch(/PIN|brán/i);
+    expect(menuV6.find((z) => z.id === 'checkin2')?.text).not.toMatch(/PIN/i);
+    expect(menuV1.find((z) => z.id === 'checkin')?.text).toContain('přístupové PINy');
+    expect(menuV1.find((z) => z.id === 'checkin')?.text).toContain('parkovací bránu');
+    expect(menuV1.find((z) => z.id === 'checkin2')?.text).toContain('průvodce s PINy');
+  });
 });
+
+const CHECKIN_2_MEETING: Record<string, string> = {
+  en: 'what time we meet at the house',
+  de: 'um wie viel Uhr wir uns am Haus treffen',
+  pl: 'o której spotkamy się przy domu',
+  uk: 'о котрій ми зустрінемося біля будинку',
+  'zh-Hant': '在門口見面的時間',
+  sv: 'vilken tid vi ses vid huset',
+  es: 'a qué hora nos vemos en la casa',
+  fr: 'l’heure de notre rendez-vous à la maison',
+  it: 'a che ora ci vediamo alla casa',
+  pt: 'a que horas nos encontramos na casa',
+  hu: 'hánykor találkozunk a háznál',
+  da: 'hvornår vi mødes ved huset',
+  fi: 'mihin aikaan tapaamme talolla',
+};
+
+const NEDOJEZD_MEETING: Record<string, string> = {
+  ...CHECKIN_2_MEETING,
+};
