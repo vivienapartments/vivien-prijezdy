@@ -5,6 +5,7 @@ import {
   textTlacitkaOdeslani,
   poplatekKratky,
   cekajiciUkon,
+  ukazatDlazdiciOdjezdu,
   poplatekNahled,
   radekZRezervace,
   seradRadky,
@@ -136,6 +137,42 @@ describe('tlačítka v přehledu', () => {
     expect(cekajiciUkon({ predano: false, naMiste: false, denPrijezdu: true, parkovani: 'registrovat' })).toBe('registrace');
     expect(cekajiciUkon({ predano: false, naMiste: false, denPrijezdu: true, parkovani: 'nic' })).toBe('namiste');
     expect(cekajiciUkon({ predano: false, naMiste: false, denPrijezdu: false, parkovani: 'nic' })).toBeNull();
+    expect(
+      ukazatDlazdiciOdjezdu({
+        predano: false,
+        apartman: 'V6',
+        odjezd: '2026-12-23',
+        dnes: '2026-12-22',
+        odjel: false,
+      }),
+    ).toBe(false);
+    expect(
+      ukazatDlazdiciOdjezdu({
+        predano: false,
+        apartman: 'V6',
+        odjezd: '2026-12-22',
+        dnes: '2026-12-22',
+        odjel: false,
+      }),
+    ).toBe(true);
+    expect(
+      ukazatDlazdiciOdjezdu({
+        predano: true,
+        apartman: 'V6',
+        odjezd: '2026-12-23',
+        dnes: '2026-12-22',
+        odjel: false,
+      }),
+    ).toBe(true);
+    expect(
+      ukazatDlazdiciOdjezdu({
+        predano: false,
+        apartman: 'V1',
+        odjezd: '2026-12-22',
+        dnes: '2026-12-22',
+        odjel: false,
+      }),
+    ).toBe(false);
     const bez = poplatekNahled({ poplatek: 'ne', noci: 2, osob: 2, cas: '21:10', vyjezdy: [{ castka: 300 }], zaplaceno: false });
     expect(bez.text).toBe('Poplatek ne');
     expect(bez.rozpis).toBeNull();

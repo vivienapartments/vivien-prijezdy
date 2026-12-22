@@ -17,6 +17,7 @@ import {
   nadpisSouhrnuDne,
   posunDen,
   cekajiciUkon,
+  ukazatDlazdiciOdjezdu,
   rozpisPlateb,
   STARY_ZAZNAM,
   terminKratky,
@@ -5450,7 +5451,13 @@ export function PrehledClient({
               {telefonVstupBlok}
               {kontaktNahoreBlok}
               <div className="ph-nova-dlazdice">
-                {nedojezd ? null : predanoKdy || (bezBrany && row.prijezd && row.prijezd <= dnes && !odjel) ? (
+                {nedojezd ? null : ukazatDlazdiciOdjezdu({
+                  predano: Boolean(predanoKdy),
+                  apartman: row.apartman,
+                  odjezd: row.odjezd,
+                  dnes,
+                  odjel,
+                }) ? (
                   <button
                     type="button"
                     className={`ph-nova-tile${

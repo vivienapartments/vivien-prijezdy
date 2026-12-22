@@ -322,6 +322,23 @@ export function cekajiciUkon(v: {
   return null;
 }
 
+/**
+ * Dlaždice Odjezd na kartě. Po Předáno vždy.
+ * Na V6 bez Předat až v den odjezdu, ať do té doby zůstane čas příjezdu.
+ * U pobytu na jednu noc je den před odjezdem zároveň den příjezdu.
+ */
+export function ukazatDlazdiciOdjezdu(v: {
+  predano: boolean;
+  apartman: string | null;
+  odjezd: string | null;
+  dnes: string;
+  odjel: boolean;
+}): boolean {
+  if (v.predano) return true;
+  if (v.apartman !== 'V6' || v.odjel || !v.odjezd) return false;
+  return v.dnes >= v.odjezd;
+}
+
 export type PoplatekNahled = {
   text: string;
   /** Rozpis pod částkou. Prázdné, když se poplatek nevybírá. */
