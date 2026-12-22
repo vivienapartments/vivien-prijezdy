@@ -27,6 +27,7 @@ import {
 } from '@/lib/vstup-pruvodce';
 import { casNeniVolny, skupinaDalsi, skupinaDoporucene } from '@/lib/sluceni-casu-texty';
 import * as VT from '@/lib/vstup-texty';
+import { zmenaCasuUzavrena } from '@/lib/zmena-casu';
 
 export type VstupHodnoty = {
   cas: string | null;
@@ -56,6 +57,10 @@ type Props = {
   casyPrijezdu?: string[] | null;
   /** Od druhého hosta dvě skupiny. null = seznam jako dnes. */
   skupinyCasu?: { doporucene: string[]; dalsi: string[] } | null;
+  /** Den příjezdu. Uzávěrka změny času platí jen v tento den. */
+  prijezdDen?: string | null;
+  /** Uložený čas setkání. Uzávěrka se počítá z něj, ne z čekající žádosti. */
+  casUlozeny?: string | null;
 };
 
 function sJednotkou(text: string) {
@@ -299,6 +304,8 @@ export function VstupHosta({
   apartman = null,
   casyPrijezdu = null,
   skupinyCasu = null,
+  prijezdDen = null,
+  casUlozeny = null,
 }: Props) {
   const tt = (map: Parameters<typeof t>[0]) => t(map, lang);
   const ukazPiny = apartman && (APT_IDS as string[]).includes(apartman) ? maPiny(apartman as AptId) : true;
@@ -322,6 +329,13 @@ export function VstupHosta({
   const [chybaSpz, setChybaSpz] = useState('');
   const [selhani, setSelhani] = useState(false);
   const [cekam, setCekam] = useState(false);
+  const [ted, setTed] = useState(() => new Date());
+  const [pozdeZmena, setPozdeZmena] = useState(false);
+
+  useEffect(() => {
+    const id = window.setInterval(() => setTed(new Date()), 30000);
+    return () => window.clearInterval(id);
+  }, []);
 
   useEffect(() => {
     setCas(hodnoty.cas || vychoziCas);
@@ -334,6 +348,10 @@ export function VstupHosta({
     setPokus(false);
   }, [hodnoty.cas, hodnoty.zpusob, hodnoty.telefon, hodnoty.spz, hodnoty.pujcene, hodnoty.souhlas, predvyplneny, vychoziCas]);
 
+  const zmenaZavrena =
+    pozdeZmena ||
+    zmenaCasuUzavrena({ prijezd: prijezdDen, casPrijezdu: casUlozeny, predano }, ted);
+
   const hotovo =
     pruvodceRozbalen({
       cas: hodnoty.cas,
@@ -343,7 +361,7 @@ export function VstupHosta({
       spzPujcene: hodnoty.pujcene,
       souhlas: hodnoty.souhlas,
       apartman,
-    }) && !uprava;
+    }) && (!uprava || zmenaZavrena);
 
   async function uloz(next: VstupHodnoty) {
     if (cteni) return;
@@ -375,6 +393,11 @@ export function VstupHosta({
           casyPrijezdu?: string[] | null;
           skupinyCasu?: { doporucene: string[]; dalsi: string[] } | null;
         } | null;
+        if (json?.duvod === 'pozde-zmena') {
+          setPozdeZmena(true);
+          setUprava(false);
+          return;
+        }
         if (json?.duvod === 'cas-neni-volny') {
           setCasObsazeny(true);
           if (json.casyPrijezdu) {
@@ -467,7 +490,7 @@ export function VstupHosta({
         <div className="pv-vstup pv-vstup--radek" lang={lang}>
           <p>
             {radek}
-            {cteni ? null : (
+            {cteni || zmenaZavrena ? null : (
               <>
                 {' · '}
                 <button type="button" className="pv-vstup__zmenit" onClick={() => setUprava(true)}>
@@ -476,6 +499,7 @@ export function VstupHosta({
               </>
             )}
           </p>
+          {zmenaZavrena && !cteni ? <p className="pv-vstup__stav">{renderPhoneText(tt(VT.vstupZmenaZavrena))}</p> : null}
           {stavZadosti?.veta ? <p className="pv-vstup__stav">{stavZadosti.veta}</p> : null}
           {stavOdjezdu?.kratce ? <p className="pv-vstup__stav">{stavOdjezdu.kratce}</p> : null}
           {stavOdjezdu?.veta ? <p className="pv-vstup__stav">{stavOdjezdu.veta}</p> : null}

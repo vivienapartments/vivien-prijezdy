@@ -72,6 +72,7 @@ export default async function PruvodceHostaPage({ params, searchParams }: Props)
             },
             predvyplneny: '',
             ubytovan: predano,
+            casUlozeny: rec.casPrijezdu,
           }}
           odjezd={{
             den: rec.odjezd,

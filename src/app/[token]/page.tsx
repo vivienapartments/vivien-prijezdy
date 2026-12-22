@@ -146,6 +146,7 @@ export default async function TokenPage({ params }: Props) {
           },
           predvyplneny: rec?.telefon || '',
           ubytovan: Boolean(rec?.predano),
+          casUlozeny: rec?.casPrijezdu ?? null,
         }}
         odjezd={
           rec

@@ -1,6 +1,9 @@
 /** Kolik minut před časem příjezdu přijde upozornění majiteli a Nikol. */
 export const PREDSTIH_PRIJEZDU_MIN = 60;
 
+/** Host smí čas setkání změnit nejpozději tolik minut předem. */
+export const ZMENA_CASU_NEJPOZDEJI_MIN = 60;
+
 /** Běžný odjezd. Host v průvodci volí od 6:00 po čtvrt hodinách až sem. */
 export const CHECKOUT = '10:00';
 export const ODJEZD_OD = '06:00';

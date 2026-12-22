@@ -527,6 +527,8 @@ export type GuideProps = {
     predvyplneny: string;
     /** Apartmán už je předaný. Červený box s časem se neukáže. */
     ubytovan?: boolean;
+    /** Uložený čas setkání pro uzávěrku změny. */
+    casUlozeny?: string | null;
   };
   /** Den odjezdu a uložený čas. Rámeček se sám schová mimo okno. */
   odjezd?: { den: string | null; cas: string | null; rucni?: boolean } | null;
@@ -1019,6 +1021,8 @@ export function Guide({
                   apartman={apt}
                   casyPrijezdu={okno?.casyPrijezdu ?? null}
                   skupinyCasu={skupinyCasu ?? okno?.skupinyCasu ?? null}
+                  prijezdDen={prijezdDen}
+                  casUlozeny={vstup && 'casUlozeny' in vstup ? vstup.casUlozeny ?? null : hodnoty.cas}
                   onUlozeno={(next) => {
                     if (vstup) onVstup?.(next);
                     else setLokalne(next);
@@ -1076,6 +1080,8 @@ export function Guide({
               apartman={apt}
               casyPrijezdu={okno?.casyPrijezdu ?? null}
               skupinyCasu={skupinyCasu ?? okno?.skupinyCasu ?? null}
+              prijezdDen={prijezdDen}
+              casUlozeny={vstup && 'casUlozeny' in vstup ? vstup.casUlozeny ?? null : hodnoty.cas}
               onUlozeno={(next) => {
                 if (vstup) onVstup?.(next);
                 else setLokalne(next);
@@ -1108,6 +1114,8 @@ export function Guide({
               apartman={apt}
               casyPrijezdu={okno?.casyPrijezdu ?? null}
               skupinyCasu={skupinyCasu ?? okno?.skupinyCasu ?? null}
+              prijezdDen={prijezdDen}
+              casUlozeny={vstup && 'casUlozeny' in vstup ? vstup.casUlozeny ?? null : hodnoty.cas}
               onUlozeno={(next) => {
                 if (vstup) onVstup?.(next);
                 else setLokalne(next);

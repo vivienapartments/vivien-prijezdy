@@ -17,6 +17,7 @@ import { maRucni } from './rucni-pole';
 import type { ProcessStore, RezervaceRecord } from './store';
 import { textTelefonu } from './telefon';
 import { denPlatnostiPruvodce, isDepartureExpired, parseSignedToken } from './token';
+import { zmenaCasuUzavrena } from './zmena-casu';
 import { GUIDE_LANGS } from './types';
 import { odkazKarty, type UkolUpozorneni } from './prehled-odkaz';
 import { popisHosta, poznamenejUpozorneni, upozorniMajitele, type TelegramDruh } from './upozorneni';
@@ -110,6 +111,7 @@ export async function ulozVstupHosta(
     od?: string;
     kanal?: string;
   },
+  now = new Date(),
 ): Promise<VysledekUlozeni> {
   let overeni;
   try {
@@ -138,6 +140,8 @@ export async function ulozVstupHosta(
   };
 
   const vsechny = async () => (await store.listRezervace()).map((e) => e.record);
+  const zmenaUzavrena = () =>
+    zmenaCasuUzavrena({ prijezd: rec.prijezd, casPrijezdu: rec.casPrijezdu, predano: rec.predano }, now);
 
   const odmitniPozdniOdjezd = async (cas: string) => {
     await spalit();
@@ -171,8 +175,11 @@ export async function ulozVstupHosta(
 
   if (telo.akce === 'okno') {
     const vse = await vsechny();
-    const now = new Date();
     let pracovni = rec;
+    if ((telo.casPrijezd || telo.zrusit === 'prijezd' || telo.zrusit === 'oboji') && zmenaUzavrena()) {
+      await spalit();
+      return { ok: false, duvod: 'pozde-zmena' };
+    }
     const pushe: string[] = [];
     if (telo.zrusit === 'prijezd' || telo.zrusit === 'oboji') pracovni = zrusitZadost(pracovni, 'prijezd', now) || pracovni;
     if (telo.zrusit === 'odjezd' || telo.zrusit === 'oboji') pracovni = zrusitZadost(pracovni, 'odjezd', now) || pracovni;
@@ -216,7 +223,7 @@ export async function ulozVstupHosta(
         await spalit();
         return { ok: false, duvod: 'kanal' };
       }
-      const v = zadostOdjezdu(rec, await vsechny(), cas, 'pruvodce', new Date(), kanal);
+      const v = zadostOdjezdu(rec, await vsechny(), cas, 'pruvodce', now, kanal);
       if (!v) return odmitniPozdniOdjezd(cas);
       if (v.bezeZmeny) {
         return { ok: true, cas: rec.zadostOdjezd?.cas || cas, uroven: urovenZRezervace(rec) };
@@ -253,7 +260,7 @@ export async function ulozVstupHosta(
     }
     const bylo = rec.casOdjezdu ? zobrazCas(rec.casOdjezdu) : 'žádný';
     const nove = zobrazCas(cas);
-    const ted = new Date();
+    const ted = now;
     const uprava = poZmeneCasuOdjezdu(rec, cas, ted);
     const pushText = uprava?.push || textHostUlozil(rec, cas);
     const odlozit = !uprava?.push && odlozitPushCasuOdjezdu({ odjezd: rec.odjezd, casOdjezdu: cas }, ted);
@@ -286,6 +293,10 @@ export async function ulozVstupHosta(
     if (!jeCasHosta(cas)) {
       await spalit();
       return { ok: false, duvod: 'cas' };
+    }
+    if (rec.casPrijezdu && rec.casPrijezdu !== cas && zmenaUzavrena()) {
+      await spalit();
+      return { ok: false, duvod: 'pozde-zmena' };
     }
     const { casPrijezduNeniVolny, casyPrijezduProHosta, hostSlouceniZ, skupinyPrijezduProHosta } = await import('./sluceni-casu');
     const vsichniSlouceni = (await vsechny()).map(hostSlouceniZ);
@@ -340,7 +351,7 @@ export async function ulozVstupHosta(
       return { ok: false, duvod: 'cas' };
     }
     if (jeCasDrive(cas)) {
-      const v = zadostPrijezdu(rec, await vsechny(), cas, 'pruvodce', new Date());
+      const v = zadostPrijezdu(rec, await vsechny(), cas, 'pruvodce', now);
       if (!v) {
         await spalit();
         return { ok: false, duvod: 'cas' };
@@ -376,7 +387,7 @@ export async function ulozVstupHosta(
       : (rec.navrhy || []).filter((n) => n.pole !== 'casPrijezdu');
     if (navrhBrany) telefonBrana = rec.telefonBrana;
     const zmenaTelefonu = Boolean(rec.telefonBrana && telefonBrana && rec.telefonBrana !== telefonBrana);
-    const uprava = rucniCas ? null : poZmeneCasuPrijezdu(rec, cas, new Date());
+    const uprava = rucniCas ? null : poZmeneCasuPrijezdu(rec, cas, now);
     /** Pozdní příjezd žádáme i při ručním čase majitele (žádost čeká, ruční čas držíme). */
     const pozdni = vyzadujeZadostPozdni(cas) ? podaniZadostiPozdni(rec, cas) : null;
     const bezplatny = !pozdni ? zrusZadostPozdniPriBezplatnem(rec, cas) : null;
@@ -439,6 +450,10 @@ export async function ulozVstupHosta(
       await spalit();
       return { ok: false, duvod: 'cas' };
     }
+    if (rec.casPrijezdu && rec.casPrijezdu !== cas && zmenaUzavrena()) {
+      await spalit();
+      return { ok: false, duvod: 'pozde-zmena' };
+    }
     const { casPrijezduNeniVolny, casyPrijezduProHosta, hostSlouceniZ, skupinyPrijezduProHosta } = await import('./sluceni-casu');
     const vsichniSlouceni = (await vsechny()).map(hostSlouceniZ);
     if (casPrijezduNeniVolny(hostSlouceniZ(rec), vsichniSlouceni, cas)) {
@@ -464,7 +479,7 @@ export async function ulozVstupHosta(
       await ohlas(store, id, `${popisHosta(rec)}: host napsal ${novy}, váš čas zůstává`, 'cas-prijezdu');
       return { ok: true, uroven: urovenZRezervace(rec) };
     }
-    const upravaCas = poZmeneCasuPrijezdu(rec, cas, new Date());
+    const upravaCas = poZmeneCasuPrijezdu(rec, cas, now);
     const zapis = poznamenej(
       rec,
       upravaCas?.historie || `Čas příjezdu ${bylo} → ${novy}`,
