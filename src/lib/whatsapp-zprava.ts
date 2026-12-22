@@ -25,6 +25,7 @@ import {
   ZPRAVA_BRANA_1,
   ZPRAVA_BRANA_2,
   ZPRAVA_BRANA_3,
+  CHECKIN_1_VETA,
   ZPRAVA_CHECKIN_1,
   ZPRAVA_CHECKIN_2,
   ZPRAVA_CHECKIN_3,
@@ -591,8 +592,15 @@ export function textCheckinu(
   _zdroj?: string | null,
   url?: string | null,
   stupen: 1 | 2 | 3 = 1,
+  apartman?: string | null,
 ): string {
-  return nahradCheckinOdkaz(textHosta(CHECKIN_STUPEN[stupen], lang), lang, url || null);
+  let sablona = textHosta(CHECKIN_STUPEN[stupen], lang);
+  if (stupen === 1 && apartman === 'V6') {
+    const jazyk = lang && lang in CHECKIN_1_VETA ? lang : 'en';
+    const veta = CHECKIN_1_VETA[jazyk];
+    sablona = sablona.replace(veta.apartmany, veta.river);
+  }
+  return nahradCheckinOdkaz(sablona, lang, url || null);
 }
 
 export function textNerozbalen(lang: GuideLang | null, _chybi?: ChybejiciKrok[]): string {
@@ -630,9 +638,10 @@ export function zpravaCheckinu(
   zdroj?: string | null,
   url?: string | null,
   stupen: 1 | 2 | 3 = 1,
+  apartman?: string | null,
 ): string {
   const druh = stupen === 3 ? 'checkin3' : stupen === 2 ? 'checkin2' : 'checkin';
-  return sestav(textCheckinu(lang, zdroj, url, stupen), null, lang, druh);
+  return sestav(textCheckinu(lang, zdroj, url, stupen, apartman), null, lang, druh);
 }
 
 export function zpravaCheckinNedojezdu(lang: GuideLang | null, url?: string | null): string {
@@ -838,7 +847,7 @@ export function zpravyMenu(opts: {
     (opts.otevrenoPocet ?? 0) === 0 &&
     (opts.stav === 'odeslano' || opts.stav === 'odeslano_s_vyhradou');
   const texty: Record<DruhZpravy, string> = {
-    checkin: zpravaCheckinu(opts.lang, opts.zdroj, opts.checkinUrl, 1),
+    checkin: zpravaCheckinu(opts.lang, opts.zdroj, opts.checkinUrl, 1, opts.apartman),
     checkin2: zpravaCheckinu(opts.lang, opts.zdroj, opts.checkinUrl, 2),
     checkin3: zpravaCheckinu(opts.lang, opts.zdroj, opts.checkinUrl, 3),
     checkinNedojezd: zpravaCheckinNedojezdu(opts.lang, opts.checkinUrl),

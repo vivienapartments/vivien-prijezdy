@@ -2,10 +2,18 @@
 
 import { useRouter } from 'next/navigation';
 import { Guide } from '@/components/Guide';
+import type { ZpravaOdNas } from '@/components/ZpravyOdNas';
+import { zpravaPotvrzeniOdjezdu } from '@/lib/odjezd-potvrzeni';
+import { SHRNUTI_NADPIS, SHRNUTI_SBALENA, textShrnutiZaklad } from '@/lib/shrnuti';
+import {
+  ZPRAVA_CAS_NADPIS,
+  ZPRAVA_CAS_SBALENA,
+  ZPRAVA_CAS_TEXT,
+} from '@/lib/zpravy-od-nas-texty';
 import { denPraha, posunDen } from '@/lib/brana';
 import { casyDrive } from '@/lib/okno-pobytu';
 import { casyPrijezduProHosta, skupinyPrijezduProHosta } from '@/lib/sluceni-casu';
-import { parseApt, parseLang } from '@/lib/i18n';
+import { parseApt, parseLang, t } from '@/lib/i18n';
 import { kodyProHosta } from '@/lib/kody-pruvodce';
 import type { GuideSecrets } from '@/lib/secrets';
 import type { AptId, GuideLang, Prijezd } from '@/lib/types';
@@ -72,6 +80,35 @@ export function NahledClient({ secrets, searchParams }: Props) {
     souhlas: one(searchParams.souhlas) === '1',
   };
   // Demo žádostí: ?zadost=drive (dřívější) nebo ?zadost=pozni (po 20:00).
+  const zpravyNahled: ZpravaOdNas[] =
+    one(searchParams.zpravy) === '1'
+      ? [
+          {
+            id: 'cas',
+            nova: false,
+            nadpis: t(ZPRAVA_CAS_NADPIS, lang),
+            text: t(ZPRAVA_CAS_TEXT, lang).replaceAll('{{CAS}}', '17:00'),
+            sbalenyTitulek: t(ZPRAVA_CAS_SBALENA, lang),
+          },
+          {
+            id: 'shrnuti',
+            nova: false,
+            nadpis: SHRNUTI_NADPIS[lang],
+            text: textShrnutiZaklad(
+              {
+                casPrijezdu: '17:00',
+                zpusobPrijezdu: 'pesky',
+                telefonBrana: null,
+                apartman: apt,
+                jazyk: lang,
+              },
+              lang,
+            ),
+            sbalenyTitulek: SHRNUTI_SBALENA[lang],
+          },
+          zpravaPotvrzeniOdjezdu('10:00', false, lang),
+        ]
+      : [];
   const zadostDruh = one(searchParams.zadost);
   const casZadosti = hodnoty.cas || (zadostDruh === 'pozni' ? '20:30' : '11:30');
   const vstup = {
@@ -187,6 +224,7 @@ export function NahledClient({ secrets, searchParams }: Props) {
       vstup={vstup}
       onVstup={zapisVstup}
       skupinyCasu={skupinyNahled}
+      zpravyOdNas={zpravyNahled}
       showDevBar
       onDevChange={write}
       odjezd={

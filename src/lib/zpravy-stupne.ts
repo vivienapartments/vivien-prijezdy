@@ -22,6 +22,66 @@ export const ZPRAVA_CHECKIN_1: Record<GuideLang, string> = {
   fi: "Hyvää päivää,\n\nkiitos, että valitsitte majoituksenne VIVIEN Apartmentsista.\n\nPyydämme teitä tekemään ennen saapumista kaksi lyhyttä vaihetta.\n\n1. Online-sisäänkirjautuminen\nTäyttäkää ensin kaikkien majoittujien tiedot:\n\n{odkaz}\n\n2. Saapumisopas\nSisäänkirjautumisen jälkeen saatte automaattisesti henkilökohtaisen oppaan, jossa\n\n- valitkaa saapumistapa,\n- kertokaa arvioitu saapumisaika,\n- vahvistakaa majoituksen säännöt.\n\nKun tiedot on täytetty, näette saapumiseenne mukautetun oppaan, jossa on navigointi, pysäköintiohjeet ja muut tärkeät tiedot. Myöhemmin löydätte sieltä myös sisäänpääsyn PIN-koodit.\n\nNäiden tietojen ansiosta voimme valmistella kaiken ajoissa, tarvittaessa aktivoida pysäköintialueen portin ja ottaa teidät vastaan henkilökohtaisesti ilman turhaa odottelua.\n\nJos tarvitsette jotain, autamme mielellämme.\n\nOdotamme vierailuanne.",
 };
 
+/** První věta check-inu. U River Dream majitel vybral 22. 12. 2026 variantu 2. */
+export const CHECKIN_1_VETA: Record<GuideLang, { apartmany: string; river: string }> = {
+  cs: {
+    apartmany: 'děkujeme, že jste si pro svůj pobyt vybrali VIVIEN Apartments.',
+    river: 'děkujeme, že jste si pro svůj pobyt vybrali VIVIEN River Dream ze série ubytování VIVIEN Apartments.',
+  },
+  en: {
+    apartmany: 'thank you for choosing VIVIEN Apartments for your stay.',
+    river: 'thank you for choosing VIVIEN River Dream from the VIVIEN Apartments accommodation series for your stay.',
+  },
+  de: {
+    apartmany: 'vielen Dank, dass Sie für Ihren Aufenthalt VIVIEN Apartments gewählt haben.',
+    river: 'vielen Dank, dass Sie für Ihren Aufenthalt VIVIEN River Dream aus der Unterkunftsserie VIVIEN Apartments gewählt haben.',
+  },
+  pl: {
+    apartmany: 'dziękujemy, że na swój pobyt wybraliście VIVIEN Apartments.',
+    river: 'dziękujemy, że na swój pobyt wybraliście VIVIEN River Dream z serii noclegów VIVIEN Apartments.',
+  },
+  uk: {
+    apartmany: 'дякуємо, що для свого перебування обрали VIVIEN Apartments.',
+    river: 'дякуємо, що для свого перебування обрали VIVIEN River Dream із серії помешкань VIVIEN Apartments.',
+  },
+  'zh-Hant': {
+    apartmany: '感謝您選擇 VIVIEN Apartments 作為住宿。',
+    river: '感謝您選擇 VIVIEN River Dream 作為住宿，它屬於 VIVIEN Apartments 系列。',
+  },
+  sv: {
+    apartmany: 'tack för att ni valt VIVIEN Apartments för er vistelse.',
+    river: 'tack för att ni valt VIVIEN River Dream ur boendeserien VIVIEN Apartments för er vistelse.',
+  },
+  es: {
+    apartmany: 'gracias por elegir VIVIEN Apartments para su estancia.',
+    river: 'gracias por elegir VIVIEN River Dream de la serie de alojamientos VIVIEN Apartments para su estancia.',
+  },
+  fr: {
+    apartmany: 'merci d’avoir choisi VIVIEN Apartments pour votre séjour.',
+    river: 'merci d’avoir choisi VIVIEN River Dream de la série d’hébergements VIVIEN Apartments pour votre séjour.',
+  },
+  it: {
+    apartmany: 'grazie per aver scelto VIVIEN Apartments per il vostro soggiorno.',
+    river: 'grazie per aver scelto VIVIEN River Dream della serie di alloggi VIVIEN Apartments per il vostro soggiorno.',
+  },
+  pt: {
+    apartmany: 'obrigado por terem escolhido o VIVIEN Apartments para a vossa estadia.',
+    river: 'obrigado por terem escolhido o VIVIEN River Dream da série de alojamentos VIVIEN Apartments para a vossa estadia.',
+  },
+  hu: {
+    apartmany: 'köszönjük, hogy a VIVIEN Apartments-et választották tartózkodásukhoz.',
+    river: 'köszönjük, hogy a VIVIEN River Dream szállást választották, amely a VIVIEN Apartments sorozat része.',
+  },
+  da: {
+    apartmany: 'tak, fordi I har valgt VIVIEN Apartments til jeres ophold.',
+    river: 'tak, fordi I har valgt VIVIEN River Dream fra serien VIVIEN Apartments til jeres ophold.',
+  },
+  fi: {
+    apartmany: 'kiitos, että valitsitte majoituksenne VIVIEN Apartmentsista.',
+    river: 'kiitos, että valitsitte majoitukseksi VIVIEN River Dreamin, joka kuuluu VIVIEN Apartments -sarjaan.',
+  },
+};
+
 /** A2 · chybí check-in, 2. stupeň (ostřejší). */
 export const ZPRAVA_CHECKIN_2: Record<GuideLang, string> = {
   cs: "Dobrý den, online check-in od vás stále nemáme. Bez něj vám nemůžeme poslat průvodce s PINy a nebudeme vás moci ubytovat. Vyplňte ho prosím co nejdříve. {odkaz}\n\nPo check-inu vám hned přijde průvodce k příjezdu. Otevřete ho prosím a vyplňte v něm čas a způsob příjezdu. Teprve pak je vše hotové.",

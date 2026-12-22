@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { GUIDE_LANGS } from './types';
 import {
+  CHECKIN_1_VETA,
   ODKAZ_UNIVERZALNI,
   ZPRAVA_BRANA_1,
   ZPRAVA_BRANA_2,
@@ -61,6 +62,18 @@ describe('zprávy stupně', () => {
       expect(zpravaPruvodce3(lang, null)).not.toContain('{');
       expect(zpravaPruvodceEmail(lang, 'https://example.com/p', 'Jana')).not.toContain('{');
       expect(zpravaPruvodceEmail(lang, 'https://example.com/p', null)).not.toContain('{');
+    }
+  });
+
+  it('první check-in u River Dream jmenuje sérii, u ostatních zůstane VIVIEN Apartments', () => {
+    for (const lang of GUIDE_LANGS) {
+      const river = zpravaCheckinu(lang, 'Booking', null, 1, 'V6');
+      const ostatni = zpravaCheckinu(lang, 'Booking', null, 1, 'V1');
+      expect(ZPRAVA_CHECKIN_1[lang]).toContain(CHECKIN_1_VETA[lang].apartmany);
+      expect(river).toContain(CHECKIN_1_VETA[lang].river);
+      expect(river).not.toContain(CHECKIN_1_VETA[lang].apartmany);
+      expect(ostatni).toContain(CHECKIN_1_VETA[lang].apartmany);
+      expect(ostatni).not.toContain('River Dream');
     }
   });
 

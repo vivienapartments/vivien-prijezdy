@@ -831,6 +831,10 @@ export function Guide({
               </span>
               <span className="pv-sbal__veta">{tt(TX.tipyNaWebu.lead)}</span>
             </span>
+            <span className="pv-sbal__btn" aria-hidden="true">
+              <span className="pv-sbal__btn-open">{tt(TX.ui.expandSection)} ▾</span>
+              <span className="pv-sbal__btn-close">{tt(TX.ui.collapseSection)} ▴</span>
+            </span>
           </summary>
         <div className="pv-flow__card-head">
           <h2 className="pv-flow__title">
@@ -873,6 +877,10 @@ export function Guide({
             <span className="pv-sbal__text">
               <span className="pv-sbal__nadpis">{tt(TX.psApartmany.title)}</span>
               <span className="pv-sbal__veta">{tt(TX.psApartmany.text)}</span>
+            </span>
+            <span className="pv-sbal__btn" aria-hidden="true">
+              <span className="pv-sbal__btn-open">{tt(TX.ui.expandSection)} ▾</span>
+              <span className="pv-sbal__btn-close">{tt(TX.ui.collapseSection)} ▴</span>
             </span>
           </summary>
         <div className="pv-ps__box">
@@ -1126,8 +1134,8 @@ export function Guide({
           </div>
         ) : null}
 
-        {zpravyLokal.length > 0 ? (
-          <ZpravyOdNas zpravy={zpravyLokal} onPrecteno={prectiZpravuOdNas} lang={lang} />
+        {zpravyLokal.some((z) => z.nova) ? (
+          <ZpravyOdNas zpravy={zpravyLokal} onPrecteno={prectiZpravuOdNas} lang={lang} jen="nove" />
         ) : null}
 
         {osa.length ? (
@@ -1771,6 +1779,11 @@ export function Guide({
               return [...insertBefore, sectionLi, ...insertAfter];
             })}
           </ol>
+        ) : null}
+        {zpravyLokal.some((z) => !z.nova) ? (
+          <div className="pv-zpravy-dole">
+            <ZpravyOdNas zpravy={zpravyLokal} onPrecteno={prectiZpravuOdNas} lang={lang} jen="prectene" />
+          </div>
         ) : null}
           </>
         )}

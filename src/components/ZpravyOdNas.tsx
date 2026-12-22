@@ -22,13 +22,15 @@ type Props = {
   zpravy: ZpravaOdNas[];
   onPrecteno: (id: ZpravaOdNas['id']) => void;
   lang: GuideLang;
+  /** Nové okno zůstane. Přečtené boxy jdou zvlášť dolů. */
+  jen?: 'nove' | 'prectene';
 };
 
 /**
  * Potvrzení od nás: nejdřív celá zpráva (C2), po Pokračovat sbalený box.
- * Nové jdou jedna po druhé. Už přečtené znovu nepřekáží.
+ * Nové jdou jedna po druhé. Už přečtené jsou dole, ať nahoře nepřekáží.
  */
-export function ZpravyOdNas({ zpravy, onPrecteno, lang }: Props) {
+export function ZpravyOdNas({ zpravy, onPrecteno, lang, jen }: Props) {
   const fronta = useMemo(() => zpravy.filter((z) => z.nova), [zpravy]);
   const [aktivniId, setAktivniId] = useState<ZpravaOdNas['id'] | null>(null);
 
@@ -39,13 +41,16 @@ export function ZpravyOdNas({ zpravy, onPrecteno, lang }: Props) {
   const aktivni = zpravy.find((z) => z.id === aktivniId && z.nova) ?? null;
   const prectene = zpravy.filter((z) => !z.nova);
 
+  const ukazPrectene = jen !== 'nove';
+  const ukazNove = jen !== 'prectene';
+
   return (
     <>
-      {prectene.map((z) => (
-        <SbalenaZprava key={z.id} zprava={z} lang={lang} />
-      ))}
+      {ukazPrectene
+        ? prectene.map((z) => <SbalenaZprava key={z.id} zprava={z} lang={lang} />)
+        : null}
 
-      {aktivni ? (
+      {ukazNove && aktivni ? (
         <div className="pv-zprava-overlay" role="dialog" aria-modal="true" aria-labelledby={`pv-zprava-${aktivni.id}`}>
           <div className="pv-zprava-overlay__karta">
             <p className="pv-zprava-overlay__krok">{t(ZPRAVA_OD_NAS_KROK, lang)}</p>
