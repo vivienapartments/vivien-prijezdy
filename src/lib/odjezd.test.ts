@@ -539,6 +539,9 @@ describe('odjezd', () => {
       }),
     );
     expect(otevreny.split('V kolik dnes odjíždíte?').length - 1).toBe(1);
+    expect(otevreny).toContain('Setkání v');
+    expect(otevreny).toContain('pv-vstup__zmenit');
+    expect(otevreny).toContain('>Změnit<');
 
     const zavreny = renderToStaticMarkup(
       createElement(Guide, {

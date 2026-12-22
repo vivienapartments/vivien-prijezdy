@@ -995,6 +995,29 @@ export function Guide({
         ) : null}
         {odjezdNahore ? (
           <>
+            {!ubytovan && !ziveKody ? (
+              <>
+                <StavApartmanu lang={lang} stav={okno?.stavApartmanu} />
+                <VstupHosta
+                  lang={lang}
+                  predano={false}
+                  token={vstup?.cteni ? null : (vstup?.token ?? null)}
+                  cteni={Boolean(vstup?.cteni)}
+                  hodnoty={hodnoty}
+                  predvyplneny={vstup?.predvyplneny ?? ''}
+                  nejdrive={okno?.slotyPrijezd[0]}
+                  stavZadosti={stavPrijezduProPruvodce(lang, okno)}
+                  stavOdjezdu={stavOdjezdu}
+                  apartman={apt}
+                  casyPrijezdu={okno?.casyPrijezdu ?? null}
+                  skupinyCasu={skupinyCasu ?? okno?.skupinyCasu ?? null}
+                  onUlozeno={(next) => {
+                    if (vstup) onVstup?.(next);
+                    else setLokalne(next);
+                  }}
+                />
+              </>
+            ) : null}
             <OdjezdRamecek
               lang={lang}
               den={odjezd?.den ?? null}
