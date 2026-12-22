@@ -2,6 +2,11 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import type { UklidKarta } from '@/lib/uklid-den';
+import {
+  UKLID_PRIPOMINKA_TEXT,
+  oznacPripominkuUklidu,
+  pripominkaUkliduOdkliknuta,
+} from '@/lib/uklid-pripominka';
 
 type DenVolba = 'dnes' | 'zitra' | 'pozitri';
 
@@ -32,17 +37,19 @@ function datumCesky(ymd: string): string {
   return `${d}. ${m}. ${y}`;
 }
 
-export function UklidClient() {
+export function UklidClient({ nahled }: { nahled?: DenOdpoved } = {}) {
   const [volba, setVolba] = useState<DenVolba>('dnes');
-  const [data, setData] = useState<DenOdpoved | null>(null);
+  const [data, setData] = useState<DenOdpoved | null>(nahled ?? null);
   const [chyba, setChyba] = useState('');
   const [cekam, setCekam] = useState(false);
   const [zavadyId, setZavadyId] = useState<string | null>(null);
   const [zavadyText, setZavadyText] = useState('');
   const [sbalene, setSbalene] = useState<Record<string, boolean>>({});
   const [pushHlaska, setPushHlaska] = useState('');
+  const [pripominka, setPripominka] = useState<UklidKarta | null>(null);
 
   const nacti = useCallback(async (ktery: DenVolba) => {
+    if (nahled) return;
     setCekam(true);
     setChyba('');
     try {
@@ -63,9 +70,10 @@ export function UklidClient() {
     } finally {
       setCekam(false);
     }
-  }, [data?.dny]);
+  }, [data?.dny, nahled]);
 
   useEffect(() => {
+    if (nahled) return;
     void nacti('dnes');
     // jen při startu
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -73,6 +81,7 @@ export function UklidClient() {
 
   async function zmenDen(nova: DenVolba) {
     setVolba(nova);
+    if (nahled) return;
     if (!data?.dny) {
       await nacti(nova);
       return;
@@ -176,8 +185,45 @@ export function UklidClient() {
   const dnesni = volba === 'dnes';
   const pocty = data?.pocty || { dnes: 0, zitra: 0, pozitri: 0 };
 
+  useEffect(() => {
+    const den = data?.den;
+    if (!den) {
+      setPripominka(null);
+      return;
+    }
+    const dalsi = (data.karty || []).find(
+      (k) => k.pripominka && !pripominkaUkliduOdkliknuta(den, k.rezervace),
+    );
+    setPripominka(dalsi || null);
+  }, [data]);
+
+  function odklikniPripominku() {
+    if (!data?.den || !pripominka) return;
+    oznacPripominkuUklidu(data.den, pripominka.rezervace);
+    const dalsi = (data.karty || []).find(
+      (k) =>
+        k.pripominka &&
+        k.rezervace !== pripominka.rezervace &&
+        !pripominkaUkliduOdkliknuta(data.den!, k.rezervace),
+    );
+    setPripominka(dalsi || null);
+  }
+
   return (
     <main className="uk">
+      {pripominka ? (
+        <div className="uk-pripominka" role="dialog" aria-modal="true" aria-labelledby="uk-pripominka-nadpis">
+          <div className="uk-pripominka__karta">
+            <p className="uk-pripominka__byt" id="uk-pripominka-nadpis">
+              {pripominka.apartman}
+            </p>
+            <p className="uk-pripominka__text">{UKLID_PRIPOMINKA_TEXT}</p>
+            <button type="button" onClick={odklikniPripominku}>
+              Rozumím
+            </button>
+          </div>
+        </div>
+      ) : null}
       <h1>Úklid</h1>
       <p className="uk-kdo">
         Miluška

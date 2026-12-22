@@ -8,6 +8,7 @@ import {
 } from './dnesek';
 import { jeHodina, zobrazCas } from './odjezd';
 import type { RezervaceRecord } from './store';
+import { maPripominkuUklidu } from './uklid-pripominka';
 
 export type UklidEmailStav = 'muze' | 'odeslano' | 'bez_emailu' | 'skryt';
 
@@ -28,6 +29,8 @@ export type UklidKarta = {
     stav: UklidEmailStav;
     odeslanoText: string | null;
   };
+  /** Čistička, mýdlo a šampon. V pondělí a ve čtvrtek, nebo v den odjezdu když ten den úklid nešel. */
+  pripominka: boolean;
 };
 
 export type UklidDenOdpoved = {
@@ -203,6 +206,7 @@ export function sestavUklidDen(
       muzeUklidit: !uklizeno,
       dalsiRezervace: r.dalsiRezervace,
       emailHostovi: email,
+      pripominka: maPripominkuUklidu(den, odjezd?.prijezd, odjezd?.odjezd),
     };
   });
 
