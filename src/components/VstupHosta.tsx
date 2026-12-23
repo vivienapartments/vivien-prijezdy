@@ -627,7 +627,11 @@ export function VstupHosta({
             </button>
           )}
           <ul className="pv-vstup__zamky">
-            {[VT.vstupZamekCesta, VT.vstupZamekParkovani, VT.vstupZamekWifi].map((veta) => (
+            {[
+              VT.vstupZamekCesta,
+              ukazPiny ? VT.vstupZamekParkovani : VT.vstupZamekParkovaniBezBrany,
+              VT.vstupZamekWifi,
+            ].map((veta) => (
               <li key={veta.cs}>
                 <Zamek />
                 <span>{tt(veta)}</span>

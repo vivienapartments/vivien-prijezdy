@@ -432,3 +432,43 @@ describe('průvodce se otevře až po údajích', () => {
     expect(po).not.toContain('Tady budou vaše PINy.');
   });
 });
+
+function htmlZamku(apt: 'V1' | 'V6', lang: 'cs' | 'en') {
+  return renderToStaticMarkup(
+    createElement(Guide, {
+      apt,
+      lang,
+      secrets,
+      stay: { noci: 2, osob: 2 },
+      kody: null,
+      vstup: {
+        token: null,
+        uroven: 'nic',
+        hodnoty: {
+          cas: null,
+          zpusob: null,
+          telefon: '',
+          spz: '',
+          pujcene: false,
+          souhlas: false,
+        },
+        predvyplneny: '',
+      },
+    }),
+  );
+}
+
+describe('zámek parkování v průvodci', () => {
+  it('V1 má Parkování a brána, V6 jen Parkování', () => {
+    const v1cs = htmlZamku('V1', 'cs');
+    const v6cs = htmlZamku('V6', 'cs');
+    const v1en = htmlZamku('V1', 'en');
+    const v6en = htmlZamku('V6', 'en');
+    expect(v1cs).toContain('Parkování a brána');
+    expect(v6cs).toContain('Parkování');
+    expect(v6cs).not.toContain('Parkování a brána');
+    expect(v1en).toContain('Parking and the gate');
+    expect(v6en).toContain('Parking');
+    expect(v6en).not.toContain('Parking and the gate');
+  });
+});

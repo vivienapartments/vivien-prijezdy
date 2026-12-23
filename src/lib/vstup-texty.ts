@@ -1009,6 +1009,24 @@ export const vstupZamekParkovani: LText = {
   pt: 'Estacionamento e portão',
 };
 
+/** Byt bez PINů (dnes V6) bránu nemá. */
+export const vstupZamekParkovaniBezBrany: LText = {
+  cs: 'Parkování',
+  en: 'Parking',
+  de: 'Parken',
+  pl: 'Parking',
+  uk: 'Паркування',
+  'zh-Hant': '停車',
+  sv: 'Parkering',
+  es: 'Aparcamiento',
+  hu: 'Parkolás',
+  da: 'Parkering',
+  fi: 'Pysäköinti',
+  fr: 'Stationnement',
+  it: 'Parcheggio',
+  pt: 'Estacionamento',
+};
+
 export const vstupZamekWifi: LText = {
   cs: 'WiFi',
   en: 'WiFi',

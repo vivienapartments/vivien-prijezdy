@@ -411,23 +411,6 @@ const DEN_NEROZBALEN: Record<JazykZpravy, string> = {
   pt: 'Olá, hoje é o dia da vossa chegada. Para verem os códigos PIN de entrada, no guia ainda têm de {kroky}. Demora um minuto. Obrigado.',
 };
 
-const DEN_CAS: Record<JazykZpravy, string> = {
-  cs: 'Dobrý den, dnes se na vás těšíme. Počítáme s vámi kolem {čas}. Asi čtvrt hodiny předem nám napište, že budete na místě, a budeme vás čekat. Na domluvený čas čekáme 10 minut. Kdyby se čas změnil, opravte ho v průvodci nebo nám napište.',
-  en: 'Hello, we are looking forward to seeing you today. We are expecting you around {čas}. About a quarter of an hour beforehand, write to us that you will be there, and we will be waiting for you. We wait 10 minutes past the agreed time. If the time changes, correct it in the guide or write to us.',
-  de: 'Guten Tag, wir freuen uns heute auf Sie. Wir rechnen mit Ihnen gegen {čas}. Etwa eine Viertelstunde vorher schreiben Sie uns, dass Sie da sein werden, und wir warten auf Sie. Auf die vereinbarte Zeit warten wir 10 Minuten. Wenn sich die Zeit ändert, korrigieren Sie sie im Leitfaden oder schreiben Sie uns.',
-  pl: 'Dzień dobry, cieszymy się, że dziś przyjedziecie. Spodziewamy się Was około {čas}. Około kwadransa wcześniej napiszcie, że będziecie na miejscu, a będziemy na Was czekać. Na umówioną godzinę czekamy 10 minut. Gdyby godzina się zmieniła, poprawcie ją w przewodniku albo napiszcie nam.',
-  uk: 'Добрий день, сьогодні на вас чекаємо. Розраховуємо на вас близько {čas}. Приблизно за чверть години напишіть, що будете на місці, і ми вас чекатимемо. На домовлений час чекаємо 10 хвилин. Якщо час зміниться, виправте його в путівнику або напишіть нам.',
-  'zh-Hant': '您好，今天期待您的到來。我們預計您大約 {čas} 到。請在大約一刻鐘前寫說您會到，我們會等您。約定時間我們等 10 分鐘。如果時間有變，請在指南裡改，或寫訊息給我們。',
-  sv: 'Hej, vi ser fram emot att träffa er i dag. Vi räknar med er omkring {čas}. Ungefär en kvart i förväg skriver ni att ni kommer att vara på plats, så väntar vi på er. Vi väntar 10 minuter efter den avtalade tiden. Om tiden ändras, rätta den i guiden eller skriv till oss.',
-  es: 'Hola, hoy nos alegramos de verles. Les esperamos alrededor de las {čas}. Un cuarto de hora antes escríbannos que ya van a estar, y esperamos nosotros. Esperamos 10 minutos a partir de la hora acordada. Si la hora cambia, corríjanla en la guía o escríbannos.',
-  hu: 'Jó napot, ma várjuk Önöket. Körülbelül {čas} körül számítunk Önökre. Negyedórával előtte írják meg, hogy ott lesznek, és mi várunk Önökre. A megbeszélt időpontra 10 percet várunk. Ha az időpont változik, javítsák ki az útmutatóban, vagy írjanak nekünk.',
-  da: 'Hej, vi glæder os til at se jer i dag. Vi venter jer omkring {čas}. Cirka et kvarter før skal I skrive til os, at I snart er der, så venter vi på jer. Vi venter 10 minutter efter det aftalte tidspunkt. Hvis tidspunktet ændrer sig, så ret det i guiden eller skriv til os.',
-  fi: 'Hyvää päivää, tänään nähdään. Odotamme teitä noin klo {čas}. Kirjoittakaa meille noin varttia etukäteen, että olette tulossa, niin olemme vastassa. Sovittuna aikana odotamme 10 minuuttia. Jos aika muuttuu, korjatkaa se oppaaseen tai kirjoittakaa meille.',
-  fr: "Bonjour, nous nous réjouissons de vous accueillir aujourd’hui. Nous vous attendons vers {čas}. Environ un quart d’heure avant, écrivez-nous que vous serez là, et nous vous attendrons. Nous attendons 10 minutes après l’heure convenue. Si l’heure change, corrigez-la dans le guide ou écrivez-nous.",
-  it: "Buongiorno, oggi vi aspettiamo. Vi attendiamo verso le {čas}. Circa un quarto d’ora prima scriveteci che state arrivando e vi aspetteremo. Aspettiamo 10 minuti oltre l’orario concordato. Se l’orario cambia, correggetelo nella guida o scriveteci.",
-  pt: 'Olá, hoje é o dia da vossa chegada. Esperamos por vocês por volta das {čas}. Cerca de um quarto de hora antes, escrevam-nos a avisar que já vão a chegar e estaremos à vossa espera. Esperamos 10 minutos depois da hora combinada. Se a hora mudar, corrijam-na no guia ou escrevam-nos.',
-};
-
 const odHodina = casZMinut(PRIPLATEK_OD);
 const kcKrok = String(PRIPLATEK_KC);
 
