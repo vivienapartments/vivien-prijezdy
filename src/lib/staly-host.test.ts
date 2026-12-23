@@ -191,6 +191,8 @@ describe('stálý host', () => {
     expect(samo.telefonRezervace).toBeNull();
     const poAkceptu = akceptujKontaktyZMinula(rec, info!);
     expect(poAkceptu.telefonRezervace).toContain('777');
+    expect(poAkceptu.telefonRezervaceWa).toBe('420777111222');
+    expect(radekZRezervace(poAkceptu).telefonWa).toBe('420777111222');
     expect(poAkceptu.stav).toBe('neodeslano');
     const odmitnuto = { ...novy, telefonZMinulaOdmitnut: true };
     const poOdmitnuti = stalyHostPro(odmitnuto, [stary, odmitnuto]);

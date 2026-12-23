@@ -4277,6 +4277,9 @@ export function PrehledClient({
             ? {
                 ...r,
                 telefonText: r.telefonText || (tel ? textTelefonu(tel.ulozeny) : r.telefonText),
+                telefonWa: r.telefonWa || tel?.wa || null,
+                telefonNejisty: r.telefonWa || tel?.wa ? false : tel ? tel.nejisty : r.telefonNejisty,
+                telefonKtery: r.telefonKtery || (tel ? 'rezervace' : r.telefonKtery),
                 email: r.email.includes('@') ? r.email : staly.emailZMinula || r.email,
                 faktura: r.faktura || staly.fakturaZMinula,
                 stalyHost: r.stalyHost
@@ -4296,6 +4299,7 @@ export function PrehledClient({
     const json = (await res.json().catch(() => null)) as {
       ok?: boolean;
       telefon?: string | null;
+      telefonWa?: string | null;
       email?: string | null;
       faktura?: PrehledRadek['faktura'];
     } | null;
@@ -4303,14 +4307,18 @@ export function PrehledClient({
       setHlaska('Neuloženo, zkuste znovu');
       return false;
     }
-    const text = json.telefon ? textTelefonu(json.telefon) : row.telefonText;
+    const tel = json.telefon ? normalizujTelefon(json.telefon, row.narodnost) : null;
+    const waNove = json.telefonWa || tel?.wa || null;
+    const text = tel ? textTelefonu(tel.ulozeny) : json.telefon ? textTelefonu(json.telefon) : row.telefonText;
     setRadky((prev) =>
       prev.map((r) =>
         r.rezervace === row.rezervace
           ? {
               ...r,
               telefonText: r.telefonText || text,
-              telefonWa: r.telefonWa,
+              telefonWa: r.telefonWa || waNove,
+              telefonNejisty: r.telefonWa || waNove ? false : tel ? tel.nejisty : r.telefonNejisty,
+              telefonKtery: r.telefonKtery || (text ? 'rezervace' : r.telefonKtery),
               email: r.email.includes('@') ? r.email : json.email || r.email,
               faktura: r.faktura || json.faktura || null,
               stalyHost: r.stalyHost

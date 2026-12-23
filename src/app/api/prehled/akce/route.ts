@@ -1771,6 +1771,7 @@ export async function POST(request: Request): Promise<NextResponse> {
       {
         ok: true,
         telefon: dalsi.telefonRezervace || dalsi.telefon,
+        telefonWa: dalsi.telefonRezervaceWa || dalsi.telefonWa,
         email: dalsi.emailHosta,
         faktura: dalsi.faktura,
       },
