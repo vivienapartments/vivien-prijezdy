@@ -415,20 +415,20 @@ const odHodina = casZMinut(PRIPLATEK_OD);
 const kcKrok = String(PRIPLATEK_KC);
 
 const DEN_PRIPLATEK: Record<JazykZpravy, string> = {
-  cs: `Příjezd po ${odHodina} je za příplatek ${kcKrok}\u00A0Kč za každou započatou půlhodinu podle skutečného času, teď by to bylo {částka}\u00A0Kč, platí se na místě.`,
-  en: `Arrival after ${odHodina} is a surcharge of ${kcKrok}\u00A0Kč for each half-hour started, based on the actual time of arrival. Right now that would be {částka}\u00A0Kč, paid on the spot.`,
-  de: `Eine Anreise nach ${odHodina} kostet einen Zuschlag von ${kcKrok}\u00A0Kč für jede angefangene halbe Stunde nach der tatsächlichen Ankunftszeit. Jetzt wären das {částka}\u00A0Kč, zahlbar vor Ort.`,
-  pl: `Przyjazd po ${odHodina} jest za dopłatą ${kcKrok}\u00A0Kč za każdą rozpoczętą półgodzinę według rzeczywistej godziny przyjazdu. Teraz byłoby to {částka}\u00A0Kč, płatne na miejscu.`,
-  uk: `Приїзд після ${odHodina} з доплатою ${kcKrok}\u00A0Kč за кожні розпочаті пів години за фактичним часом приїзду. Зараз це було б {částka}\u00A0Kč, сплачується на місці.`,
-  'zh-Hant': `${odHodina} 後抵達按實際抵達時間，每開始計算的半小時加價 ${kcKrok}\u00A0Kč。現在是 {částka}\u00A0Kč，在現場支付。`,
-  sv: `Ankomst efter ${odHodina} kostar ett tillägg på ${kcKrok}\u00A0Kč för varje påbörjad halvtimme efter den verkliga ankomsten. Just nu skulle det bli {částka}\u00A0Kč, och det betalas på plats.`,
-  es: `La llegada después de las ${odHodina} lleva un suplemento de ${kcKrok}\u00A0Kč por cada media hora empezada, según la hora real. Ahora serían {částka}\u00A0Kč, se paga en el momento.`,
-  hu: `A ${odHodina} utáni érkezés pótdíja ${kcKrok}\u00A0Kč minden megkezdett félóráért, a tényleges érkezési idő szerint. Most ez {částka}\u00A0Kč lenne, a helyszínen fizetendő.`,
-  da: `Ved ankomst efter ${odHodina} er der et tillæg på ${kcKrok}\u00A0Kč for hver påbegyndt halve time, efter det faktiske ankomsttidspunkt. Lige nu ville det være {částka}\u00A0Kč, som betales på stedet.`,
-  fi: `Saapumisesta klo ${odHodina} jälkeen peritään lisämaksu ${kcKrok}\\u00A0Kč jokaisesta alkavasta puolesta tunnista todellisen ajan mukaan. Nyt se olisi {částka}\\u00A0Kč, ja se maksetaan paikan päällä.`,
-  fr: `Une arrivée après ${odHodina} entraîne un supplément de ${kcKrok}\u00A0Kč par demi-heure commencée, selon l’heure d’arrivée réelle. Actuellement, cela ferait {částka}\u00A0Kč, à payer sur place.`,
-  it: `L’arrivo dopo le ${odHodina} comporta un supplemento di ${kcKrok}\u00A0Kč per ogni mezz’ora iniziata, in base all’orario di arrivo effettivo. Al momento sarebbero {částka}\u00A0Kč, da pagare sul posto.`,
-  pt: `A chegada depois das ${odHodina} tem um suplemento de ${kcKrok}\u00A0Kč por cada meia hora iniciada, com base na hora real de chegada. Neste momento seriam {částka}\u00A0Kč, a pagar no local.`,
+  cs: `Příjezd po ${odHodina} je za příplatek ${kcKrok}\u00A0Kč za každých započatých 15 minut podle skutečného času, teď by to bylo {částka}\u00A0Kč, platí se na místě.`,
+  en: `Arrival after ${odHodina} is a surcharge of ${kcKrok}\u00A0Kč for each 15 minutes started, based on the actual time of arrival. Right now that would be {částka}\u00A0Kč, paid on the spot.`,
+  de: `Eine Anreise nach ${odHodina} kostet einen Zuschlag von ${kcKrok}\u00A0Kč für jede angefangene Viertelstunde nach der tatsächlichen Ankunftszeit. Jetzt wären das {částka}\u00A0Kč, zahlbar vor Ort.`,
+  pl: `Przyjazd po ${odHodina} jest za dopłatą ${kcKrok}\u00A0Kč za każde rozpoczęte 15 minut według rzeczywistej godziny przyjazdu. Teraz byłoby to {částka}\u00A0Kč, płatne na miejscu.`,
+  uk: `Приїзд після ${odHodina} з доплатою ${kcKrok}\u00A0Kč за кожні розпочаті 15 хвилин за фактичним часом приїзду. Зараз це було б {částka}\u00A0Kč, сплачується на місці.`,
+  'zh-Hant': `${odHodina} 後抵達按實際抵達時間，每開始計算的 15 分鐘加價 ${kcKrok}\u00A0Kč。現在是 {částka}\u00A0Kč，在現場支付。`,
+  sv: `Ankomst efter ${odHodina} kostar ett tillägg på ${kcKrok}\u00A0Kč för varje påbörjad kvart efter den verkliga ankomsten. Just nu skulle det bli {částka}\u00A0Kč, och det betalas på plats.`,
+  es: `La llegada después de las ${odHodina} lleva un suplemento de ${kcKrok}\u00A0Kč por cada 15 minutos empezados, según la hora real. Ahora serían {částka}\u00A0Kč, se paga en el momento.`,
+  hu: `A ${odHodina} utáni érkezés pótdíja ${kcKrok}\u00A0Kč minden megkezdett negyedóráért, a tényleges érkezési idő szerint. Most ez {částka}\u00A0Kč lenne, a helyszínen fizetendő.`,
+  da: `Ved ankomst efter ${odHodina} er der et tillæg på ${kcKrok}\u00A0Kč for hvert påbegyndt kvarter, efter det faktiske ankomsttidspunkt. Lige nu ville det være {částka}\u00A0Kč, som betales på stedet.`,
+  fi: `Saapumisesta klo ${odHodina} jälkeen peritään lisämaksu ${kcKrok}\u00A0Kč jokaisesta alkavasta vartista todellisen ajan mukaan. Nyt se olisi {částka}\u00A0Kč, ja se maksetaan paikan päällä.`,
+  fr: `Une arrivée après ${odHodina} entraîne un supplément de ${kcKrok}\u00A0Kč par quart d’heure commencé, selon l’heure d’arrivée réelle. Actuellement, cela ferait {částka}\u00A0Kč, à payer sur place.`,
+  it: `L’arrivo dopo le ${odHodina} comporta un supplemento di ${kcKrok}\u00A0Kč per ogni quarto d’ora iniziato, in base all’orario di arrivo effettivo. Al momento sarebbero {částka}\u00A0Kč, da pagare sul posto.`,
+  pt: `A chegada depois das ${odHodina} tem um suplemento de ${kcKrok}\u00A0Kč por cada 15 minutos iniciados, com base na hora real de chegada. Neste momento seriam {částka}\u00A0Kč, a pagar no local.`,
 };
 
 const TELEFON = '+420\u00A0604\u00A0692\u00A0573';

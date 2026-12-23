@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { dotazPriplatkuPriPredani, navrhKcPriplatkuCasu } from './priplatek-prijezd';
 
 describe('kotva příplatku ze vzorce', () => {
-  it('21:42 = 400 Kč (4 půlhodiny po 20:00)', () => {
-    expect(navrhKcPriplatkuCasu('21:42')).toBe(400);
+  it('21:42 = 350 Kč (7 čtvrt hodin po 20:00)', () => {
+    expect(navrhKcPriplatkuCasu('21:42')).toBe(350);
   });
 
   it('21:00 = 200 Kč', () => {
@@ -18,22 +18,22 @@ describe('dotaz příplatku při předání', () => {
     ).toEqual({ ptat: false });
   });
 
-  it('ve 20:10 navrhne 100 Kč', () => {
+  it('ve 20:10 navrhne 50 Kč', () => {
     expect(
       dotazPriplatkuPriPredani({ casTed: '20:10', casNaMiste: null, rucni: null }),
-    ).toEqual({ ptat: true, cas: '20:10', kc: 100, stav: 'castka' });
+    ).toEqual({ ptat: true, cas: '20:10', kc: 50, stav: 'castka' });
   });
 
-  it('ve 20:40 navrhne 200 Kč', () => {
+  it('ve 20:40 navrhne 150 Kč', () => {
     expect(
       dotazPriplatkuPriPredani({ casTed: '20:40', casNaMiste: null, rucni: null }),
-    ).toEqual({ ptat: true, cas: '20:40', kc: 200, stav: 'castka' });
+    ).toEqual({ ptat: true, cas: '20:40', kc: 150, stav: 'castka' });
   });
 
   it('po 21:00 ukáže kotvu ze vzorce', () => {
     expect(
       dotazPriplatkuPriPredani({ casTed: '21:42', casNaMiste: null, rucni: null }),
-    ).toEqual({ ptat: true, cas: '21:42', kc: 400, stav: 'domluva' });
+    ).toEqual({ ptat: true, cas: '21:42', kc: 350, stav: 'domluva' });
   });
 
   it('už odpuštěný příplatek se neptá', () => {
@@ -45,6 +45,6 @@ describe('dotaz příplatku při předání', () => {
   it('čas na místě má přednost před teď', () => {
     expect(
       dotazPriplatkuPriPredani({ casTed: '19:00', casNaMiste: '20:15', rucni: null }),
-    ).toEqual({ ptat: true, cas: '20:15', kc: 100, stav: 'castka' });
+    ).toEqual({ ptat: true, cas: '20:15', kc: 50, stav: 'castka' });
   });
 });

@@ -41,7 +41,7 @@ function minutyCasu(cas: string): number | null {
 
 /**
  * 0 do 20:00 včetně.
- * 100 Kč do 20:30 včetně, 200 Kč do 21:00 včetně.
+ * 50 Kč za každých započatých 15 minut (20:15 = 50, 20:30 = 100, 20:45 = 150, 21:00 = 200).
  * Po 21:00 (a po23) jen individuální domluva (v rozpisu).
  * Kotvu podle stejného vzorce dál počítá navrhKcPriplatkuCasu.
  */
@@ -59,7 +59,7 @@ export function priplatekCasu(cas: string | null | undefined): PriplatekCasu {
 }
 
 /**
- * Kotva ze sazby 100 Kč za započatou půlhodinu po 20:00.
+ * Kotva ze sazby 50 Kč za každých započatých 15 minut po 20:00.
  * Počítá i po 21:00 (u Předat), ať majitel vidí od čeho jít nahoru/dolů.
  * „po 23:00“ bere jako 23:30.
  */

@@ -49,9 +49,9 @@ describe('okno pobytu', () => {
     expect(cenaPozde('13:00')).toBe(450);
     expect(cenaPozde('14:00')).toBeNull();
     expect(cenaDrive('13:45')).toBe(75);
-    expect(priplatekProCas('20:15')).toBe(100);
+    expect(priplatekProCas('20:15')).toBe(50);
     expect(priplatekProCas('20:30')).toBe(100);
-    expect(priplatekProCas('20:45')).toBe(200);
+    expect(priplatekProCas('20:45')).toBe(150);
     expect(priplatekProCas('12:00')).toBeNull();
     expect(jeSlotOdjezdu('10:30')).toBe(false);
     expect(jeSlotOdjezdu('10:00')).toBe(true);

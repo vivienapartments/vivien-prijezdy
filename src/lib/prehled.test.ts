@@ -122,7 +122,11 @@ describe('tlačítka v přehledu', () => {
     expect(textDneSCasem('cs', '16:30')).toContain('v 16:30');
     expect(textDneSCasem('cs', '16:30')).toContain('10 minut');
     expect(textDneSCasem('cs', '21:00')).toContain('teď by to bylo 200\u00A0Kč');
-    expect(textDneSCasem('cs', '21:00')).toContain('100\u00A0Kč za každou započatou půlhodinu');
+    expect(textDneSCasem('cs', '21:00')).toContain('50\u00A0Kč za každých započatých 15 minut');
+    expect(textDneSCasem('en', '21:00')).toContain('for each 15 minutes started');
+    expect(textDneSCasem('fi', '21:00')).toContain('jokaisesta alkavasta vartista');
+    expect(textDneSCasem('fi', '21:00')).not.toContain('\\u00A0');
+    expect(textDneSCasem('fi', '21:00')).toContain('50\u00A0Kč');
   });
 
   it('krátký termín a poplatek do sbaleného řádku', () => {
@@ -249,7 +253,7 @@ describe('tlačítka v přehledu', () => {
       rucni: 50,
       vyjezdy: [],
     });
-    expect(rucniSNavrhem.navrhKc).toBe(200);
+    expect(rucniSNavrhem.navrhKc).toBe(150);
     expect(vetaChyby({ stav: 'neodeslano', telefonNejisty: false, jinyTelefonNejisty: false })).toBe(
       'Průvodce se neodeslal.',
     );

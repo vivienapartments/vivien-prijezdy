@@ -60,7 +60,7 @@ describe('žádost o pozdní příjezd', () => {
       jazyk: 'cs' as const,
       zadostPozdniPrijezd: {
         cas: '20:45',
-        kc: 200,
+        kc: 150,
         stav: 'ceka' as const,
         kdy: '2026-11-10T10:00:00.000Z',
         zprava: null,
@@ -69,7 +69,7 @@ describe('žádost o pozdní příjezd', () => {
     };
     const ok = potvrdZadostPozdni(ceka, now);
     expect(ok?.patch.casPrijezdu).toBe('20:45');
-    expect(ok?.textHostovi).toBe('Příjezd ve 20:45 platí. Příplatek 200 Kč vyrovnáme při předání.');
+    expect(ok?.textHostovi).toBe('Příjezd ve 20:45 platí. Příplatek 150 Kč vyrovnáme při předání.');
 
     const ne = odmitniZadostPozdni(ceka, 'Zvolte prosím 20:00, nebo nám zavolejte.', now);
     expect(ne?.patch.zadostPozdniPrijezd?.stav).toBe('nelze');

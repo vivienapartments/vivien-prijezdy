@@ -12,10 +12,11 @@ describe('verze pravidel příjezdu', () => {
     expect(posledni.cs).toContain('čekáte vy na nás');
     expect(posledni.cs).toContain('přijet znovu');
     expect(posledni.cs).toContain('300 Kč');
-    expect(posledni.cs).toContain('100 Kč za každou započatou půlhodinu');
+    expect(posledni.cs).toContain('50 Kč za každých započatých 15 minut');
     expect(posledni.cs).toContain('všeobecnými obchodními podmínkami (VOP)');
-    expect(ARCHIV_PRAVIDEL[ARCHIV_PRAVIDEL.length - 2].cs).toContain('Když se zdržíte, změňte čas tady nebo nám včas napište.');
-    expect(ARCHIV_PRAVIDEL[ARCHIV_PRAVIDEL.length - 3].cs).not.toContain('všeobecnými obchodními podmínkami (VOP)');
+    expect(ARCHIV_PRAVIDEL[ARCHIV_PRAVIDEL.length - 2].cs).toContain('100 Kč za každou započatou půlhodinu');
+    expect(ARCHIV_PRAVIDEL[ARCHIV_PRAVIDEL.length - 3].cs).toContain('Když se zdržíte, změňte čas tady nebo nám včas napište.');
+    expect(ARCHIV_PRAVIDEL[ARCHIV_PRAVIDEL.length - 4].cs).not.toContain('všeobecnými obchodními podmínkami (VOP)');
     expect(ARCHIV_PRAVIDEL[2].cs).toContain('příplatek podle skutečného příjezdu');
     expect(ARCHIV_PRAVIDEL[1].cs).toContain('Asi 15 minut');
     expect(ARCHIV_PRAVIDEL[1].cs).toContain('Bez času předem');

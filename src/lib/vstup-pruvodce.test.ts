@@ -117,13 +117,15 @@ describe('průvodce se otevře až po údajích', () => {
     expect(text).toContain('Pobyt se řídí také');
     expect(text).toContain('všeobecnými obchodními podmínkami (VOP)');
     expect(text).toContain('https://vivienapartments.cz/vop');
+    expect(text).toContain('20:15 · +50 Kč');
     expect(text).toContain('20:30 · +100 Kč');
+    expect(text).toContain('20:45 · +150 Kč');
     expect(text).toContain('21:00 · +200 Kč');
     expect(text).not.toContain('23:00 · +600 Kč');
     expect(text).toContain('Dřívější příjezd (potvrdíme)');
     expect(text).toContain('Běžný příjezd');
     // Text pravidel o sazbě se mění po schválení majitele (zatím ještě stará věta v pravidla-verze).
-    expect(text).toContain('platíte <span class="pv-nedel">100 Kč</span> za každou započatou půlhodinu');
+    expect(text).toContain('platíte <span class="pv-nedel">50 Kč</span> za každých započatých <span class="pv-nedel">15 minut</span>');
     expect(text).toContain('Vaše vstupní PINy');
     expect(text).toContain('Tady budou vaše PINy.');
     expect(text).toContain('Uložit a pokračovat k PINům');

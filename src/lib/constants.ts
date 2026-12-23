@@ -7,7 +7,7 @@ export const ZMENA_CASU_NEJPOZDEJI_MIN = 60;
 /** Běžný odjezd. Host v průvodci volí od 6:00 po čtvrt hodinách až sem. */
 export const CHECKOUT = '10:00';
 export const ODJEZD_OD = '06:00';
-/** Výběr času (příjezd i odjezd) po čtvrt hodinách. Sazba zůstává za započatou půlhodinu. */
+/** Výběr času (příjezd i odjezd) po čtvrt hodinách. Pozdní příjezd je 50 Kč za započatých 15 minut. */
 export const CAS_SLOT_MIN = 15;
 /** Běžný i pozdější odjezd po čtvrt hodinách. */
 export const ODJEZD_KROK_MIN = CAS_SLOT_MIN;
@@ -39,14 +39,14 @@ export const PREDSTIH_ODJEZDU_MIN = 30;
 export const PREDSTIH_VYBER_PRODLOUZENI_MIN = 10;
 
 /**
- * Příplatek za pozdní příjezd (veřejná sazba).
- * Do 20:00 včetně 0 Kč. Každá započatá půlhodina = 100 Kč (20:15 i 20:30 = 100 Kč).
+ * Příplatek za pozdní příjezd (veřejná sazba podle VOP).
+ * Do 20:00 včetně 0 Kč. Každých započatých 15 minut = 50 Kč (20:15 = 50, 20:30 = 100, 20:45 = 150, 21:00 = 200).
  * Po 21:00 jen individuální výjimka hostitele (bez automatické sazby).
  */
 export const PRIPLATEK_OD = 20 * 60;
-/** Sazba po půlhodinách. Výběr času je po CAS_SLOT_MIN. */
-export const PRIPLATEK_KROK_MIN = 30;
-export const PRIPLATEK_KC = 100;
+/** Sazba po čtvrt hodinách. Výběr času je po CAS_SLOT_MIN. */
+export const PRIPLATEK_KROK_MIN = 15;
+export const PRIPLATEK_KC = 50;
 export const PRIPLATEK_DO = 21 * 60;
 
 /** Dřívější příjezd a pozdější odjezd. 75 Kč za každou započatou půlhodinu, jen po potvrzení. */
